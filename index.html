@@ -1601,7 +1601,7 @@ function mStop(){M.on=false;M.stopAfter=0;lastBar=-1;clearInterval(M.timer);var 
 window.mToggle=()=>M.on?mStop():mStart();
 {const _msEl=$('#mslider');if(_msEl)_msEl.oninput=e=>mSet(+e.target.value)}
 var MBSEQ=[1,2,3,4,6,8];function mbShow(){var v=$('#mbVal');if(v)v.textContent=M.beats;var i=MBSEQ.indexOf(M.beats),d=$('#mbDn'),u=$('#mbUp');if(d)d.classList.toggle('off',i<=0);if(u)u.classList.toggle('off',i>=MBSEQ.length-1)}
-function mbStep(dir){var i=MBSEQ.indexOf(M.beats);i=Math.max(0,Math.min(MBSEQ.length-1,i+dir));if(MBSEQ[i]===M.beats)return;M.beats=MBSEQ[i];M.cur=0;mbShow();mDots();if(window.__rbBeatsChanged)window.__rbBeatsChanged()}
+function mbStep(dir){var i=MBSEQ.indexOf(M.beats);i=Math.max(0,Math.min(MBSEQ.length-1,i+dir));if(MBSEQ[i]===M.beats)return;M.beats=MBSEQ[i];M.cur=0;mbShow();/* BUILD 2026-11-23 00:15: the number itself answers the +/− tap — one bright pulse on the value, so what changed is never in doubt (the meeting's note on the stepper). */var _bv=$('#mbVal');if(_bv){_bv.classList.remove('mbFlash');void _bv.offsetWidth;_bv.classList.add('mbFlash')}mDots();if(window.__rbBeatsChanged)window.__rbBeatsChanged()}
 var mbDnB=$('#mbDn'),mbUpB=$('#mbUp');if(mbDnB)mbDnB.onclick=()=>mbStep(-1);if(mbUpB)mbUpB.onclick=()=>mbStep(1);mbShow();
 
 const pBuild=()=>{const g=$('#pgrid');g.innerHTML='';PAT.forEach((v,i)=>{const b=document.createElement('button');b.className='pcell';b.innerHTML='<small>'+(i+1)+'</small><b>'+v+'</b>';b.onclick=()=>{const seq=[2,3,4,5,6,7,8,9,12];PAT[i]=seq[(seq.indexOf(PAT[i])+1)%seq.length];b.querySelector('b').textContent=PAT[i]};g.appendChild(b)})};
@@ -2100,7 +2100,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 00:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 00:30';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -11480,6 +11480,15 @@ var arms=[],drift=[],field=[];
  for(var k=0;k<40;k++)drift.push({x:Math.random(),y:Math.random(),tx:0,ty:0,sz:.5+Math.random()*.7,b:.10,per:3000+Math.random()*3000,ph:Math.random()*6.283});
  drift.forEach(function(f){f.tx=Math.random();f.ty=Math.random()});
 })();
+/* BUILD 2026-11-23 00:15: the orbit band (帯1「軌道の環」,
+   adopted in the mix A redesign). Fireflies live ON the
+   ring's own orbit — a thin, sparse beaded band at Ro ± a
+   few px, the centre left empty and calm. Their radius is
+   kept as a px offset from Ro (not a fraction of W) so the
+   band rides the ring exactly at any stage size; they turn
+   with armAng + spinVis like the grains inside the ring. */
+var bandP=[];
+for(var bq=0;bq<640;bq++)bandP.push({a0:Math.random()*6.2832,dr:(Math.random()+Math.random()-1)*7,sz:0.3+Math.pow(Math.random(),2)*0.8,bmax:0.22+Math.pow(Math.random(),1.6)*0.55,per:2400+Math.random()*3200,ph:Math.random()*6.283});
 /* BUILD 08:45 test hook (read by __gxState): the largest halo
    any arm grain can draw, and how many grains could pass a
    16px halo. With the hero orbs gone the maximum sits at
@@ -11508,7 +11517,12 @@ function musicalPos(){
    the measured tempo, so the beat stars circle at exactly
    the tempo being conducted and a star crosses the top
    marker on every conducted beat. The position is counted
-   in beats from the first conducted beat of the session. */
+   in beats from the first conducted beat of the session.
+   BUILD 2026-11-23 00:30: the stars themselves no longer
+   circle — they stand at fixed anchors (see frame()) — so
+   what crosses each anchor on its conducted beat is the
+   comet, arriving through this same position pipeline.
+   The pipeline itself is unchanged. */
 function conductPos(){
  var A=window.__ac;if(!A||!A.on||!A.beats)return null;
  var n=A.beats.length;if(n<1)return 0;
@@ -11523,12 +11537,14 @@ function conductPos(){
 var cv=$('gxCv'),gx=cv.getContext('2d');
 var W=0,H=0,DPR=1,cx=0,cy=0,Ro=120;
 var lastStars=[],lastFacs=null,lastBn=4,phi=0;
-/* BUILD 11:00: while a beat star is held, the orbit's phase
-   is frozen at the value of the grab frame — see frame().
-   phiHold is null whenever no star gesture is live. (The
-   beat lengths are NOT frozen: their change is the drag
-   itself, and only the held star's own place moves.) */
-var phiHold=null;
+/* BUILD 2026-11-23 00:15: the comet's head position from
+   the last drawn frame (read by __gxState for the sync
+   measurement) */
+var lastComet=null;
+/* BUILD 2026-11-23 00:30: the BUILD 11:00 phiHold (the orbit
+   phase frozen while a star was held) is retired — the beat
+   stars stand at fixed anchors now and no longer read phi,
+   so there is nothing left to freeze. See frame(). */
 /* BUILD 08:00: one-pass intro state — see frame() */
 var introT0=0,introRuns=0,introLitNow=-1,introCoreNow=0,gxWasOn=false;
 var INTRO_STEP=320,INTRO_DUR=560,INTRO_CORE_DUR=760;
@@ -11614,15 +11630,27 @@ function spinFeed(p,e){
 }
 function fracOf(b){return Math.max(0,Math.min(1,Math.log(b/20)/Math.log(15)))}
 function bpmAtP(p){return 20*Math.pow(15,Math.max(0,Math.min(1,p)))}
-function hitStar(p){var best=-1,bd=46;for(var i=0;i<lastStars.length;i++){var s=lastStars[i],d=Math.hypot(p.x-s.x,p.y-s.y);if(d<bd){bd=d;best=s.b}}return best}
+/* BUILD 2026-11-23 00:15: the grab radius is 24px now (was
+   46). BUILD 22:00 halved the stars' LOOK but left the touch
+   at the old size, so a circling finger that merely started
+   NEAR a star was classified a star drag and the agogic
+   armed itself — the user's "回すだけでアゴーギクが始まる".
+   The radius now hugs the drawn star (halo ≈ 22px across at
+   its widest pulse) plus a small margin, and the .gxStarHit
+   discs follow it (48px). The movement-shape re-judgement
+   in pointermove is the second half of the repair. */
+function hitStar(p){var best=-1,bd=24;for(var i=0;i<lastStars.length;i++){var s=lastStars[i],d=Math.hypot(p.x-s.x,p.y-s.y);if(d<bd){bd=d;best=s.b}}return best}
 function starDragApply(p){
  var rb=RB();if(!rb||!lastFacs)return;
  var b=pDown.star,bd=gxBoundaries(lastFacs),minG=0.35/bd.tot;
- /* BUILD 06:30: the stars are drawn turned by spinVis (the
-    finger's circle offset), so the drag mapping reads the
-    same turned frame — otherwise the grabbed star would
-    jump by whatever the last spin left behind */
- var frac=((phi+spinVis-angOf(p))/(2*Math.PI))%1;if(frac<0)frac+=1;
+ /* BUILD 2026-11-23 00:30: the grabbed star stands at the
+    fixed anchor spinVis + B_b*2PI (see frame()), so the
+    finger's own angle reads the boundary fraction B_b
+    directly — no phi, no sign flip. spinVis is still read
+    in the same turned frame as the drawing, so a grabbed
+    star never jumps by whatever the last spin left behind
+    (BUILD 06:30's law, kept). */
+ var frac=((angOf(p)-spinVis)/(2*Math.PI))%1;if(frac<0)frac+=1;
  var g=lastFacs.map(function(f){return f/bd.tot});
  if(b===0){
   /* BUILD 12:00: beat 1 sits on the wrap — the segment before
@@ -11702,7 +11730,14 @@ stage.addEventListener('pointerdown',function(e){
     points BUILD 11:15 made hit-testable), and those points
     are the core's by the circle even when the box misses
     them. */
- var coreCirc=Math.hypot(p.x-cx,p.y-cy)<=Math.min(crd.width,crd.height)/2+14;
+ /* BUILD 2026-11-23 00:15: the margin is +4 now (was +14).
+    The circle hugs the core's real size, so the ring band
+    just outside it answers a circling finger as the ring's
+    again — one more slice of the "dial turns, tempo doesn't"
+    territory handed back to the spin. The words keep their
+    own exact rects below (inWord), so nothing of the core's
+    is lost. */
+ var coreCirc=Math.hypot(p.x-cx,p.y-cy)<=Math.min(crd.width,crd.height)/2+4;
  /* BUILD 13:45: the core's two words are the core's whole
     territory. The ON pill's visible span rides low — its
     foot reaches below the core's box and past the core's
@@ -11746,13 +11781,22 @@ stage.addEventListener('pointerdown',function(e){
     exactly as BUILD 08:45 settled it. */
  if(!inC&&!inCore&&!inRect&&!inWord)return;
  pDown={pid:e.pointerId,x:p.x,y:p.y,t:performance.now(),mode:isStar?'star':((inCore||coreCirc||inWord)?'core':'ring'),star:isStar?sb:-1,phase:'pending',moved:false,armed:false,inC:true,lastAng:angOf(p),lastRad:Math.hypot(p.x-cx,p.y-cy),accAng:0,cAng:0,accDy:0,lastY:p.y,p0:f0,appliedFrac:f0,bpm0:(typeof M!=='undefined')?M.bpm:120,spinLock:false,spinBase:0,spinOn:false,spinStartVis:0};
- if(pDown.mode==='core')pDown.topHalf=p.y<(cT+crd.height/2);
+ /* BUILD 2026-11-23 00:15: the core's halves follow the
+    golden stack (MODERATO / number / TAP / catch copy / ON):
+    the split sits between TAP and the catch copy — 58px
+    below the number's golden centre (−0.236·Ro) — so each
+    word still sits on the half that does what it says, TAP
+    included, though TAP now rides below the number. */
+ if(pDown.mode==='core')pDown.topHalf=p.y<cy-0.236*Ro+58;
  try{stage.setPointerCapture(e.pointerId)}catch(_){}
  e.preventDefault();
 });
 stage.addEventListener('pointermove',function(e){
  if(!pDown||e.pointerId!==pDown.pid)return;var p=ptOf(e);
  var dyStep=pDown.lastY-p.y;pDown.lastY=p.y;
+ /* BUILD 2026-11-23 00:15: per-event travel, for the star
+    confirmation below */
+ var mvStep=Math.hypot(p.x-(pDown.lx==null?pDown.x:pDown.lx),p.y-(pDown.ly==null?pDown.y:pDown.ly));pDown.lx=p.x;pDown.ly=p.y;
  if(pDown.phase==='pending'&&Math.hypot(p.x-pDown.x,p.y-pDown.y)>GX_SLOP){
   /* BUILD 06:00: the gesture's one decision. Past the slop
      it is a drag for the rest of its life — never a tap,
@@ -11764,8 +11808,39 @@ stage.addEventListener('pointermove',function(e){
  }
  if(pDown.mode==='star'){
   if(pDown.moved){
-   if(!pDown.armed){var rb=RB();ensureAgogic();if(rb&&rb.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip()}
-   if(pDown.armed)starDragApply(p);
+   /* BUILD 2026-11-23 00:15: the classification is re-judged
+      by the movement's shape — it is no longer fixed at the
+      start point. A true pull on a star keeps the finger
+      near the star (starDragApply moves the star to the
+      finger's angle, so the distance stays the finger's
+      radial offset from the ring). A circling finger leaves
+      the star's neighbourhood at once — and leaving means
+      the gesture was a rotation all along: it is re-judged
+      as a ring spin BEFORE the agogic can arm, so circling
+      can never start the agogic by accident. Staying means
+      the pull confirms after 12px of travel; only then does
+      the agogic arm and the star begin to move. The held
+      star's swell (frame()) burns from the first frame of
+      the touch either way, so the hand always sees what it
+      holds. */
+   var stX=lastStars[pDown.star];
+   if(!pDown.starOk){
+    var dSt=stX?Math.hypot(p.x-stX.x,p.y-stX.y):99;
+    if(dSt>36){
+     pDown.mode='ring';pDown.star=-1;
+     pDown.p0=(typeof M!=='undefined')?fracOf(M.bpm):pDown.p0;
+     pDown.lastAng=angOf(p);pDown.lastRad=Math.hypot(p.x-cx,p.y-cy);
+     pDown.cAng=pDown.accAng;pDown.spinOn=false;
+     /* fall through into the spin handling below */
+    }else{
+     pDown.starTravel=(pDown.starTravel||0)+mvStep;
+     if(pDown.starTravel>=12){pDown.starOk=true;var rb0=RB();ensureAgogic();if(rb0&&rb0.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip();starDragApply(p)}
+     return;
+    }
+   }else{
+    if(pDown.armed)starDragApply(p);
+    return;
+   }
   }
   return;
  }
@@ -11791,7 +11866,12 @@ stage.addEventListener('pointermove',function(e){
     finger found — no step at the moment of commitment */
  var rotFrac=pDown.moved?(pDown.accAng-pDown.cAng)/(2*Math.PI)*SPIN_FRAC:0;
  if(!pDown.spinOn&&pDown.moved&&pDown.inC&&Math.abs(pDown.accAng-pDown.cAng)>0.05){pDown.spinOn=true;pDown.spinStartVis=spinVis-(pDown.accAng-pDown.cAng)}
- function applyFrac(f){if(typeof mSet!=='function')return;var bv=bpmAtP(f);mSet(bv);pDown.appliedFrac=fracOf(Math.max(20,Math.min(300,bv)))}
+ function applyFrac(f){if(typeof mSet!=='function')return;var bv=bpmAtP(f);mSet(bv);pDown.appliedFrac=fracOf(Math.max(20,Math.min(300,bv)))
+  /* BUILD 2026-11-23 00:15: while the spin is really moving
+     the tempo, the BPM digits burn brighter — the hand can
+     see the dial is biting, not turning free. The light is
+     removed when the gesture ends (endP / cancelP). */
+  var mbEl=document.querySelector('#gxCore .mbpm');if(mbEl)mbEl.classList.add('gxSpinLit')}
  if(pDown.mode==='ring'){
   /* BUILD 10:00: the ring's one gesture — circling changes
      the tempo. Nothing else is read from a ring drag. */
@@ -11809,6 +11889,16 @@ stage.addEventListener('pointermove',function(e){
 function endP(e){
  if(!pDown||(e&&e.pointerId!==undefined&&e.pointerId!==pDown.pid))return;var pd=pDown;pDown=null;
  dragStarVal=null;
+ var mbEl2=document.querySelector('#gxCore .mbpm');if(mbEl2)mbEl2.classList.remove('gxSpinLit');
+ /* BUILD 2026-11-23 00:15: a drag on the core stays inert —
+    that is the core's law — but it no longer ends in
+    silence: the word of the half the finger worked in
+    answers once (TAP flashes above the split, ON lights
+    below it), so the place reads as the tap place it is. */
+ if(pd.phase==='drag'&&pd.mode==='core'){
+  if(pd.topHalf)gxTapFlash();
+  else{var oo2=$('gxOnOff');if(oo2){oo2.classList.add('gxHint');setTimeout(function(){oo2.classList.remove('gxHint')},380)}}
+ }
  /* BUILD 06:00 tap rule: a tap is only a gesture that is
     still "pending" — it never crossed the slop — and that
     lifts within GX_TAP_MS. A committed drag, and equally a
@@ -11831,6 +11921,7 @@ stage.addEventListener('pointerup',endP);
 function cancelP(e){
  if(!pDown||(e&&e.pointerId!==undefined&&e.pointerId!==pDown.pid))return;
  pDown=null;dragStarVal=null;
+ var mbEl3=document.querySelector('#gxCore .mbpm');if(mbEl3)mbEl3.classList.remove('gxSpinLit');
 }
 stage.addEventListener('pointercancel',cancelP);
 /* BUILD 06:00: if the browser takes the capture away mid-
@@ -11902,6 +11993,13 @@ function syncStarHits(){
     nothing overlaps a star now, so nothing has to yield. */
 }
 function size(){var r=stage.getBoundingClientRect();DPR=Math.min(1.5,window.devicePixelRatio||1);W=r.width;H=r.height;var px=Math.round(W*DPR),py=Math.round(H*DPR);if(cv.width!==px||cv.height!==py){cv.width=px;cv.height=py}cx=W/2;cy=H*0.455;Ro=Math.min(W*0.36,150);var gz=document.getElementById('gxZone');if(gz){var zr=Ro+46;gz.style.left=(cx-zr)+'px';gz.style.top=(cy-zr)+'px';gz.style.width=(2*zr)+'px';gz.style.height=(2*zr)+'px'}
+ /* BUILD 2026-11-23 00:15: the golden point, published for
+    the core's CSS — the BPM number's optical centre sits
+    38.2% down the ring's diameter, i.e. 0.236·Ro above the
+    centre (黄金比1). Every other row of the stack hangs
+    from this var, so the whole column rides the ring's
+    size exactly at any width. */
+ stage.style.setProperty('--gxN',(-0.236*Ro).toFixed(1)+'px');
 }
 function frame(){
  requestAnimationFrame(frame);
@@ -11943,18 +12041,18 @@ function frame(){
   facs=agOn?gxBarFacs(0,bn):(function(){var f=[];for(var i=0;i<bn;i++)f.push(1);return f})();
   phi+=dArm*(64/Math.max(1,bn))*0.12;
  }
- /* BUILD 11:00: a held star must not run away from the
-    finger. While a star gesture is live the orbit phase is
-    frozen at the grab frame's value, so no star drifts and
-    the ring does not turn, and the drag mapping (which
-    reads this same phi) works against a still sky. Spin is
-    likewise dead for the whole gesture: pointermove
-    returns out of the star branch before any angle is
-    charged, so the tempo cannot move either. On release
-    the hold clears and the orbit resumes from musical
-    time exactly as before. */
- if(pDown&&pDown.mode==='star'){if(phiHold==null)phiHold=phi;phi=phiHold}
- else phiHold=null;
+ /* BUILD 11:00 froze phi for the length of a star gesture,
+    so a held star could not run away from the finger.
+    BUILD 2026-11-23 00:30 retires the freeze: the anchors
+    do not read phi at all, so no star can drift, and the
+    drag mapping reads the finger's angle against the
+    anchors directly. The comet keeps travelling with the
+    music while a star is held — and an edit to the current
+    bar's facs mid-drag shifts it only inside the beats
+    whose cumulative span actually changed, which is the
+    geometry the hand is redrawing. Spin stays dead for
+    the whole star gesture, as before: pointermove returns
+    out of the star branch before any angle is charged. */
  lastPos=pos;
  lastFacs=facs;lastBn=bn;
  /* BUILD 08:00: the one-pass intro envelope — just after
@@ -11980,7 +12078,15 @@ function frame(){
  /* BUILD 05:45: while a finger is circling, the galaxy turns
     with it (a fast follow with a little weight); the offset
     persists after release, so the sky never snaps back */
- if(pDown&&pDown.spinOn){var sTgt=pDown.spinStartVis+(pDown.accAng-pDown.cAng);spinVis+=(sTgt-spinVis)*(1-Math.exp(-dt/55))}
+ /* BUILD 2026-11-23 00:15: the sky follows the finger only
+    for a RING spin. A core drag also accumulated angle in
+    the bookkeeping above (pointermove runs spinFeed for
+    every mode), and until now the follow-through here
+    turned the sky for it too — the dial visibly turned
+    while the tempo, by the core's law, never moved. That
+    was the user's "ダイヤルだけクルクルしてしまう". The
+    core's drags now leave the sky exactly where it was. */
+ if(pDown&&pDown.spinOn&&pDown.mode==='ring'){var sTgt=pDown.spinStartVis+(pDown.accAng-pDown.cAng);spinVis+=(sTgt-spinVis)*(1-Math.exp(-dt/55))}
  var armVis=armAng+spinVis;
  /* ---- draw ---- */
  gx.setTransform(DPR,0,0,DPR,0,0);
@@ -11998,6 +12104,11 @@ function frame(){
     core around the BPM number) swells once, drawn here so
     it breathes behind the number */
  if(introCoreNow>0){var cgs=W*0.58*(0.85+0.15*introCoreNow);gx.globalAlpha=0.5*introCoreNow;gx.drawImage(sprHalo,cx-cgs/2,cy-cgs/2,cgs,cgs)}
+ /* BUILD 2026-11-23 00:15: while a finger drags on the core
+    (inert by law), a soft halo breathes behind the number —
+    the minimal answer that says "this is the tap place"
+    without moving anything. */
+ if(pDown&&pDown.mode==='core'&&pDown.phase==='drag'){var chs=W*0.62;gx.globalAlpha=0.13;gx.drawImage(sprHalo,cx-chs/2,cy-chs/2,chs,chs)}
  /* pale background starfield */
  var i,p,ang,rad,x,y,b,gs,cs;
  for(i=0;i<field.length;i++){p=field[i];
@@ -12017,9 +12128,24 @@ function frame(){
   x=cx+rad*Math.cos(ang)+p.jx;y=cy+rad*Math.sin(ang)+p.jy;
   if(x<-30||x>W+30||y<-30||y>H+30)continue;
   b=p.bmax*(0.8+0.2*Math.sin(now/p.per*6.283+p.ph))*dynBri;if(b<0.03)continue;
-  b*=0.92;gs=8.8*p.sz*(0.55+0.6*b);if(gs<1.2)continue;
+  /* BUILD 2026-11-23 00:15: the milky arms step back (×0.55
+     for ×0.92) — the orbit band below is the ring's figure
+     now, and the arms are only the depth behind it. */
+  b*=0.55;gs=8.8*p.sz*(0.55+0.6*b);if(gs<1.2)continue;
   gx.globalAlpha=Math.min(1,b*1.15);gx.drawImage(sprHalo,x-gs/2,y-gs/2,gs,gs);
   if(b>0.26){cs=3.4*p.sz*(0.45+0.65*b);gx.globalAlpha=Math.min(1,b*1.15);gx.drawImage(sprCore,x-cs/2,y-cs/2,cs,cs)}
+ }
+ /* BUILD 2026-11-23 00:15: the orbit band — fireflies on
+    the ring's own orbit, thin and sparse, the centre left
+    empty (帯1「軌道の環」). Drawn with the same recipe as
+    the grains, at the ring's exact radius. */
+ for(i=0;i<bandP.length;i++){p=bandP[i];
+  rad=Ro+p.dr;ang=p.a0+armAng+spinVis;
+  x=cx+rad*Math.cos(ang);y=cy+rad*Math.sin(ang);
+  b=p.bmax*(0.8+0.2*Math.sin(now/p.per*6.283+p.ph))*dynBri;if(b<0.03)continue;
+  gs=8.8*p.sz*(0.55+0.6*b);if(gs<1.2)continue;
+  gx.globalAlpha=Math.min(1,b*1.15);gx.drawImage(sprHalo,x-gs/2,y-gs/2,gs,gs);
+  if(b>0.30){cs=3.2*p.sz*(0.45+0.65*b);gx.globalAlpha=Math.min(1,b*1.2);gx.drawImage(sprCore,x-cs/2,y-cs/2,cs,cs)}
  }
  /* wandering fireflies */
  for(i=0;i<drift.length;i++){p=drift[i];
@@ -12043,15 +12169,58 @@ function frame(){
     word — the current star's own pulse carries the beat. */
  /* agogic shape arc through the stars */
  lastStars=[];
- /* BUILD 06:30: the ring itself is what the finger turns —
-    the stars (and the shape arc through them) are drawn
-    turned by spinVis, so grabbing the circle and turning
-    it carries the whole ring around, while everything
-    outside the ring stays where it was */
- for(i=0;i<bn;i++){var th=phi+spinVis-gxWarp(i,facs)*2*Math.PI;lastStars.push({b:i,x:cx+Ro*Math.sin(th),y:cy-Ro*Math.cos(th)})}
+ /* BUILD 2026-11-23 00:30: THE STARS STAND AT FIXED ANCHORS.
+    Until now the stars circled with phi (star i rode at
+    phi + spinVis - B_i*2PI and crossed the top on its beat),
+    so the comet — riding phi itself — could only ever sit on
+    beat 1's star; at every other beat head it was a whole
+    segment away from that beat's point. The user rejected
+    that outright: the comet must arrive at EVERY point, on
+    its beat. So the stars no longer travel. Star i stands at
+    the fixed anchor spinVis + B_i*2PI, where B_i is this
+    bar's warped boundary fraction (gxWarp(i, facs)): the
+    anchors are equally spaced when the bar is steady, and
+    their spacing IS the agogic shape when it is not. spinVis
+    still turns the whole anchor ring when the finger spins
+    the circle (BUILD 06:30's law survives — the ring, not
+    the scenery, is what a spin carries), and the comet below
+    rides phi in the same turned frame, so a spin can never
+    break an arrival either. */
+ for(i=0;i<bn;i++){var th=spinVis+gxWarp(i,facs)*2*Math.PI;lastStars.push({b:i,x:cx+Ro*Math.sin(th),y:cy-Ro*Math.cos(th)})}
  if(agOn&&bn>1){gx.strokeStyle='rgba(185,243,106,.20)';gx.lineWidth=1.2;gx.beginPath();
-  for(i=0;i<=48;i++){var tt=i/48*bn,th2=phi+spinVis-gxWarp(tt,facs)*2*Math.PI,px2=cx+Ro*Math.sin(th2),py2=cy-Ro*Math.cos(th2);if(i)gx.lineTo(px2,py2);else gx.moveTo(px2,py2)}
+  for(i=0;i<=48;i++){var tt=i/48*bn,th2=spinVis+gxWarp(tt,facs)*2*Math.PI,px2=cx+Ro*Math.sin(th2),py2=cy-Ro*Math.cos(th2);if(i)gx.lineTo(px2,py2);else gx.moveTo(px2,py2)}
   gx.stroke()}
+ /* BUILD 2026-11-23 00:15: THE COMET (mix A) — a bright head
+    with a dusty tail rides the orbit on the bar's own
+    phase: one lap per bar, on phi itself.
+    BUILD 2026-11-23 00:30: now that the stars stand at fixed
+    anchors (above), phi is exactly what makes the comet
+    ARRIVE. At beat i's head the position within the bar is
+    the integer i, and gxWarp(i, facs) is by definition the
+    boundary fraction B_i — so phi == B_i*2PI at that instant
+    and the head sits precisely on beat i's anchor: every
+    beat, every bar. Under the agogic the lap bends with the
+    curve — the comet hurries through the short beats and
+    lingers in the long ones, and still lands on each anchor
+    at its WARPED beat head, because the anchors and the
+    phase are read from the same facs. Its light swells on
+    every beat head with the stars' own pulse, and the star
+    it lands on answers with its sparkle cross (the current
+    beat flips at the same instant). While the metronome
+    rests it drifts with the idle phase, slowly, around the
+    standing stars. It is drawn UNDER the stars, so the
+    jewel disc and its numeral stay readable inside the
+    head's glow. */
+ var cth=phi+spinVis;
+ var chx=cx+Ro*Math.sin(cth),chy=cy-Ro*Math.cos(cth);
+ lastComet={x:chx,y:chy};
+ gx.globalCompositeOperation='lighter';
+ var cpul=0.75+0.45*pulse;
+ for(var ct2=18;ct2>=1;ct2--){var cf=ct2/18,cta=cth-cf*1.1,ctx2=cx+Ro*Math.sin(cta),cty2=cy-Ro*Math.cos(cta),cts=(1-cf)*(1-cf),cgs2=30*(1-cf*0.55)*cpul;
+  gx.globalAlpha=0.36*cts*cpul;gx.drawImage(sprHalo,ctx2-cgs2/2,cty2-cgs2/2,cgs2,cgs2)}
+ var chgs=46*cpul;gx.globalAlpha=0.85;gx.drawImage(sprHalo,chx-chgs/2,chy-chgs/2,chgs,chgs);
+ var ccs2=13.5*(0.8+0.35*pulse);gx.globalAlpha=1;gx.drawImage(sprCore,chx-ccs2/2,chy-ccs2/2,ccs2,ccs2);
+ gx.globalCompositeOperation='source-over';gx.globalAlpha=1;
  /* beat stars: burn far brighter than any grain — these are
     the points the player can touch. BUILD 07:15: the stars
     grew a size — halo 74/40, core 18, numbered disc r13
@@ -12101,6 +12270,16 @@ function frame(){
   var dg=gx.createRadialGradient(s3.x,s3.y,0,s3.x,s3.y,rr);
   dg.addColorStop(0,'rgba(240,255,205,.97)');dg.addColorStop(.6,'rgba(226,253,170,.95)');dg.addColorStop(.85,'rgba(214,250,150,.88)');dg.addColorStop(1,'rgba(185,243,106,0)');
   gx.fillStyle=dg;gx.beginPath();gx.arc(s3.x,s3.y,rr,0,6.2832);gx.fill();
+  /* BUILD 2026-11-23 00:15: the jewel cut (mix A) — the disc
+     keeps its design and size, but is cut like a small gem:
+     a pinpoint glint at the upper-left facet and a quiet
+     shaded facet at the lower right, so the point catches
+     light like a stone, not a sticker. On the current beat
+     the stone answers the beat head with one brief sparkle
+     cross, scaled by the beat's own pulse. */
+  gx.fillStyle='rgba(255,255,244,.92)';gx.beginPath();gx.arc(s3.x-rr*0.34,s3.y-rr*0.36,Math.max(0.7,rr*0.30),0,6.2832);gx.fill();
+  gx.fillStyle='rgba(110,170,55,.20)';gx.beginPath();gx.arc(s3.x+rr*0.30,s3.y+rr*0.34,rr*0.42,0,6.2832);gx.fill();
+  if(cur3&&pulse>0.25){var sl2=rr*2.7*pulse;gx.strokeStyle='rgba(240,255,205,'+(0.55*pulse).toFixed(3)+')';gx.lineWidth=1;gx.beginPath();gx.moveTo(s3.x-sl2,s3.y);gx.lineTo(s3.x+sl2,s3.y);gx.moveTo(s3.x,s3.y-sl2);gx.lineTo(s3.x,s3.y+sl2);gx.stroke()}
   /* BUILD 11:00: a bright ring around the held star's disc */
   if(held3){gx.strokeStyle='rgba(220,255,170,.92)';gx.lineWidth=1.4;gx.beginPath();gx.arc(s3.x,s3.y,rr+3.2,0,6.2832);gx.stroke()}
   if(s3.b===0){gx.strokeStyle='rgba(220,255,170,.8)';gx.lineWidth=1.3;gx.beginPath();gx.arc(s3.x,s3.y,rr+2.5,0,6.2832);gx.stroke()}
@@ -12108,13 +12287,15 @@ function frame(){
   gx.fillText(String(s3.b+1),s3.x,s3.y+0.5);
  }
  gx.textBaseline='alphabetic';
+ /* (the comet is drawn earlier, under the stars — see
+    below, right after the agogic shape arc) */
  if(dragStarVal!=null&&pDown&&pDown.star>=0){var ds2=lastStars[pDown.star];
   if(ds2){gx.font='700 13px Inter,sans-serif';gx.textAlign='center';
    gx.fillStyle='rgba(3,8,14,.85)';gx.fillText(Math.round(dragStarVal*100)+'%',ds2.x+1,ds2.y-20);
    gx.fillStyle='#eef8dc';gx.fillText(Math.round(dragStarVal*100)+'%',ds2.x,ds2.y-21)}}
  syncStarHits();
 }
-window.__gxState=function(){return{phi:phi,bn:lastBn,armAng:armAng,spin:Math.round(spinVis*1000)/1000,introLit:introLitNow,introCore:Math.round(introCoreNow*100)/100,introRuns:introRuns,preset:curPresetKey(),presetLabel:presetLabel(),cx:Math.round(cx*10)/10,cy:Math.round(cy*10)/10,dynBri:Math.round(dynBri*1000)/1000,grainMax:Math.round(grainMaxGs*10)/10,bigGrains:bigGrains,pos:lastPos==null?null:Math.round(lastPos*100)/100,cond:(window.__ac?{on:!!window.__ac.on,bpm:window.__ac.bpm==null?null:Math.round(window.__ac.bpm*10)/10,beats:window.__ac.beats?window.__ac.beats.length:0}:null),stars:lastStars.map(function(s){return{b:s.b,x:Math.round(s.x*10)/10,y:Math.round(s.y*10)/10}})}};
+window.__gxState=function(){return{phi:phi,bn:lastBn,armAng:armAng,spin:Math.round(spinVis*1000)/1000,introLit:introLitNow,introCore:Math.round(introCoreNow*100)/100,introRuns:introRuns,preset:curPresetKey(),presetLabel:presetLabel(),cx:Math.round(cx*10)/10,cy:Math.round(cy*10)/10,dynBri:Math.round(dynBri*1000)/1000,grainMax:Math.round(grainMaxGs*10)/10,bigGrains:bigGrains,pos:lastPos==null?null:Math.round(lastPos*100)/100,cond:(window.__ac?{on:!!window.__ac.on,bpm:window.__ac.bpm==null?null:Math.round(window.__ac.bpm*10)/10,beats:window.__ac.beats?window.__ac.beats.length:0}:null),stars:lastStars.map(function(s){return{b:s.b,x:Math.round(s.x*10)/10,y:Math.round(s.y*10)/10}}),comet:lastComet?{x:Math.round(lastComet.x*10)/10,y:Math.round(lastComet.y*10)/10}:null}};
 requestAnimationFrame(frame);
 })();
 </script>
@@ -14978,7 +15159,7 @@ window.__micAuto={get armed(){return armed},get pending(){return pending}};
        The safety rules are unchanged: what stays
        unclear is not executed.
    The sw cache for this build is designated here, in
-   master: sonora-20261123-0000 (the sync step sets
+   master: sonora-20261123-0015 (the sync step sets
    deploy/sw.js to it; this build does not touch it). */
 .card:has(#embMovedNote){display:none!important}
 #t7{position:relative}
@@ -15941,5 +16122,60 @@ addManual();setTimeout(addManual,1500);setTimeout(addManual,4000);
 #tdot{width:8px}
 #tkbTr .btn{padding:0 6px!important}
 #tkbTr #tcfRes:not(.hit){white-space:normal;line-height:1.3}
+</style>
+<style id="cssGalaxy0015">
+/* ===== BUILD 2026-11-23 00:15: THE GALAXY CORE, REDESIGNED =====
+   The user's settled choices, one block (the canvas and the
+   gesture repairs live in the galaxy block itself):
+   (1) 案1「大きく・少なく」— the beat stepper's +/− become
+       46px circles, the subdivision / pattern pills grow, the
+       selected pill fills with lime and reads at a glance,
+       and the edge controls no longer rest at 34% (BUILD
+       17:00's dimming is retired for the stage): everything
+       is lit, always.
+   (2) 黄金比1 — the core's stack is MODERATO / the number /
+       TAP / the catch copy / ON. The number is 77px (weight
+       200, unchanged) and its optical centre sits on the
+       ring's golden point: 38.2% down the diameter, published
+       by the galaxy's size() as --gxN (−0.236·Ro). The other
+       rows hang from that point; the gaps below the number
+       close in a φ cascade (43 / 27 / 17 ≈ φ steps), and
+       MODERATO keeps a clear margin inside the ring.
+   (3) The lights the gesture repairs answer with: the BPM
+       digits while a spin is really biting (.gxSpinLit), ON
+       when an inert core drag ends on its half (.gxHint),
+       and the beat value's pulse on a +/− tap (.mbFlash). */
+/* (1) the controls, large and lit */
+#gxStage #gxBeats,#gxStage #gxSub,#gxStage #rhVolRow{opacity:1}
+#gxBeats .mbtn{width:46px!important;height:46px!important;border-radius:50%!important;font-size:21px!important;border:1px solid rgba(198,232,170,.42);background:rgba(8,16,26,.55);color:rgba(238,248,224,.95)}
+#gxBeats #mbeats{gap:11px}
+#gxBeats #mbVal{font-size:21px;min-width:26px}
+#gxBeats #mbVal.mbFlash{animation:mbValFl .45s ease-out}
+@keyframes mbValFl{0%{transform:scale(1.4);color:#fff;text-shadow:0 0 16px rgb(var(--acrgb)/.95)}100%{transform:scale(1)}}
+#gxSub{gap:7px;padding:5px 8px}
+#gxSub .btn{height:34px;min-width:40px;padding:0 10px;font-size:11px;border-radius:10px;background:rgba(9,18,30,.55);border:1px solid rgba(190,214,229,.28);color:rgba(226,238,247,.85)}
+#gxSub .btn.act{background:var(--ac);border-color:var(--ac);color:#0b3013;font-weight:700;box-shadow:0 0 12px rgb(var(--acrgb)/.45)}
+/* the .seg / .btn act fills elsewhere in the file are
+   !important tints (a 13% wash, lime text) — on this row the
+   selected pill is a solid fill, so it must outrank them */
+#gxSub .seg button.act,#gxSub #mmode button.act{background:var(--ac)!important;border-color:var(--ac)!important;color:#0b3013!important;box-shadow:0 0 12px rgb(var(--acrgb)/.45)!important}
+#gxSub #msub svg{width:17px;height:18px}
+/* the star hit discs follow the new 24px grab radius */
+.gxStarHit{width:48px;height:48px}
+/* (2) the stack, set on the golden point */
+#gxCore .mbpm{top:calc(50% + var(--gxN,-30px));font-size:77px}
+#gxCore #mterm{top:calc(50% + var(--gxN,-30px) - 66px)}
+#gxTapLab{top:calc(50% + var(--gxN,-30px) + 43px)}
+#gxTag{top:calc(50% + var(--gxN,-30px) + 64px)}
+#gxOnOff{top:calc(50% + var(--gxN,-30px) + 108px)}
+@media (max-width:370px){
+ #gxCore #mterm{top:calc(50% + var(--gxN,-27px) - 61px)}
+ #gxTapLab{top:calc(50% + var(--gxN,-27px) + 40px)}
+ #gxTag{top:calc(50% + var(--gxN,-27px) + 60px)}
+ #gxOnOff{top:calc(50% + var(--gxN,-27px) + 101px)}
+}
+/* (3) the answering lights */
+#gxCore .mbpm.gxSpinLit{color:#fff;text-shadow:0 0 16px rgb(var(--acrgb)/.9),0 0 54px rgb(var(--acrgb)/.65)}
+#gxOnOff.gxHint .on{color:var(--ac);text-shadow:0 0 10px rgb(var(--acrgb)/1),0 0 30px rgb(var(--acrgb)/.9)}
 </style>
 </body></html>
