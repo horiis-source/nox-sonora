@@ -1118,12 +1118,49 @@
     #capture-flow{ padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
     #view-capture{ padding-bottom:calc(84px + env(safe-area-inset-bottom)) !important; }
   </style>
+  <style>
+    /* ===== 第4回：設定の構造修正＋没入感（本家世界観：ほぼ黒の濃紺マット＋ライム1色＋蛍） ===== */
+    /* 1. 下部ナビ：全ボタンの当たり判定を48pxに確保。トーストは表示中でもタップを遮らない */
+    #bottom-nav .bottom-nav-btn{ height:48px !important; min-height:48px !important; min-width:48px; touch-action:manipulation; }
+    #toast-banner{ pointer-events:none !important; }
+    /* 2. 背景の奥行き：中心がわずかに持ち上がり、縁が落ちる（マットのまま立体感だけ足す） */
+    #bg-depth{ position:fixed; inset:0; z-index:0; pointer-events:none;
+      background:
+        radial-gradient(120% 85% at 50% 36%, rgba(185,243,106,.05) 0%, rgba(185,243,106,.015) 42%, rgba(0,0,0,0) 68%),
+        radial-gradient(150% 130% at 50% 50%, rgba(0,0,0,0) 56%, rgba(0,0,0,.46) 100%); }
+    #bg-depth::after{ content:''; position:absolute; inset:0; opacity:0; transition:opacity .45s ease;
+      background:radial-gradient(95% 65% at 50% 44%, rgba(185,243,106,.08) 0%, rgba(185,243,106,0) 62%); }
+    body.is-recording-ui #bg-depth::after{ opacity:1; }
+    /* 3. 背景の蛍：画面全体をゆっくり漂う粒子層（駆動はJS。タブが隠れたら止まる） */
+    #bg-fireflies{ position:fixed; inset:0; width:100%; height:100%; z-index:1; pointer-events:none; }
+    /* 4. 録音中だけ画面の縁に灯る、ごく淡いライムの光（明るさはJSが入力レベルで駆動） */
+    #edge-glow{ position:fixed; inset:0; z-index:3; pointer-events:none; opacity:0; transition:opacity .3s ease;
+      box-shadow:inset 0 0 84px rgba(185,243,106,.5), inset 0 0 190px rgba(185,243,106,.22); }
+    /* 5. REC円盤のハロー：待機中はゆっくり呼吸し、録音中は入力レベルに連動して脈打つ（JS駆動） */
+    #rec-halo{ position:absolute; inset:-36%; border-radius:50%; pointer-events:none; z-index:0;
+      background:radial-gradient(circle, rgba(185,243,106,.17) 0%, rgba(185,243,106,.07) 44%, rgba(185,243,106,0) 68%);
+      filter:blur(7px); opacity:.5; transform:scale(.95);
+      animation:haloBreath 4.8s ease-in-out infinite; transition:opacity .45s ease; }
+    @keyframes haloBreath{ 0%,100%{ transform:scale(.94); opacity:.42; } 50%{ transform:scale(1.04); opacity:.72; } }
+    body.is-recording-ui #rec-halo{ animation:none; }
+    .ring-wrap::before{ transition:border-color .45s ease, box-shadow .45s ease; }
+    body.is-recording-ui .ring-wrap::before{ border-color:rgba(185,243,106,.42) !important; box-shadow:inset 0 0 26px rgba(185,243,106,.08); }
+    @media (prefers-reduced-motion: reduce){ #rec-halo{ animation:none; } }
+    /* 6. 設定画面の「くわしく表示」トグル：オン状態はライムの細縁＋内側の微かな光 */
+    #btn-settings-advanced{ min-width:76px; justify-content:center; }
+    #btn-settings-advanced.is-on{ color:#eaffb0 !important; border-color:rgba(185,243,106,.65) !important; background:rgba(185,243,106,.07) !important;
+      box-shadow:0 0 12px rgba(185,243,106,.22), inset 0 0 10px rgba(185,243,106,.08) !important; }
+  </style>
 </head>
 <body>
   <!-- カスタマイズ可能な背景写真＆暗度オーバーレイ -->
   <div id="custom-bg-photo" aria-hidden="true"></div>
   <div id="custom-bg-scrim" aria-hidden="true"></div>
   <div id="space-bg" aria-hidden="true"><div class="planet-top"></div><div class="horizon-glow"></div><div class="horizon"></div></div>
+  <!-- 没入感レイヤー：奥行き（放射）／背景の蛍／録音中の縁の光。いずれもタップを遮らない -->
+  <div id="bg-depth" aria-hidden="true"></div>
+  <canvas id="bg-fireflies" aria-hidden="true"></canvas>
+  <div id="edge-glow" aria-hidden="true"></div>
 
   <!-- アプリ全体コンテナ -->
   <div class="app-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
@@ -1258,7 +1295,7 @@
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 6.4v11.2L3 12Z"/><path d="M20.2 6.4v11.2L12 12Z"/></svg>
               <span class="seek-txt">10秒</span>
             </button>
-            <div class="ring-wrap" id="ring-wrap"></div>
+            <div class="ring-wrap" id="ring-wrap"><div id="rec-halo" aria-hidden="true"></div></div>
             <button type="button" id="btn-seek-fwd" class="side-btn" aria-label="テイクを10秒進める">
               <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.8 6.4v11.2L12 12Z"/><path d="M12.8 6.4v11.2L21 12Z"/></svg>
               <span class="seek-txt">10秒</span>
@@ -2093,6 +2130,26 @@
         </div>
       </div>
     </section>
+
+    <!-- ===================================================================== -->
+    <!-- 04. 設定画面 (SETTINGS — 表示の切り替えとホーム画面追加)               -->
+    <!-- ===================================================================== -->
+    <section id="view-settings" class="view-section hidden grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+      <div class="lg:col-span-12 glass-panel p-4 sm:p-5 flex flex-col gap-4">
+        <div>
+          <h3 class="text-sm font-semibold tracking-wide"><span class="dia">◆</span> 設定</h3>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5">表示の切り替えと、ホーム画面への追加ができます。</p>
+        </div>
+        <div class="glass-sub p-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-white">くわしく表示</div>
+            <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0 mt-0.5">録り方（音声／映像＋音）の切り替え、カウントイン、配置ガイドなど、詳しい項目を各画面に出します。</p>
+          </div>
+          <button type="button" id="btn-settings-advanced" class="link-ghost-btn shrink-0" aria-pressed="false">オフ</button>
+        </div>
+        <div id="settings-install-slot"></div>
+      </div>
+    </section>
   </div>
 
   <!-- リンク接続シート（試作）：主フローを押し下げない重ね表示 -->
@@ -2405,9 +2462,9 @@
         if (toastTimer) { clearTimeout(toastTimer); toastTimer = null; }
         const tbEl = document.getElementById('toast-banner');
         if (tbEl) tbEl.classList.remove('show');
-        // 現在地は1つだけ光らせる（設定ボタンは保存タブと二重に光らせない）
+        // 現在地は1つだけ光らせる（設定画面の時は「設定」ボタン自身が現在地として光る）
         const setNavBtn = document.getElementById('btn-nav-settings');
-        if (setNavBtn) setNavBtn.classList.remove('is-active');
+        if (setNavBtn) setNavBtn.classList.toggle('is-active', tabName === 'settings');
         document.querySelectorAll('.view-section').forEach((sec) => {
           const isTarget = sec.id === `view-${tabName}`;
           sec.classList.toggle('hidden', !isTarget);
@@ -3138,6 +3195,8 @@
         btn.classList.toggle('rec-active', recording);
         // 録音中は誤タップロック（ナビ・台数・役割・リンク入口を無効化。REC本体は止められるよう残す）
         document.body.classList.toggle('rec-locked', recording);
+        // 画面全体の気分も録音に合わせて切り替える（背景の持ち上がり等はCSS側で450ms遷移）
+        document.body.classList.toggle('is-recording-ui', recording);
         label.textContent = recording ? 'STOP' : '● REC';
         const dot = document.getElementById('rec-dot');
         if (dot) dot.style.backgroundColor = recording ? '#ffffff' : '#ffffff';
@@ -4394,6 +4453,7 @@
       // =====================================================================
       let lastFrameTime = performance.now();
       let meterTick = 0;
+      let glowLevel = 0; // RECハロー／画面の縁の光に使う、平滑化済みの入力レベル（0..1）
 
       function updateMeters(nowSec) {
         const lBar = document.getElementById('meter-l-bar');
@@ -4428,6 +4488,16 @@
           if (warn) warn.style.display = hot ? 'flex' : 'none';
           const igReadoutEl = document.getElementById('input-gain-readout');
           if (igReadoutEl) igReadoutEl.classList.toggle('ig-hot', hot);
+          // 没入感：実際の入力レベルに連動して、REC円盤のハローと画面の縁の淡い光を脈打たせる（平滑化してちらつかせない）
+          const gTarget = Math.max(0, Math.min(1, (db + 48) / 42));
+          glowLevel += (gTarget - glowLevel) * 0.35;
+          const haloEl = document.getElementById('rec-halo');
+          if (haloEl) {
+            haloEl.style.opacity = (0.45 + glowLevel * 0.5).toFixed(3);
+            haloEl.style.transform = `scale(${(0.97 + glowLevel * 0.1).toFixed(3)})`;
+          }
+          const edgeEl = document.getElementById('edge-glow');
+          if (edgeEl) edgeEl.style.opacity = (0.08 + glowLevel * 0.3).toFixed(3);
           if (clip) {
             clip.textContent = hot ? '音が大きいです（少し離れてください）' : 'ちょうどよい大きさです';
             clip.className = hot
@@ -4452,6 +4522,12 @@
         if (limIdle) limIdle.classList.remove('is-on');
         const igReadoutIdle = document.getElementById('input-gain-readout');
         if (igReadoutIdle) igReadoutIdle.classList.remove('ig-hot');
+        // 待機に戻ったら縁の光は落とし、ハローは呼吸アニメーションへ返す
+        glowLevel *= 0.6;
+        const haloIdle = document.getElementById('rec-halo');
+        if (haloIdle) { haloIdle.style.opacity = ''; haloIdle.style.transform = ''; }
+        const edgeIdle = document.getElementById('edge-glow');
+        if (edgeIdle) edgeIdle.style.opacity = '0';
         if (clip) {
           if (state.isRecording) {
             if (clip.textContent !== '録音中') {
@@ -4497,10 +4573,25 @@
         const el = document.getElementById(id);
         if (el) el.classList.add('advanced-only');
       });
-      document.getElementById('btn-advanced-toggle').addEventListener('click', () => {
-        const on = document.body.classList.toggle('show-advanced');
-        document.getElementById('btn-advanced-toggle').textContent = on ? 'かんたん表示に戻す' : 'くわしく表示';
+      // くわしく表示の切り替えは1つの関数に集約（ヘッダーのチップと設定画面のトグルが、それぞれ直接呼ぶ）
+      function setAdvanced(on) {
+        document.body.classList.toggle('show-advanced', on);
+        const t = document.getElementById('btn-advanced-toggle');
+        if (t) t.textContent = on ? 'かんたん表示に戻す' : 'くわしく表示';
+        const sb = document.getElementById('btn-settings-advanced');
+        if (sb) {
+          sb.textContent = on ? 'オン' : 'オフ';
+          sb.setAttribute('aria-pressed', on ? 'true' : 'false');
+          sb.classList.toggle('is-on', on);
+        }
         resizeCanvases();
+      }
+      document.getElementById('btn-advanced-toggle').addEventListener('click', () => {
+        setAdvanced(!document.body.classList.contains('show-advanced'));
+      });
+      const settingsAdvBtn = document.getElementById('btn-settings-advanced');
+      if (settingsAdvBtn) settingsAdvBtn.addEventListener('click', () => {
+        setAdvanced(!document.body.classList.contains('show-advanced'));
       });
 
       // =====================================================================
@@ -4798,7 +4889,11 @@
         });
       }
       const setBtn = document.getElementById('btn-nav-settings');
-      if (setBtn) setBtn.addEventListener('click', () => { switchTab('studio'); const t2 = document.getElementById('btn-advanced-toggle'); if (t2 && !document.body.classList.contains('show-advanced')) t2.click(); });
+      if (setBtn) setBtn.addEventListener('click', () => {
+        // 設定は専用画面をこのボタン自身の処理で直接開く（他の要素のプログラムクリックには依存しない）
+        switchTab('settings');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
       const speedSel = document.getElementById('playback-speed');
       if (speedSel) speedSel.addEventListener('change', () => {
         const r = Number(speedSel.value) || 1;
@@ -4841,7 +4936,10 @@
         // 「しおり」は再生ボタンの並びへ（初期表示で下部ナビに隠れない位置に）
         const bmBtn = document.getElementById('btn-add-bookmark');
         if (bmBtn && pslot) pslot.appendChild(bmBtn);
-        // ホーム画面追加の案内は設定画面には出さない（CSSで studio 表示時のみ隠す）。元の位置のままにする
+        // ホーム画面追加の案内は「設定」画面へ移す（設定の詳細として、見える位置に常時置く）
+        const sSlot = document.getElementById('settings-install-slot');
+        const iBanner = document.getElementById('install-banner');
+        if (sSlot && iBanner) { iBanner.classList.remove('advanced-only'); sSlot.appendChild(iBanner); }
       })();
       // 待機波形の山型包絡はデータ側に焼き込んだ固定配列（表示の圧縮条件で形が変わらない）
       const IDLE_WAVE_AMP = (function () {
@@ -4898,8 +4996,8 @@
         ctx.lineJoin = 'round';
         ctx.lineCap = 'round';
         ctx.strokeStyle = 'rgba(185,243,106,1)';
-        ctx.globalAlpha = 0.16;
-        ctx.lineWidth = 4.5 * dpr;
+        ctx.globalAlpha = 0.22;
+        ctx.lineWidth = 5.5 * dpr;
         ctx.stroke();
         ctx.globalAlpha = 0.92;
         ctx.lineWidth = Math.max(1.1, 1.3 * dpr);
@@ -5304,6 +5402,84 @@
         fx.globalAlpha = 1;
         fx.globalCompositeOperation = 'source-over';
       }
+
+      // =====================================================================
+      // 画面全体の背景蛍：本家の蛍が画面いっぱいをゆっくり漂う層。
+      // 密度・明るさは文字の可読性を落とさない範囲に抑え、タブが隠れたら止める（電池配慮）。
+      // prefers-reduced-motion では動かさず、淡い静止画を1枚だけ描く。
+      // =====================================================================
+      (function setupBgFireflies() {
+        const cv = document.getElementById('bg-fireflies');
+        if (!cv) return;
+        const ctx = cv.getContext('2d');
+        if (!ctx) return;
+        const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        const DPR = Math.min(1.5, window.devicePixelRatio || 1);
+        const spr = document.createElement('canvas'); spr.width = spr.height = 64;
+        (function () { const g = spr.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+          gr.addColorStop(0, 'rgba(240,255,196,.9)'); gr.addColorStop(.3, 'rgba(185,243,106,.34)'); gr.addColorStop(1, 'rgba(150,220,80,0)');
+          g.fillStyle = gr; g.fillRect(0, 0, 64, 64); })();
+        let W = 0, H = 0, flies = [], rafId = 0, running = false, lastT = 0;
+        function build() {
+          W = window.innerWidth; H = window.innerHeight;
+          cv.width = Math.max(1, Math.round(W * DPR)); cv.height = Math.max(1, Math.round(H * DPR));
+          const n = Math.max(12, Math.min(26, Math.round((W * H) / 30000)));
+          flies = [];
+          for (let i = 0; i < n; i++) {
+            flies.push({
+              x: Math.random() * W, y: Math.random() * H,
+              vx: (Math.random() - .5) * 7, vy: (Math.random() - .5) * 5 - 1.2,
+              ph: Math.random() * 6.283, per: 3200 + Math.random() * 4200,
+              sz: 8 + Math.random() * 12
+            });
+          }
+        }
+        function paint(now) {
+          ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+          ctx.clearRect(0, 0, W, H);
+          ctx.globalCompositeOperation = 'lighter';
+          for (const f of flies) {
+            const tw = .5 + .5 * Math.sin((now / f.per) * 6.283 + f.ph);
+            ctx.globalAlpha = .10 + .16 * tw;
+            const s = f.sz * (0.85 + 0.3 * tw);
+            ctx.drawImage(spr, f.x - s / 2, f.y - s / 2, s, s);
+          }
+          ctx.globalAlpha = 1;
+          ctx.globalCompositeOperation = 'source-over';
+        }
+        function frame(now) {
+          if (!running) return;
+          const dt = lastT ? Math.min(80, now - lastT) : 16;
+          lastT = now;
+          for (const f of flies) {
+            f.x += (f.vx + Math.sin(now / 1800 + f.ph) * 5) * (dt / 1000);
+            f.y += (f.vy + Math.cos(now / 2300 + f.ph * 1.7) * 3.5) * (dt / 1000);
+            if (f.x < -24) f.x = W + 24; else if (f.x > W + 24) f.x = -24;
+            if (f.y < -24) f.y = H + 24; else if (f.y > H + 24) f.y = -24;
+          }
+          paint(now);
+          rafId = requestAnimationFrame(frame);
+        }
+        function start() {
+          if (running || document.hidden) return;
+          if (reduceMotion) { paint(1200); return; }
+          running = true; lastT = 0;
+          rafId = requestAnimationFrame(frame);
+        }
+        function stop() {
+          running = false;
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+        build();
+        start();
+        document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
+        let resizeTimer = 0;
+        window.addEventListener('resize', () => {
+          if (resizeTimer) return;
+          resizeTimer = setTimeout(() => { resizeTimer = 0; build(); if (!running && !document.hidden) paint(1200); }, 180);
+        });
+      })();
 
       // =====================================================================
       // 10. リンク接続（試作 / WebRTC・PeerJS公開ブローカー）
