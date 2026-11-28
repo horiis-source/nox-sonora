@@ -1151,6 +1151,204 @@
     #btn-settings-advanced.is-on{ color:#eaffb0 !important; border-color:rgba(185,243,106,.65) !important; background:rgba(185,243,106,.07) !important;
       box-shadow:0 0 12px rgba(185,243,106,.22), inset 0 0 10px rgba(185,243,106,.08) !important; }
   </style>
+  <style>
+    /* ===== 案10「銀河の蛍」：モックのトップをそのまま実物へ ===== */
+    /* 1. 背景：深い紺の星空＋淡い星雲（青は奥行きだけ）＋漂う蛍（#bg-fireflies Canvas） */
+    #space-bg{ display:block !important; background:
+      radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,.85) 50%, transparent 51%),
+      radial-gradient(1px 1px at 28% 64%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 44% 14%, rgba(255,255,255,.65) 50%, transparent 51%),
+      radial-gradient(1px 1px at 63% 38%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 78% 18%, rgba(255,255,255,.7) 50%, transparent 51%),
+      radial-gradient(1px 1px at 88% 55%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 8% 78%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 82%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 36% 44%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 70% 70%, rgba(255,255,255,.3) 50%, transparent 51%),
+      radial-gradient(1px 1px at 18% 34%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 33% 8%, rgba(255,255,255,.6) 50%, transparent 51%),
+      radial-gradient(1px 1px at 52% 58%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 66% 10%, rgba(255,255,255,.55) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 84% 36%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1px 1px at 95% 74%, rgba(255,255,255,.4) 50%, transparent 51%),
+      radial-gradient(1px 1px at 4% 46%, rgba(255,255,255,.5) 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 24% 88%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(1px 1px at 47% 30%, rgba(255,255,255,.45) 50%, transparent 51%),
+      radial-gradient(1px 1px at 74% 88%, rgba(255,255,255,.35) 50%, transparent 51%),
+      radial-gradient(ellipse 62% 34% at 88% 2%, rgba(70,130,255,.13), transparent 62%),
+      radial-gradient(ellipse 55% 40% at 4% 80%, rgba(46,190,200,.05), transparent 62%),
+      radial-gradient(ellipse 74% 48% at 50% 38%, rgba(185,243,106,.05), transparent 66%),
+      linear-gradient(180deg, #010409 0%, #030b21 44%, #02040d 100%) !important; }
+    #space-bg::before{ display:none !important; }
+    /* カスタム背景写真が有効な時は星空を退場させる（写真の邪魔をしない） */
+    #custom-bg-photo.active ~ #space-bg{ display:none !important; }
+    #space-bg .planet-top, #space-bg .horizon, #space-bg .horizon-glow{ display:none !important; }
+    body{ background:#010409 !important; }
+    /* 星空の上でも文字が読めるよう、カードとフローの地は一段落とす */
+    .glass-panel{ background:rgba(3,8,16,.60) !important; backdrop-filter:blur(13px) saturate(130%) !important; -webkit-backdrop-filter:blur(13px) saturate(130%) !important; }
+    .glass-sub{ background:rgba(3,8,16,.48) !important; }
+    #capture-flow{ background:rgba(3,8,16,.60) !important; backdrop-filter:blur(13px) saturate(130%); -webkit-backdrop-filter:blur(13px) saturate(130%); }
+    /* 2. ヘッダー：左ライム矢印／中央タイトル／右上ライム歯車（設定への入口） */
+    header.site-head{ display:grid !important; grid-template-columns:44px 1fr 44px; align-items:start !important; }
+    .brand-block{ align-items:center !important; text-align:center; }
+    .brand-tagline{ text-align:center; }
+    .head-chevron{ width:40px; height:40px; display:flex; align-items:center; justify-content:center; color:var(--lime); }
+    .head-chevron svg{ width:27px; height:27px; filter:drop-shadow(0 0 7px rgba(185,243,106,.75)); }
+    #btn-head-settings{ width:40px; height:40px; min-height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer;
+      color:var(--lime); background:rgba(5,12,8,.55); border:1px solid rgba(185,243,106,.38);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.10), 0 0 14px rgba(185,243,106,.12); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+    #btn-head-settings svg{ width:21px; height:21px; filter:drop-shadow(0 0 5px rgba(185,243,106,.55)); }
+    #btn-head-settings:active{ transform:scale(.94); }
+    /* 3. LIVE SESSIONピル（ライム縁）＋接続台数 */
+    #live-pill-row{ display:flex; align-items:center; justify-content:center; gap:8px; flex-wrap:wrap; padding:0 4px; }
+    #link-status-pill{ height:34px !important; padding:0 15px !important; gap:8px !important; border-radius:999px !important;
+      background:rgba(4,11,7,.58) !important; border:1px solid rgba(185,243,106,.55) !important; color:#eef3e8 !important;
+      box-shadow:0 0 16px rgba(185,243,106,.14), inset 0 1px 0 rgba(255,255,255,.09) !important; backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      font-size:11.5px !important; }
+    #link-status-pill .lsp-live{ font-size:9.5px; font-weight:700; letter-spacing:.16em; color:var(--lime); text-shadow:0 0 8px rgba(185,243,106,.6); white-space:nowrap; }
+    #live-count{ font-family:'JetBrains Mono',monospace; font-size:10.5px; color:#d9f79b; white-space:nowrap; }
+    #live-count:empty{ display:none; }
+    /* 4〜7. rec-heroの並び：惑星 → セッション情報 → 接続中の台 → 波形 → REC → タイマー → 再生 */
+    #rec-hero #planet-stage{ order:1 !important; }
+    #rec-hero #session-line{ order:2 !important; }
+    #rec-hero #now-status-line{ order:3 !important; }
+    #rec-hero #session-devices{ order:4 !important; }
+    #rec-hero .wave-row{ order:5 !important; }
+    #rec-hero .ring-row{ order:6 !important; }
+    #rec-hero #hero-timer-slot{ order:7 !important; }
+    #rec-hero #hero-player-slot{ order:8 !important; }
+    #rec-hero #placement-chip{ order:9; }
+    #rec-hero #video-preview-wrap{ order:10; }
+    #rec-hero #input-gain-panel{ order:11 !important; }
+    #rec-hero #hero-meter-slot{ order:12; }
+    /* 惑星ステージ（Canvasで描画。タップでREC／STOP） */
+    #planet-stage{ position:relative; width:min(74vw,286px); margin:0 auto; cursor:pointer; -webkit-tap-highlight-color:transparent; }
+    #planet-stage:focus-visible{ outline:2px solid rgba(185,243,106,.7); outline-offset:4px; border-radius:50%; }
+    #planet-canvas{ display:block; width:100%; height:auto; }
+    #planet-hint{ position:absolute; left:50%; bottom:0; transform:translateX(-50%); font-size:9.5px; letter-spacing:.24em; text-indent:.24em;
+      color:rgba(220,240,200,.62); white-space:nowrap; pointer-events:none; }
+    body.is-recording-ui #planet-hint{ color:#ffb9b9; }
+    /* セッション情報の1行 */
+    #session-line{ margin:0; width:100%; text-align:center; font-size:11.5px; font-weight:600; letter-spacing:.07em;
+      color:rgba(219,232,205,.88); min-height:16px; text-shadow:0 1px 8px rgba(0,0,0,.6); }
+    #session-line:empty{ display:none; }
+    /* 接続中の台カード */
+    #session-devices{ width:100%; max-width:580px; margin:0 auto; }
+    #session-devices-list{ display:flex; flex-direction:column; gap:7px; }
+    .dev-card{ display:flex; align-items:center; gap:11px; padding:9px 13px; border-radius:16px;
+      background:rgba(3,9,17,.66); border:1px solid rgba(255,255,255,.09);
+      backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05), 0 8px 20px rgba(0,0,0,.35); }
+    .dev-card.is-lost{ opacity:.55; }
+    .dev-ico{ width:38px; height:38px; border-radius:12px; display:flex; align-items:center; justify-content:center; flex:0 0 auto;
+      color:var(--lime); border:1px solid rgba(185,243,106,.42); background:rgba(185,243,106,.06);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 0 10px rgba(185,243,106,.10); }
+    .dev-ico svg{ width:19px; height:19px; }
+    .dev-main{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:1px; }
+    .dev-name{ font-size:13.5px; font-weight:700; color:#fff; letter-spacing:.03em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .dev-sub{ font-size:10.5px; color:rgba(190,205,180,.75); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .dev-pill{ flex:0 0 auto; font-size:10.5px; font-weight:700; letter-spacing:.06em; padding:5px 11px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.18); color:rgba(225,232,222,.68); }
+    .dev-pill.is-rec{ background:var(--lime); border-color:var(--lime); color:#0d1503; box-shadow:0 0 15px rgba(185,243,106,.55); }
+    .dev-pill.is-ready{ border-color:rgba(185,243,106,.68); color:#eaffb0; box-shadow:inset 0 0 10px rgba(185,243,106,.10); }
+    /* REC：光る円形コントロール（ライムのグロー＋軌道の楕円） */
+    .ring-wrap::after{ transform:rotate(-14deg) scaleY(.46); border-color:rgba(185,243,106,.16) !important; }
+    body #btn-record-toggle{ box-shadow:0 0 0 1px rgba(185,243,106,.28), 0 0 36px rgba(185,243,106,.30), 0 0 96px rgba(185,243,106,.13),
+      0 4px 0 rgba(2,6,10,.85), 0 12px 26px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.14), inset 0 -10px 18px rgba(0,0,0,.5),
+      inset 0 0 0 1px rgba(255,255,255,.07), inset 0 0 0 11px rgba(255,255,255,.014), inset 0 0 0 12px rgba(185,243,106,.20) !important; }
+    body #btn-record-toggle.rec-active{ box-shadow:0 0 0 1px rgba(185,243,106,.55), 0 0 52px rgba(185,243,106,.5), 0 0 130px rgba(185,243,106,.22),
+      0 4px 0 rgba(2,6,10,.85), 0 12px 26px rgba(0,0,0,.55),
+      inset 0 1px 0 rgba(255,255,255,.14), inset 0 -10px 18px rgba(0,0,0,.5),
+      inset 0 0 0 1px rgba(185,243,106,.5), inset 0 0 0 11px rgba(185,243,106,.04), inset 0 0 0 12px rgba(185,243,106,.30) !important; }
+    /* 8. 下部ナビ：ガラス質＋ライムの世界観 */
+    #bottom-nav{ background:rgba(3,10,7,.68) !important; border:1px solid rgba(185,243,106,.22) !important;
+      backdrop-filter:blur(20px) saturate(145%) !important; -webkit-backdrop-filter:blur(20px) saturate(145%) !important;
+      box-shadow:0 16px 40px rgba(0,0,0,.62), 0 0 26px rgba(185,243,106,.07), inset 0 1px 0 rgba(255,255,255,.07) !important; }
+  </style>
+  <style>
+    /* ===== 案10トップ仕上げ：390×844に1画面収納（惑星ステージ150〜170px／余白圧縮／台カードは1行の細帯） ===== */
+    .app-shell{ gap:5px !important; }
+    header.site-head{ padding-top:0 !important; padding-bottom:0 !important; }
+    .brand-title{ font-size:clamp(15px,4.4vw,19px) !important; }
+    .brand-tagline{ font-size:9px !important; letter-spacing:.26em; }
+    #live-pill-row{ padding:0 2px; }
+    #link-status-pill{ height:30px !important; font-size:11px !important; }
+    #btn-advanced-toggle{ height:26px !important; min-height:26px !important; }
+    /* 紹介文は1行に短縮（はみ出す場合は末尾を省略） */
+    .app-intro{ white-space:nowrap !important; overflow:hidden !important; text-overflow:ellipsis;
+      font-size:10px !important; line-height:1.4 !important; margin:0 auto !important; max-width:100% !important; padding:0 6px !important; }
+    /* 台数／つなぐ／置き方：上下余白を詰める */
+    #capture-flow{ gap:6px !important; padding:9px 10px 10px !important; }
+    .seg-btn{ min-height:36px !important; }
+    #link-entry-row{ padding-top:0 !important; }
+    .link-entry-btn{ min-height:30px; padding:3px 12px; font-size:11.5px; }
+    .step-label{ font-size:11px !important; margin-bottom:3px !important; }
+    #placement-band{ gap:8px !important; }
+    #placement-side{ gap:3px !important; }
+    #btn-placement-done{ height:32px !important; min-height:32px !important; font-size:12px !important; }
+    #firefly-diagram{ width:84px !important; height:50px !important; }
+    #firefly-caption{ font-size:11px !important; line-height:1.35 !important; }
+    /* rec-hero：惑星（横長Canvas）→タイマー→情報→波形→再生 を詰める */
+    #rec-hero{ gap:3px !important; }
+    #planet-stage{ width:min(88vw,352px) !important; }
+    #planet-hint{ bottom:1px; font-size:9px; }
+    #session-line{ font-size:11px !important; min-height:13px; line-height:1.25; }
+    #now-status-line{ font-size:11px !important; min-height:13px; line-height:1.25; }
+    /* 波形行：CLIP／LIMITERの縦積みを低くし、行全体を詰める */
+    #clip-stack{ gap:3px !important; }
+    #clip-lamp{ padding:1.5px 7px !important; font-size:9px !important; }
+    #limiter-ind{ padding:1.5px 7px !important; font-size:8.5px !important; }
+    /* 入力ゲインパネル：見出しとスライダーの間を詰め、スライダーをナビの上に出す */
+    #input-gain-panel{ padding-top:4px !important; }
+    .ig-head{ margin-bottom:0 !important; }
+    /* 接続中の台：アイコン＋名前＋状態ピルを横並びにした1行の細い帯 */
+    #session-devices-list{ gap:5px !important; }
+    .dev-card{ padding:4px 10px !important; border-radius:999px !important; gap:9px !important; }
+    .dev-ico{ width:26px !important; height:26px !important; border-radius:50% !important; }
+    .dev-ico svg{ width:14px !important; height:14px !important; }
+    .dev-main{ flex-direction:row !important; align-items:baseline !important; gap:8px !important; }
+    .dev-name{ font-size:12.5px !important; }
+    .dev-sub{ font-size:10px !important; }
+    .dev-pill{ padding:3px 10px !important; font-size:10px !important; }
+    #live-wave-canvas{ height:28px !important; }
+    /* REC円盤は廃止：ボタン本体は惑星タップの受け皿としてDOMに残し、表示はしない */
+    #btn-record-toggle{ display:none !important; }
+    .ring-row, .ring-wrap{ display:none !important; }
+    /* 並び替え：惑星 → タイマー → セッション情報 → 状態 → 台カード → 波形 → 再生行 */
+    #rec-hero #planet-stage{ order:1 !important; }
+    #rec-hero #hero-timer-slot{ order:2 !important; min-height:36px !important; margin:0 !important; display:flex; align-items:center; justify-content:center; width:100%; }
+    #rec-hero #session-line{ order:3 !important; }
+    #rec-hero #now-status-line{ order:4 !important; }
+    #rec-hero #session-devices{ order:5 !important; }
+    #rec-hero .wave-row{ order:6 !important; }
+    #rec-hero #hero-player-slot{ order:7 !important; }
+    #rec-hero #placement-chip{ order:8; }
+    #rec-hero #video-preview-wrap{ order:9; }
+    #rec-hero #input-gain-panel{ order:10 !important; }
+    #rec-hero #hero-meter-slot{ order:11; }
+    /* タイマーは惑星の真下で常時見える主表示 */
+    body #rec-timer{ font-size:clamp(28px,8.4vw,36px) !important; line-height:1.1; }
+    #hero-player-slot{ gap:6px !important; }
+    #hero-player-slot .take-play-btn{ height:44px !important; min-height:44px !important; padding:0 14px !important; }
+    #btn-capture-save{ height:44px !important; min-height:44px !important; }
+    /* 再生行の両端に小さく移した10秒戻る／進む */
+    #hero-player-slot .side-btn{ width:38px !important; height:38px; min-height:38px; flex:0 0 auto; }
+    #hero-player-slot .side-btn svg{ width:44%; height:44%; }
+    #hero-player-slot .speed-pill{ padding:4px 8px !important; gap:5px !important; }
+    #hero-player-slot .speed-pill svg{ display:none; }
+    #hero-player-slot .speed-pill select{ min-height:32px !important; }
+    #btn-add-bookmark{ min-height:44px; padding-left:10px !important; padding-right:10px !important; }
+    /* 390×700級：惑星をさらに一段詰め、タイマーと再生行を画面内に残す */
+    @media (max-height: 740px){
+      #planet-stage{ width:min(66vw,252px) !important; }
+      #session-devices .step-label{ display:none; }
+      #live-wave-canvas{ height:24px !important; }
+      #rec-hero #hero-timer-slot{ min-height:34px !important; }
+      body #rec-timer{ font-size:clamp(25px,7.2vw,31px) !important; }
+      #firefly-diagram{ width:72px !important; height:42px !important; }
+    }
+  </style>
 </head>
 <body>
   <!-- カスタマイズ可能な背景写真＆暗度オーバーレイ -->
@@ -1164,18 +1362,23 @@
 
   <!-- アプリ全体コンテナ -->
   <div class="app-shell max-w-6xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex flex-col gap-4 sm:gap-5">
-    <!-- トップ：細字ブランド＋タグライン＋リンク状態ピル -->
+    <!-- トップ（案10「銀河の蛍」）：左にライムの矢印アクセント／中央タイトル／右上に設定の歯車 -->
     <header class="site-head px-2 pt-2 pb-1 gap-3">
+      <span class="head-chevron" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></span>
       <div class="brand-block">
         <h1 class="brand-title">SONORA<span class="brand-sub">STUDIO</span></h1>
         <p class="brand-tagline">Don't be the same. Come together.</p>
       </div>
-      <div class="head-right">
-        <span id="link-status-pill"><span class="lsp-dot" aria-hidden="true"></span><span id="link-status-pill-text">リンク未接続</span></span>
-        <button type="button" id="btn-advanced-toggle">くわしく表示</button>
-      </div>
+      <button type="button" id="btn-head-settings" aria-label="設定を開く">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.14-1.4l2.1-1.63-2-3.46-2.48 1a7 7 0 0 0-2.42-1.4L13.66 2.6h-3.32l-.4 2.51a7 7 0 0 0-2.42 1.4l-2.48-1-2 3.46L5.14 10.6a7 7 0 0 0 0 2.8l-2.1 1.63 2 3.46 2.48-1a7 7 0 0 0 2.42 1.4l.4 2.51h3.32l.4-2.51a7 7 0 0 0 2.42-1.4l2.48 1 2-3.46-2.1-1.63c.1-.45.14-.92.14-1.4Z"/></svg>
+      </button>
     </header>
-    <p class="app-intro">ソノラスタジオ — 最大4台のスマートフォンを連携させ、XY方式による高音質ステレオ録音と動画撮影を実現するアプリ。</p>
+    <!-- LIVE SESSIONピル：リンク状態と接続台数を正直に表示（未接続ならその旨） -->
+    <div id="live-pill-row">
+      <span id="link-status-pill"><span class="lsp-live" aria-hidden="true">● LIVE SESSION ●</span><span class="lsp-dot" aria-hidden="true"></span><span id="link-status-pill-text">リンク未接続</span><span id="live-count"></span></span>
+      <button type="button" id="btn-advanced-toggle">くわしく表示</button>
+    </div>
+    <p class="app-intro">ソノラスタジオ — 最大4台を連携させるXYステレオ録音と動画撮影</p>
 
     <!-- 下部ガラスピルナビ（4アイコン・選択中はライム発光） -->
     <nav id="bottom-nav" aria-label="画面切替">
@@ -1290,17 +1493,26 @@
         </div>
         <div id="rec-hero">
           <div class="step-label"><span class="dia">◆</span> 音を確かめて、録る</div>
-          <div class="ring-row">
-            <button type="button" id="btn-seek-back" class="side-btn" aria-label="テイクを10秒戻る">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 6.4v11.2L3 12Z"/><path d="M20.2 6.4v11.2L12 12Z"/></svg>
-              <span class="seek-txt">10秒</span>
-            </button>
-            <div class="ring-wrap" id="ring-wrap"><div id="rec-halo" aria-hidden="true"></div></div>
-            <button type="button" id="btn-seek-fwd" class="side-btn" aria-label="テイクを10秒進める">
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.8 6.4v11.2L12 12Z"/><path d="M12.8 6.4v11.2L21 12Z"/></svg>
-              <span class="seek-txt">10秒</span>
-            </button>
+          <!-- 案10の主役：環のある惑星（タップでREC／STOP。駆動はJSのCanvas） -->
+          <div id="planet-stage" role="button" tabindex="0" aria-label="惑星（タップで録音開始・停止）">
+            <canvas id="planet-canvas" aria-hidden="true"></canvas>
+            <span id="planet-hint">タップで録音開始</span>
           </div>
+          <p id="session-line" aria-live="polite"></p>
+          <!-- 接続中の台：リンクの台一覧と役割をここに寄せる（1台のときは自分のカード1枚） -->
+          <div id="session-devices">
+            <div class="step-label"><span class="dia">◆</span> 接続中の台</div>
+            <div id="session-devices-list"></div>
+          </div>
+          <!-- REC円盤は廃止（REC／STOPは惑星タップのみ）。10秒戻る／進むはJSで再生行の両端へ移す -->
+          <button type="button" id="btn-seek-back" class="side-btn" aria-label="テイクを10秒戻る">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M11.2 6.4v11.2L3 12Z"/><path d="M20.2 6.4v11.2L12 12Z"/></svg>
+            <span class="seek-txt">10秒</span>
+          </button>
+          <button type="button" id="btn-seek-fwd" class="side-btn" aria-label="テイクを10秒進める">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.8 6.4v11.2L12 12Z"/><path d="M12.8 6.4v11.2L21 12Z"/></svg>
+            <span class="seek-txt">10秒</span>
+          </button>
           <div id="hero-timer-slot"></div>
           <p id="now-status-line" aria-live="polite">待機中</p>
           <div class="wave-row">
@@ -4940,6 +5152,11 @@
         const sSlot = document.getElementById('settings-install-slot');
         const iBanner = document.getElementById('install-banner');
         if (sSlot && iBanner) { iBanner.classList.remove('advanced-only'); sSlot.appendChild(iBanner); }
+        // 10秒戻る／進むは再生行の両端へ小さく移す（REC円盤は廃止し、REC／STOPは惑星タップのみ）
+        const seekB = document.getElementById('btn-seek-back');
+        const seekF = document.getElementById('btn-seek-fwd');
+        if (seekB && pslot && player) pslot.insertBefore(seekB, player);
+        if (seekF && pslot) pslot.appendChild(seekF);
       })();
       // 待機波形の山型包絡はデータ側に焼き込んだ固定配列（表示の圧縮条件で形が変わらない）
       const IDLE_WAVE_AMP = (function () {
@@ -6657,6 +6874,234 @@
             }
           }
         } catch (_) {}
+      })();
+
+      // =====================================================================
+      // 案10「銀河の蛍」トップ：環のある惑星（Canvas）＋セッション情報＋接続中の台
+      // 惑星は待機中ゆっくり漂い・瞬き、録音中は実入力レベル（glowLevel）で
+      // 明るさと脈動が連動する。タップは既存のRECボタンと同じ動作。
+      // 隠れたタブでは止め、prefers-reduced-motion では静止画を1枚だけ描く。
+      // =====================================================================
+      (function setupGalaxyTop() {
+        // 右上の歯車＝設定画面への入口
+        const gear = document.getElementById('btn-head-settings');
+        if (gear) gear.addEventListener('click', () => {
+          switchTab('settings');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        // ---- 環のある惑星 ----
+        const stage = document.getElementById('planet-stage');
+        const pcv = document.getElementById('planet-canvas');
+        if (stage && pcv) {
+          const pctx = pcv.getContext('2d');
+          const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+          const DPR = Math.min(1.5, window.devicePixelRatio || 1);
+          pcv.width = Math.round(380 * DPR);
+          pcv.height = Math.round(168 * DPR);
+          // 蛍のスプライト（事前に1枚だけ描く）
+          const spr = document.createElement('canvas'); spr.width = spr.height = 64;
+          (function () { const g = spr.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+            gr.addColorStop(0, 'rgba(248,255,220,1)'); gr.addColorStop(.25, 'rgba(216,255,150,.75)');
+            gr.addColorStop(.55, 'rgba(185,243,106,.28)'); gr.addColorStop(1, 'rgba(150,220,80,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, 64, 64); })();
+          const RINGS = [
+            { rx: 150, ry: 36, rot: -0.26, a: 0.50 },
+            { rx: 128, ry: 24, rot: 0.18, a: 0.68 },
+            { rx: 166, ry: 46, rot: -0.06, a: 0.27 }
+          ];
+          const orbiters = [];
+          for (let i = 0; i < 24; i++) {
+            orbiters.push({
+              ring: i % 3, t: Math.random() * 6.283,
+              sp: (0.10 + Math.random() * 0.22) * (i % 2 ? 1 : -1),
+              sz: 7 + Math.random() * 11, ph: Math.random() * 6.283,
+              per: 2400 + Math.random() * 3600
+            });
+          }
+          let pPhase = 0, pLast = 0, pRaf = 0, pRunning = false;
+          function ringHalf(r, back, alpha, width) {
+            pctx.save();
+            pctx.translate(190, 84); pctx.rotate(r.rot); pctx.scale(1, r.ry / r.rx);
+            pctx.beginPath();
+            pctx.arc(0, 0, r.rx, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
+            pctx.strokeStyle = `rgba(196,246,130,${alpha})`;
+            pctx.lineWidth = width;
+            pctx.stroke();
+            pctx.restore();
+          }
+          function planetDraw(now) {
+            const rec = state.isRecording;
+            const lvl = rec ? Math.max(0, Math.min(1, glowLevel)) : 0;
+            const breathe = rec ? (1 + lvl * 0.028 + Math.sin(now / 320) * 0.005) : (1 + Math.sin(now / 2600) * 0.008);
+            const bright = rec ? (0.85 + lvl * 0.65) : (0.82 + 0.14 * (0.5 + 0.5 * Math.sin(now / 3400)));
+            pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+            pctx.clearRect(0, 0, 380, 168);
+            // 外側のハロー
+            pctx.globalCompositeOperation = 'lighter';
+            const halo = pctx.createRadialGradient(190, 84, 18, 190, 84, 150);
+            halo.addColorStop(0, `rgba(185,243,106,${0.15 * bright})`);
+            halo.addColorStop(0.55, `rgba(150,220,80,${0.06 * bright})`);
+            halo.addColorStop(1, 'rgba(150,220,80,0)');
+            pctx.fillStyle = halo;
+            pctx.fillRect(0, 0, 380, 168);
+            pctx.globalCompositeOperation = 'source-over';
+            // リングの背面
+            RINGS.forEach((r) => { ringHalf(r, true, r.a * 0.4 * bright, 1.3); ringHalf(r, true, r.a * 0.16 * bright, 3.6); });
+            // 球体（呼吸でわずかに拡縮）
+            pctx.save();
+            pctx.translate(190, 84); pctx.scale(breathe, breathe); pctx.translate(-190, -84);
+            const sph = pctx.createRadialGradient(166, 62, 6, 190, 84, 68);
+            sph.addColorStop(0, `rgba(248,255,220,${0.96 * bright})`);
+            sph.addColorStop(0.28, `rgba(216,255,150,${0.82 * bright})`);
+            sph.addColorStop(0.58, `rgba(150,220,90,${0.48 * bright})`);
+            sph.addColorStop(0.82, `rgba(92,164,62,${0.20 * bright})`);
+            sph.addColorStop(1, 'rgba(60,120,40,0)');
+            pctx.beginPath(); pctx.arc(190, 84, 60, 0, 6.284);
+            pctx.fillStyle = sph; pctx.fill();
+            // 球面の渦巻く光（球でクリップしてゆっくり回す）
+            pctx.save();
+            pctx.beginPath(); pctx.arc(190, 84, 58, 0, 6.284); pctx.clip();
+            pctx.globalCompositeOperation = 'lighter';
+            for (let i = 0; i < 5; i++) {
+              const rr = 12 + i * 10.5;
+              const st = pPhase * 0.22 * (i % 2 ? -1 : 1) + i * 2.15;
+              pctx.beginPath();
+              pctx.arc(190, 82, rr, st, st + 1.95);
+              pctx.strokeStyle = `rgba(244,255,205,${0.21 * bright})`;
+              pctx.lineWidth = 6.5 - i * 0.85; pctx.lineCap = 'round';
+              pctx.stroke();
+            }
+            const shade = pctx.createRadialGradient(190, 130, 8, 190, 130, 72);
+            shade.addColorStop(0, 'rgba(2,24,4,.34)'); shade.addColorStop(1, 'rgba(2,24,4,0)');
+            pctx.globalCompositeOperation = 'source-over';
+            pctx.fillStyle = shade; pctx.fillRect(112, 84, 156, 84);
+            pctx.restore();
+            pctx.restore();
+            // リングの前面
+            RINGS.forEach((r) => { ringHalf(r, false, r.a * 0.20 * bright, 4.2); ringHalf(r, false, r.a * 0.85 * bright, 1.6); });
+            // リングに集まる蛍
+            pctx.globalCompositeOperation = 'lighter';
+            for (const o of orbiters) {
+              const r = RINGS[o.ring];
+              const ang = o.t + pPhase * o.sp * (rec ? 1.5 : 1);
+              const ex = r.rx * Math.cos(ang), ey = r.ry * Math.sin(ang);
+              const px = 190 + ex * Math.cos(r.rot) - ey * Math.sin(r.rot);
+              const py = 84 + ex * Math.sin(r.rot) + ey * Math.cos(r.rot);
+              const back = Math.sin(ang) < 0;
+              const tw = 0.5 + 0.5 * Math.sin(now / o.per * 6.283 + o.ph);
+              pctx.globalAlpha = (back ? 0.30 : 0.62) * (0.35 + 0.65 * tw) * bright;
+              const s = o.sz * (back ? 0.7 : 1) * (0.85 + 0.3 * tw);
+              pctx.drawImage(spr, px - s / 2, py - s / 2, s, s);
+            }
+            pctx.globalAlpha = 1;
+            pctx.globalCompositeOperation = 'source-over';
+          }
+          function planetFrame(now) {
+            if (!pRunning) return;
+            const dt = pLast ? Math.min(60, now - pLast) : 16;
+            pLast = now; pPhase += dt / 1000;
+            if (pcv.clientWidth) planetDraw(now);
+            pRaf = requestAnimationFrame(planetFrame);
+          }
+          function planetStart() {
+            if (pRunning || document.hidden) return;
+            if (reduceMotion) { planetDraw(1400); return; }
+            pRunning = true; pLast = 0;
+            pRaf = requestAnimationFrame(planetFrame);
+          }
+          function planetStop() {
+            pRunning = false;
+            if (pRaf) cancelAnimationFrame(pRaf);
+            pRaf = 0;
+          }
+          document.addEventListener('visibilitychange', () => { if (document.hidden) planetStop(); else planetStart(); });
+          planetStart();
+          // 惑星タップ＝REC／STOP（既存ボタンのクリックと同じ経路）
+          const recBtn = document.getElementById('btn-record-toggle');
+          const planetTap = () => { if (recBtn) recBtn.click(); };
+          stage.addEventListener('click', planetTap);
+          stage.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); planetTap(); }
+          });
+        }
+
+        // ---- セッション情報の1行＋接続中の台カード＋LIVEピルの台数 ----
+        const sessionLine = document.getElementById('session-line');
+        const devList = document.getElementById('session-devices-list');
+        const liveCount = document.getElementById('live-count');
+        const planetHint = document.getElementById('planet-hint');
+        const PHONE_SVG = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.4"/><path d="M10.5 18.8h3"/></svg>';
+        let lastSig = '';
+        function devSub(p) {
+          const parts = [];
+          if (p.env) {
+            if (p.env.battery !== null && p.env.battery !== undefined) parts.push(`電池 ${p.env.battery}%${p.env.charging ? '（充電中）' : ''}`);
+            if (p.env.storageMB !== null && p.env.storageMB !== undefined) parts.push(`空き目安 約${p.env.storageMB} MB`);
+          }
+          if (!parts.length) parts.push(p.placed ? '置き方 OK' : '置き方を確認');
+          return parts.join(' · ');
+        }
+        function galaxyTopRender() {
+          if (!sessionLine || !devList) return;
+          let line = '', cards = [], countTxt = '';
+          if (linkState.mode === 'host') {
+            const all = linkPeersList();
+            const n = all.filter((p) => p.connected).length;
+            line = `部屋コード ${linkState.roomCode} ・ ${n}台接続中`;
+            countTxt = `・${n}台接続`;
+            cards = all.filter((p) => !p.pending);
+          } else if (linkState.mode === 'guest') {
+            const all = linkPeersList();
+            const n = all.filter((p) => p.connected).length;
+            line = linkState.detached ? 'リンク再接続中…' : `リンク中（子）・役割 ${linkRoleLabel(state.role)} ・ ${n}台接続`;
+            countTxt = `・${n}台接続`;
+            cards = all;
+          } else {
+            line = state.deviceCount === 1
+              ? '1台・ひとり — SOLO'
+              : `${state.deviceCount}台構成 — あなたの役割：${state.role ? linkRoleLabel(state.role) : '未選択'}`;
+            cards = [{
+              role: state.role, connected: true, self: true, host: false, placed: state.placementDone,
+              stateText: state.isRecording ? '録音中' : (state.armStream ? '準備OK' : '待機'), env: null, solo: true
+            }];
+          }
+          const sig = JSON.stringify([line, countTxt, state.isRecording,
+            cards.map((p) => [p.role, p.connected, p.stateText, p.placed, p.host, p.self, p.env ? [p.env.battery, p.env.storageMB] : null])]);
+          if (sig === lastSig) return;
+          lastSig = sig;
+          sessionLine.textContent = line;
+          if (liveCount) liveCount.textContent = countTxt;
+          if (planetHint) planetHint.textContent = state.isRecording ? '録音中 — タップで停止' : 'タップで録音開始';
+          devList.innerHTML = '';
+          cards.forEach((p) => {
+            const card = document.createElement('div');
+            card.className = 'dev-card' + (p.connected ? '' : ' is-lost');
+            const ico = document.createElement('span');
+            ico.className = 'dev-ico'; ico.setAttribute('aria-hidden', 'true');
+            ico.innerHTML = PHONE_SVG;
+            const main = document.createElement('span');
+            main.className = 'dev-main';
+            const nm = document.createElement('span');
+            nm.className = 'dev-name';
+            nm.textContent = p.solo
+              ? (state.deviceCount === 1 ? 'この台・SOLO（ひとり）' : `この台・${state.role ? linkRoleLabel(state.role) : '役割未選択'}`)
+              : `${linkRoleLabel(p.role)}${p.host ? '・親' : ''}${p.self ? '・この台' : ''}`;
+            const sb = document.createElement('span');
+            sb.className = 'dev-sub';
+            sb.textContent = devSub(p);
+            main.appendChild(nm); main.appendChild(sb);
+            const pill = document.createElement('span');
+            const st = p.connected ? (p.stateText || '待機') : '切断';
+            pill.className = 'dev-pill' + (st === '録音中' ? ' is-rec' : st === '準備OK' ? ' is-ready' : '');
+            pill.textContent = st;
+            card.appendChild(ico); card.appendChild(main); card.appendChild(pill);
+            devList.appendChild(card);
+          });
+        }
+        galaxyTopRender();
+        setTimeout(galaxyTopRender, 350);
+        setInterval(galaxyTopRender, 450);
       })();
 
       // 初期セットアップ実行
