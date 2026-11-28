@@ -2100,7 +2100,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 00:30';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 01:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -11365,6 +11365,23 @@ var acBar=$('acBar');
 if(acBar){var bs=document.createElement('span');bs.className='gxBaton';bs.innerHTML=BATON;acBar.insertBefore(bs,acBar.firstChild)}
 $('gxCond').addEventListener('click',function(){var b=$('acBtn');if(b){b.click();setTimeout(function(){if(acC)acC.scrollIntoView({behavior:'smooth',block:'nearest'})},60)}});
 
+/* ---------- BUILD 2026-11-23 00:45: the ±1 tempo trim ----------
+   The ladder dial cannot land between rungs, so exact
+   values get their own small doorway: two 30px buttons
+   flanking the BPM digits at their upper corners, inside
+   the core. They are deliberately NOT the beats stepper —
+   that one is a 46px column at the stage's right edge with
+   the beat count between its + and −; these are small, sit
+   on the number itself, and move the tempo by exactly one
+   per tap (mSet keeps its own 10..300 clamp, so a value
+   between rungs is reachable and stays reachable). */
+var gxTrimD=document.createElement('button');gxTrimD.type='button';gxTrimD.className='gxTrim gxTrimD';gxTrimD.textContent='\u2212';gxTrimD.setAttribute('aria-label','BPM -1');
+var gxTrimU=document.createElement('button');gxTrimU.type='button';gxTrimU.className='gxTrim gxTrimU';gxTrimU.textContent='+';gxTrimU.setAttribute('aria-label','BPM +1');
+core.appendChild(gxTrimD);core.appendChild(gxTrimU);
+function gxTrimBy(d){if(typeof mSet!=='function'||typeof M==='undefined')return;mSet(M.bpm+d)}
+gxTrimD.addEventListener('click',function(){gxTrimBy(-1)});
+gxTrimU.addEventListener('click',function(){gxTrimBy(1)});
+
 /* ---------- preset marks (tap a star) ---------- */
 var stripTimer=0,stripOpenT=0;
 function hideStrip(){if(stripTimer){clearTimeout(stripTimer);stripTimer=0}}
@@ -11571,6 +11588,21 @@ var starTapT={};
    own direction. */
 var spinVis=0;
 var SPIN_GATE=30,SPIN_FRAC=0.5,SPIN_LOCK=0.015,SPIN_STEP=0.6,SPIN_HARD=2.9;
+/* BUILD 2026-11-23 00:45: the dial climbs the traditional
+   metronome ladder — the Maelzel steps every mechanical
+   metronome is cut with (…108/112/116/120/126/132/138/144/
+   152/160/168/176/184/192/200/208…), extended in the same
+   widening pattern past both ends of the printed scale so
+   the dial keeps the reach it always had. One rung costs
+   GX_STEP_ANG of finger travel (16 rungs per full turn) and
+   the tempo only ever lands on a rung — the notch feel is
+   the digits jumping rung to rung. Tap tempo, the ±1 trim
+   buttons and the conducting hand-off still set exact
+   values; the next dial turn anchors on the nearest rung
+   and climbs the ladder from there. */
+var GX_SCALE=[24,26,28,30,32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,63,66,69,72,76,80,84,88,92,96,100,104,108,112,116,120,126,132,138,144,152,160,168,176,184,192,200,208,216,224,232,240,252,264,276,288,300];
+var GX_STEP_ANG=Math.PI/8;
+function gxNearestStep(b){var bi=0,bd=1e9;for(var i=0;i<GX_SCALE.length;i++){var d=Math.abs(GX_SCALE[i]-b);if(d<bd){bd=d;bi=i}}return bi}
 /* BUILD 06:00 gesture constants: GX_SLOP is the travel that
    commits a gesture to a drag (and ends its life as a tap);
    GX_TAP_MS is the longest touch that still counts as one. */
@@ -11805,6 +11837,12 @@ stage.addEventListener('pointermove',function(e){
      ever charged: the spin counts from the angle reached
      now, the core's vertical drag from zero travel now. */
   pDown.phase='drag';pDown.moved=true;pDown.cAng=pDown.accAng;pDown.accDy=0;
+  /* BUILD 2026-11-23 00:45: the ladder anchor is taken at
+     the same instant — the rung nearest the tempo the
+     finger found, and no angle spent yet. A star drag that
+     is re-judged a spin below keeps this anchor: nothing
+     has touched the tempo yet, so it is still the truth. */
+  pDown.stepIdx=(typeof M!=='undefined')?gxNearestStep(M.bpm):24;pDown.stepUsed=0;
  }
  if(pDown.mode==='star'){
   if(pDown.moved){
@@ -11826,7 +11864,19 @@ stage.addEventListener('pointermove',function(e){
    var stX=lastStars[pDown.star];
    if(!pDown.starOk){
     var dSt=stX?Math.hypot(p.x-stX.x,p.y-stX.y):99;
-    if(dSt>36){
+    /* BUILD 2026-11-23 00:45: the mode gate. The agogic is
+       entered and left by its button alone — touching a star
+       no longer switches anything. In steady mode a star
+       drag is re-judged a ring spin from its first moved
+       event (not merely once it leaves the star's
+       neighbourhood), so the ladder answers a star start
+       exactly as it answers a ring start. Only inside
+       agogic mode does staying near the star confirm the
+       pull, switch the source to DRAW and arm the draw —
+       as before, minus the old ensureAgogic() call that
+       used to flip the mode itself from here. */
+    var rbG=RB(),inAgo=!!(rbG&&rbG.mode==='rubato');
+    if(!inAgo||dSt>36){
      pDown.mode='ring';pDown.star=-1;
      pDown.p0=(typeof M!=='undefined')?fracOf(M.bpm):pDown.p0;
      pDown.lastAng=angOf(p);pDown.lastRad=Math.hypot(p.x-cx,p.y-cy);
@@ -11834,7 +11884,7 @@ stage.addEventListener('pointermove',function(e){
      /* fall through into the spin handling below */
     }else{
      pDown.starTravel=(pDown.starTravel||0)+mvStep;
-     if(pDown.starTravel>=12){pDown.starOk=true;var rb0=RB();ensureAgogic();if(rb0&&rb0.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip();starDragApply(p)}
+     if(pDown.starTravel>=12){pDown.starOk=true;if(rbG.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip();starDragApply(p)}
      return;
     }
    }else{
@@ -11864,18 +11914,38 @@ stage.addEventListener('pointermove',function(e){
  /* rotation is charged from the commit point (cAng), so a
     drag's first applied value continues from the tempo the
     finger found — no step at the moment of commitment */
- var rotFrac=pDown.moved?(pDown.accAng-pDown.cAng)/(2*Math.PI)*SPIN_FRAC:0;
  if(!pDown.spinOn&&pDown.moved&&pDown.inC&&Math.abs(pDown.accAng-pDown.cAng)>0.05){pDown.spinOn=true;pDown.spinStartVis=spinVis-(pDown.accAng-pDown.cAng)}
- function applyFrac(f){if(typeof mSet!=='function')return;var bv=bpmAtP(f);mSet(bv);pDown.appliedFrac=fracOf(Math.max(20,Math.min(300,bv)))
-  /* BUILD 2026-11-23 00:15: while the spin is really moving
-     the tempo, the BPM digits burn brighter — the hand can
-     see the dial is biting, not turning free. The light is
-     removed when the gesture ends (endP / cancelP). */
-  var mbEl=document.querySelector('#gxCore .mbpm');if(mbEl)mbEl.classList.add('gxSpinLit')}
  if(pDown.mode==='ring'){
   /* BUILD 10:00: the ring's one gesture — circling changes
-     the tempo. Nothing else is read from a ring drag. */
-  if(pDown.moved)applyFrac(pDown.p0+rotFrac);
+     the tempo. Nothing else is read from a ring drag.
+     BUILD 2026-11-23 00:45: the change is dealt in ladder
+     rungs now (the log sweep and applyFrac are retired).
+     The angle turned past the commit point, minus the
+     angle already spent on rungs, buys whole rungs at
+     GX_STEP_ANG each — clockwise up, counter-clockwise
+     down — and the tempo lands on GX_SCALE[stepIdx]
+     exactly, never between rungs. Because spinFeed counts
+     the finger's true angle (coalesced events included),
+     a fast turn buys exactly the rungs it swept, never
+     more. At the ladder's ends the unspendable angle is
+     dropped, so a reversal answers within a rung, as the
+     old clamp did. While rungs are bought the BPM digits
+     burn brighter (the 00:15 light — the dial is biting,
+     not turning free) and each rung lands with a small
+     tick on the digits; the light is removed when the
+     gesture ends (endP / cancelP). */
+  if(pDown.moved&&typeof mSet==='function'&&pDown.stepIdx!=null){
+   var avail=(pDown.accAng-pDown.cAng)-pDown.stepUsed;
+   var nR=Math.trunc(avail/GX_STEP_ANG);
+   if(nR!==0){
+    var want=pDown.stepIdx+nR;
+    var nIdx=Math.max(0,Math.min(GX_SCALE.length-1,want));
+    if(nIdx===want)pDown.stepUsed+=nR*GX_STEP_ANG;
+    else pDown.stepUsed=(pDown.accAng-pDown.cAng);
+    if(nIdx!==pDown.stepIdx){pDown.stepIdx=nIdx;mSet(GX_SCALE[nIdx]);
+     var mbEl=document.querySelector('#gxCore .mbpm');if(mbEl){mbEl.classList.add('gxSpinLit');mbEl.classList.remove('gxStepTick');void mbEl.offsetWidth;mbEl.classList.add('gxStepTick')}}
+   }
+  }
  }
  /* BUILD 10:00: a drag on the core is deliberately inert.
     The core answers taps only (upper = tap tempo, lower =
@@ -16152,6 +16222,22 @@ addManual();setTimeout(addManual,1500);setTimeout(addManual,4000);
 #gxBeats #mbVal{font-size:21px;min-width:26px}
 #gxBeats #mbVal.mbFlash{animation:mbValFl .45s ease-out}
 @keyframes mbValFl{0%{transform:scale(1.4);color:#fff;text-shadow:0 0 16px rgb(var(--acrgb)/.95)}100%{transform:scale(1)}}
+/* BUILD 2026-11-23 01:00: the beats stepper steps back.
+   The owner's eye on the real device: at 46px (案1) the
+   +/4/− column carried too much presence, and its inner
+   edge really did cross the firefly ring band — measured
+   overlap up to ~11px at 390px width, ~14px at 360px.
+   The circles shrink to 34px, the glyphs and the value
+   come down a size, the column tightens, and the seat
+   moves 8px further out (right:10px → 2px), so the ring
+   band now clears every part of the stepper at both
+   widths. The value's .mbFlash answer on a tap is
+   unchanged. The ±1 tempo trim flanking the BPM digits
+   is a different pair of buttons and is not touched. */
+#gxBeats{right:2px}
+#gxBeats .mbtn{width:34px!important;height:34px!important;font-size:16px!important}
+#gxBeats #mbeats{gap:8px}
+#gxBeats #mbVal{font-size:18px;min-width:20px}
 #gxSub{gap:7px;padding:5px 8px}
 #gxSub .btn{height:34px;min-width:40px;padding:0 10px;font-size:11px;border-radius:10px;background:rgba(9,18,30,.55);border:1px solid rgba(190,214,229,.28);color:rgba(226,238,247,.85)}
 #gxSub .btn.act{background:var(--ac);border-color:var(--ac);color:#0b3013;font-weight:700;box-shadow:0 0 12px rgb(var(--acrgb)/.45)}
@@ -16177,5 +16263,21 @@ addManual();setTimeout(addManual,1500);setTimeout(addManual,4000);
 /* (3) the answering lights */
 #gxCore .mbpm.gxSpinLit{color:#fff;text-shadow:0 0 16px rgb(var(--acrgb)/.9),0 0 54px rgb(var(--acrgb)/.65)}
 #gxOnOff.gxHint .on{color:var(--ac);text-shadow:0 0 10px rgb(var(--acrgb)/1),0 0 30px rgb(var(--acrgb)/.9)}
+</style>
+<style>
+/* ===== BUILD 2026-11-23 00:45: ladder dial notch + ±1 trim =====
+   The trim buttons flank the BPM digits at their upper
+   corners (their centre line rides 5px above the digits'
+   own, on the digits' golden centre var so they follow the
+   stack at every size). Small, dark, round — the core's own
+   family, not the beats stepper's. The step tick is the
+   digits' answer when a rung lands: a 160ms settle, small
+   enough to feel, never to distract. */
+#gxCore .gxTrim{position:absolute;top:calc(50% + var(--gxN,-30px) - 5px);width:30px;height:30px;border-radius:50%;transform:translate(-50%,-50%);pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:600;line-height:1;color:rgba(238,246,224,.92);background:radial-gradient(circle at 50% 32%,#1c3049,#0a141f 78%);border:1px solid rgba(198,232,170,.34);box-shadow:0 4px 10px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -6px 10px rgba(0,0,0,.5);cursor:pointer;z-index:4;padding:0;margin:0}
+#gxCore .gxTrimD{left:44px}
+#gxCore .gxTrimU{left:220px}
+#gxCore .gxTrim:active{transform:translate(-50%,-50%) translateY(1px);color:var(--ac)}
+#gxCore .mbpm.gxStepTick{animation:gxStepTickA .16s ease-out}
+@keyframes gxStepTickA{0%{transform:translateY(-50%) scale(1.04)}100%{transform:translateY(-50%) scale(1)}}
 </style>
 </body></html>
