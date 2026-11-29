@@ -1312,8 +1312,9 @@
     .dev-sub{ font-size:10px !important; }
     .dev-pill{ padding:3px 10px !important; font-size:10px !important; }
     #live-wave-canvas{ height:28px !important; }
-    /* REC円盤は廃止：ボタン本体は惑星タップの受け皿としてDOMに残し、表示はしない */
-    #btn-record-toggle{ display:none !important; }
+    /* REC円盤は廃止：ボタン本体は惑星タップの受け皿としてDOMに残し、表示はしない
+       （body付きで詳細度を本体ルールに合わせ、display:flex側に負けないようにする） */
+    body #btn-record-toggle{ display:none !important; }
     .ring-row, .ring-wrap{ display:none !important; }
     /* 並び替え：惑星 → タイマー → セッション情報 → 状態 → 台カード → 波形 → 再生行 */
     #rec-hero #planet-stage{ order:1 !important; }
@@ -1377,6 +1378,54 @@
       #live-wave-canvas{ height:22px !important; }
       #rec-hero{ gap:2px !important; }
     }
+    /* ===== トップ簡素化：常時表示は 惑星→タイマー→状態→波形→準備チップ3つ→再生行 だけ ===== */
+    /* セッション情報の行はピルとチップが担うので隠す（JSは従来どおり書き込む） */
+    #rec-hero #planet-stage{ order:1 !important; }
+    #rec-hero #hero-timer-slot{ order:2 !important; }
+    #rec-hero #now-status-line{ order:3 !important; }
+    #rec-hero .wave-row{ order:4 !important; }
+    #rec-hero #prep-chips{ order:5 !important; }
+    #rec-hero #prep-panels{ order:6 !important; }
+    #rec-hero #hero-player-slot{ order:7 !important; }
+    #rec-hero #video-preview-wrap{ order:8; }
+    #session-line{ display:none !important; }
+    #rec-hero > .step-label{ display:none !important; }
+    /* 準備チップ：横1列。ラベルは静かに、値だけ明るく（優先順位が一目で分かる明暗差） */
+    #prep-chips{ display:flex; gap:7px; width:100%; max-width:580px; margin:3px auto 0; }
+    .prep-chip{ flex:1 1 0; min-width:0; min-height:46px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+      padding:6px 4px; border-radius:14px; border:1px solid rgba(255,255,255,.13); background:rgba(255,255,255,.03);
+      color:rgba(235,242,228,.92); font-family:inherit; cursor:pointer; -webkit-tap-highlight-color:transparent;
+      transition:border-color .15s, background .15s, box-shadow .15s; }
+    .prep-chip .pc-k{ font-size:9.5px; letter-spacing:.08em; color:rgba(205,220,195,.55); font-weight:600; }
+    .prep-chip .pc-v{ font-size:12.5px; font-weight:700; color:#f2f7e8; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:100%; }
+    .prep-chip.is-open{ border-color:rgba(184,245,61,.65); background:rgba(184,245,61,.06); box-shadow:0 0 12px rgba(184,245,61,.18); }
+    .prep-chip.is-open .pc-k{ color:rgba(220,245,180,.85); }
+    /* パネル：チップの下に1つだけ開く。閉じるは見出し行のボタンとチップ再タップ */
+    #prep-panels{ width:100%; max-width:580px; margin:0 auto; }
+    .prep-panel{ margin-top:8px; padding:12px 12px 14px; border-radius:18px; border:1px solid rgba(255,255,255,.1);
+      background:rgba(9,15,11,.55); display:flex; flex-direction:column; gap:10px; text-align:left; width:100%; }
+    .prep-panel[hidden]{ display:none !important; }
+    .prep-panel-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .prep-panel-title{ font-size:12px; font-weight:700; letter-spacing:.06em; color:rgba(240,246,232,.95); }
+    .prep-close{ flex:0 0 auto; min-height:32px; padding:4px 14px; border-radius:999px; border:1px solid rgba(184,245,61,.45);
+      background:rgba(184,245,61,.05); color:#eaffb0; font-size:11.5px; font-weight:700; font-family:inherit; cursor:pointer; }
+    #prep-panels #device-segment, #prep-panels #role-slot, #prep-panels #link-entry-row,
+    #prep-panels #session-devices, #prep-panels #firefly-guide, #prep-panels #input-gain-panel{ width:100%; max-width:100%; margin-left:0; margin-right:0; }
+    #panel-place .step-label{ display:none; }
+    #prep-panels #placement-chip{ max-width:100%; }
+    #prep-panels #input-gain-panel{ padding-bottom:4px !important; }
+    /* ===== 旧レイアウトの残骸を録る画面から撤去 =====
+       左右カラム（ステージカード／配置ガイド／入力の状態パネル）は丸ごと隠す。
+       中の実要素（タイマー・再生・メーター・台数・役割・置けました・しおり）は
+       既にヒーローと準備チップのパネルへ移動済みで、カラムに残るのは
+       旧REC円盤・「近くで、はっきり録る」見出し・録音モード表示・
+       見せかけの診断（REAL-TIME表示や打刻済みしおり一覧）だけのため。 */
+    #view-capture > .lg\:col-span-8, #view-capture > .lg\:col-span-4{ display:none !important; }
+    /* 生きている操作だけは対応するチップのパネルへ移す（JSで移動）。
+       パネルの内側では外枠を外し、静かに収める */
+    #prep-panels #media-mode-bar, #prep-panels #solo-placement-bar{ width:100%; max-width:100%; margin-left:0; margin-right:0; }
+    #prep-panels #media-mode-bar{ background:transparent; border:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
+    #prep-panels #btn-nox-auto-headroom{ align-self:flex-start; }
   </style>
 </head>
 <body>
@@ -7280,6 +7329,25 @@
               const s = o.sz * (back ? 0.7 : 1) * (0.85 + 0.3 * tw);
               pctx.drawImage(spr, px - s / 2, py - s / 2, s, s);
             }
+            // 衛星＝接続中の台（自分を含む）。軌道の大きな光点の数が、そのまま接続台数になる
+            let satN = 1;
+            try {
+              if (linkState && linkState.mode) satN = Math.max(1, linkPeersList().filter((p) => p.connected).length);
+            } catch (_) {}
+            satN = Math.min(4, satN);
+            const sRing = RINGS[1];
+            for (let i = 0; i < satN; i++) {
+              const ang = 0.8 - pPhase * 0.14 + (i / satN) * Math.PI * 2;
+              const ex = sRing.rx * Math.cos(ang), ey = sRing.ry * Math.sin(ang);
+              const px = 190 + ex * Math.cos(sRing.rot) - ey * Math.sin(sRing.rot);
+              const py = 84 + ex * Math.sin(sRing.rot) + ey * Math.cos(sRing.rot);
+              const back = Math.sin(ang) < 0;
+              const ss = back ? 15 : 22;
+              pctx.globalAlpha = (back ? 0.4 : 0.95) * bright;
+              pctx.drawImage(spr, px - ss / 2, py - ss / 2, ss, ss);
+              pctx.beginPath(); pctx.arc(px, py, back ? 1.5 : 2.2, 0, 6.284);
+              pctx.fillStyle = 'rgba(250,255,226,1)'; pctx.fill();
+            }
             pctx.globalAlpha = 1;
             pctx.globalCompositeOperation = 'source-over';
           }
@@ -7388,6 +7456,116 @@
         galaxyTopRender();
         setTimeout(galaxyTopRender, 350);
         setInterval(galaxyTopRender, 450);
+      })();
+
+      // =====================================================================
+      // トップの簡素化：常時見せるのは 惑星／タイマー／状態／波形／準備チップ3つ
+      // ／（テイクがある時だけ）再生行。台数・役割・リンク・接続中の台と録り方は
+      // 「台数・役割」パネルへ、置き方の帯とソロ距離プリセットは「置き方」パネルへ
+      // （畳む仕組みはパネル内でそのまま）、入力まわりと「自動で音量を守る」は
+      // 「入力」パネルへ移す。旧カラム側に残る見出し・診断表示はCSSで撤去する。
+      // 要素はID・イベント・状態を保ったまま移動するだけ（機能は消さない）。
+      // =====================================================================
+      (function setupSimpleTop() {
+        const hero = document.getElementById('rec-hero');
+        if (!hero) return;
+        // 紹介文の1行はトップから外し、設定画面へ
+        const intro = document.querySelector('.app-intro');
+        const setPanel = document.querySelector('#view-settings .glass-panel');
+        if (intro && setPanel) {
+          intro.style.textAlign = 'left';
+          setPanel.insertBefore(intro, setPanel.children[1] || null);
+        }
+        // 準備チップ3つ（横1列）と、開くパネルの入れ物
+        const chips = document.createElement('div');
+        chips.id = 'prep-chips';
+        chips.setAttribute('role', 'group');
+        chips.setAttribute('aria-label', '録音の準備');
+        chips.innerHTML =
+          '<button type="button" class="prep-chip" id="chip-devices" aria-expanded="false" aria-controls="panel-devices"><span class="pc-k">台数・役割</span><span class="pc-v" id="chip-devices-v">1台・ひとり</span></button>' +
+          '<button type="button" class="prep-chip" id="chip-place" aria-expanded="false" aria-controls="panel-place"><span class="pc-k">置き方</span><span class="pc-v" id="chip-place-v">まだ</span></button>' +
+          '<button type="button" class="prep-chip" id="chip-input" aria-expanded="false" aria-controls="panel-input"><span class="pc-k">入力</span><span class="pc-v" id="chip-input-v">0 dB</span></button>';
+        const panels = document.createElement('div');
+        panels.id = 'prep-panels';
+        const mkPanel = (id, title) => {
+          const p = document.createElement('div');
+          p.className = 'prep-panel';
+          p.id = id;
+          p.hidden = true;
+          p.innerHTML = '<div class="prep-panel-head"><span class="prep-panel-title">' + title + '</span><button type="button" class="prep-close" aria-label="' + title + 'のパネルを閉じる">閉じる</button></div>';
+          panels.appendChild(p);
+          return p;
+        };
+        const pDev = mkPanel('panel-devices', '台数・役割');
+        const pPlace = mkPanel('panel-place', '置き方');
+        const pInput = mkPanel('panel-input', '入力');
+        hero.appendChild(chips);
+        hero.appendChild(panels);
+        // 既存ブロックをパネルへ移す
+        const move = (id, parent) => { const el = document.getElementById(id); if (el && parent) parent.appendChild(el); };
+        move('device-segment', pDev);
+        move('role-slot', pDev);
+        move('link-entry-row', pDev);
+        move('session-devices', pDev);
+        move('media-mode-bar', pDev);
+        move('firefly-guide', pPlace);
+        move('placement-chip', pPlace);
+        move('solo-placement-bar', pPlace);
+        move('input-gain-panel', pInput);
+        move('btn-nox-auto-headroom', pInput);
+        // 開閉：開けるのは1つだけ。チップ再タップ／「閉じる」で元の静かなトップへ
+        const pairs = [['chip-devices', 'panel-devices'], ['chip-place', 'panel-place'], ['chip-input', 'panel-input']];
+        let openId = null;
+        function setOpen(id) {
+          openId = id;
+          pairs.forEach(([cid, pid]) => {
+            const c = document.getElementById(cid);
+            const p = document.getElementById(pid);
+            const on = pid === id;
+            if (p) p.hidden = !on;
+            if (c) { c.classList.toggle('is-open', on); c.setAttribute('aria-expanded', on ? 'true' : 'false'); }
+          });
+        }
+        pairs.forEach(([cid, pid]) => {
+          const c = document.getElementById(cid);
+          if (c) c.addEventListener('click', () => setOpen(openId === pid ? null : pid));
+        });
+        panels.querySelectorAll('.prep-close').forEach((b) => b.addEventListener('click', () => setOpen(null)));
+        // チップの値と再生行の出し分けを、実状態に合わせて保つ
+        const vDev = document.getElementById('chip-devices-v');
+        const vPlace = document.getElementById('chip-place-v');
+        const vInput = document.getElementById('chip-input-v');
+        const pslot = document.getElementById('hero-player-slot');
+        function chipSync() {
+          if (vDev) {
+            let t;
+            if (linkState.mode) {
+              let n = 1;
+              try { n = Math.max(1, linkPeersList().filter((p) => p.connected).length); } catch (_) {}
+              t = n + '台接続中';
+            } else if (state.deviceCount === 1) {
+              t = '1台・ひとり';
+            } else {
+              t = state.deviceCount + '台・' + (state.role ? linkRoleLabel(state.role) : '未選択');
+            }
+            if (vDev.textContent !== t) vDev.textContent = t;
+          }
+          if (vPlace) {
+            const t = state.placementDone ? '✓ 済' : 'まだ';
+            if (vPlace.textContent !== t) vPlace.textContent = t;
+          }
+          if (vInput) {
+            const t = (state.inputGainDb > 0 ? '+' : '') + state.inputGainDb + ' dB';
+            if (vInput.textContent !== t) vInput.textContent = t;
+          }
+          // 再生の行はテイクがある時だけ
+          if (pslot) {
+            const want = state.recordedUrl ? '' : 'none';
+            if (pslot.style.display !== want) pslot.style.display = want;
+          }
+        }
+        chipSync();
+        setInterval(chipSync, 400);
       })();
 
       // 初期セットアップ実行
