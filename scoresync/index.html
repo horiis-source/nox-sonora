@@ -1299,7 +1299,7 @@
 
     // ==================== IndexedDB 最近の楽譜ライブラリ ====================
     const DB_NAME = 'ScoreSyncLibraryDB';
-    const DB_VERSION = 2;
+    const DB_VERSION = 3;
     const STORE_NAME = 'scores';
     const ANNOT_STORE_NAME = 'annotations';
     const LIBRARY_MAX = 30;
@@ -1313,11 +1313,33 @@
         const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
-          if (!db.objectStoreNames.contains(STORE_NAME)) {
-            db.createObjectStore(STORE_NAME, { keyPath: 'id' });
-          }
           if (!db.objectStoreNames.contains(ANNOT_STORE_NAME)) {
             db.createObjectStore(ANNOT_STORE_NAME, { keyPath: 'scoreKey' });
+          }
+          if (e.oldVersion < 3) {
+            if (db.objectStoreNames.contains(STORE_NAME)) {
+              // 既存の保存（キー＝ファイル名）を、キー＝同一性キー（名前＋容量＋内容ハッシュ）へ移行する。
+              // 同名ファイルの上書き衝突をなくし、注釈と同じキーで揃える。保存済みの楽譜は消さない。
+              const upgradeTx = e.target.transaction;
+              const oldStore = upgradeTx.objectStore(STORE_NAME);
+              const pending = [];
+              oldStore.openCursor().onsuccess = (ev) => {
+                const cursor = ev.target.result;
+                if (cursor) {
+                  pending.push(cursor.value);
+                  cursor.continue();
+                  return;
+                }
+                db.deleteObjectStore(STORE_NAME);
+                const store = db.createObjectStore(STORE_NAME, { keyPath: 'scoreKey' });
+                for (const item of pending) {
+                  const key = item.scoreKey || computeScoreKey(item.fileName, item.buffer);
+                  store.put({ ...item, id: key, scoreKey: key });
+                }
+              };
+            } else {
+              db.createObjectStore(STORE_NAME, { keyPath: 'scoreKey' });
+            }
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -1371,9 +1393,10 @@
     }
 
     async function saveScoreToLibrary(fileName, arrayBuffer, totalPages) {
+      const scoreKey = computeScoreKey(fileName, arrayBuffer);
       const record = {
-        id: fileName,
-        scoreKey: state.scoreKey || computeScoreKey(fileName, arrayBuffer),
+        id: scoreKey,
+        scoreKey,
         fileName,
         totalPages,
         buffer: arrayBuffer.slice(0),
@@ -1387,15 +1410,15 @@
           // 容量不足など：最も古い「別の」楽譜を1冊退避して、1回だけ再試行する
           console.warn('ライブラリ保存に失敗。最古の楽譜を退避して再試行します:', firstErr);
           const items = await listLibraryItems(db);
-          const oldestOther = [...items].reverse().find((it) => it.id !== fileName);
+          const oldestOther = [...items].reverse().find((it) => (it.scoreKey || it.id) !== record.scoreKey);
           if (!oldestOther) throw firstErr;
-          await deleteLibraryItem(db, oldestOther.id);
+            await deleteLibraryItem(db, oldestOther.scoreKey || oldestOther.id);
           await putLibraryItem(db, record);
         }
         // 上限30冊を超えた分は、最終利用が古い順に退避する
         const items = await listLibraryItems(db);
         for (const extra of items.slice(LIBRARY_MAX)) {
-          await deleteLibraryItem(db, extra.id);
+          await deleteLibraryItem(db, extra.scoreKey || extra.id);
         }
         renderRecentScoresList();
       } catch (err) {
