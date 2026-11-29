@@ -203,6 +203,122 @@
       .score-river-track,.score-river-glow-path,.score-river.is-merging .score-river-merge-path{animation:none !important;}
       .score-river-glow-path{opacity:.35;}
     }
+
+    /* === 見開きそのものがメニュー（抜本UI） === */
+    .spread-book,.spread-page,.spread-drop,.spread-action,.spread-room-input,.spread-subbtn,.spread-recent,.spread-labels{box-sizing:border-box;}
+    .spread-subbtn{white-space:nowrap;}
+    .spread-book{
+      display:flex;align-items:stretch;width:100%;max-width:560px;
+      filter:drop-shadow(0 22px 34px rgba(0,0,0,.55));
+    }
+    .spread-page{
+      flex:1 1 0;min-width:0;min-height:318px;
+      display:flex;flex-direction:column;gap:8px;
+      padding:14px 12px 12px;
+      color:#232f4d;
+      background:linear-gradient(168deg,#fdfaf0 0%,#f4edd9 52%,#eae1c6 100%);
+    }
+    .spread-page--left{
+      border-radius:14px 3px 3px 14px;
+      box-shadow:inset -20px 0 26px -20px rgba(24,19,4,.5),inset 0 1px 0 rgba(255,255,255,.75),0 0 42px rgba(245,240,223,.10);
+    }
+    .spread-page--right{
+      border-radius:3px 14px 14px 3px;
+      box-shadow:inset 20px 0 26px -20px rgba(24,19,4,.5),inset 0 1px 0 rgba(255,255,255,.75),0 0 42px rgba(245,240,223,.10);
+    }
+    .spread-seam{
+      flex:0 0 2px;width:2px;margin:12px 0;border-radius:9999px;
+      background:linear-gradient(180deg,rgba(182,255,46,0),rgba(182,255,46,.55) 32%,rgba(182,255,46,.55) 68%,rgba(182,255,46,0));
+      box-shadow:0 0 14px rgba(182,255,46,.4);
+    }
+    .spread-page-head{
+      font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif;
+      font-size:12px;font-weight:700;letter-spacing:.14em;text-align:center;color:#263354;
+      padding-bottom:7px;border-bottom:1px solid rgba(38,51,84,.16);
+    }
+    .spread-drop{
+      width:100%;min-height:104px;cursor:pointer;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      padding:10px 8px;border-radius:9px;text-align:center;
+      border:1.5px dashed rgba(38,51,84,.38);background:rgba(255,255,255,.34);
+      transition:border-color .15s ease,background .15s ease;
+    }
+    .spread-drop:hover{border-color:rgba(101,163,13,.75);background:rgba(255,255,255,.5);}
+    .spread-drop-icon{color:#54658c;}
+    .spread-drop-name{
+      font-size:12px;font-weight:800;color:#1c2742;line-height:1.35;
+      max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+    }
+    .spread-drop-hint{font-size:10px;color:#5b6a8c;}
+    .spread-sample-link{
+      min-height:44px;padding:4px 6px;background:transparent;border:none;cursor:pointer;
+      font-size:11px;font-weight:600;color:#3d5a8f;text-decoration:underline;
+      text-underline-offset:3px;text-decoration-color:rgba(61,90,143,.45);
+    }
+    .spread-action{
+      margin-top:auto;width:100%;min-height:48px;padding:10px 8px;border-radius:9999px;cursor:pointer;
+      font-size:13px;font-weight:800;letter-spacing:.02em;color:#eef2e2;
+      background:linear-gradient(180deg,#141e36,#0a0f1e);
+      border:1px solid rgba(10,15,30,.65);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 5px 16px rgba(10,15,30,.4);
+      transition:filter .15s ease;
+    }
+    .spread-action:hover{filter:brightness(1.18);}
+    .spread-action--primary{
+      border-color:rgba(182,255,46,.8);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 5px 16px rgba(10,15,30,.4),0 0 16px rgba(182,255,46,.22);
+    }
+    #btnLaunchHost.spread-action:disabled{
+      opacity:.42;box-shadow:none;border-color:rgba(38,51,84,.35);cursor:default;filter:none;
+    }
+    .spread-room-label{
+      display:block;text-align:center;font-size:10px;font-weight:700;
+      letter-spacing:.18em;color:#5b6a8c;margin-top:2px;
+    }
+    .spread-room-input{
+      width:100%;min-height:62px;text-align:center;
+      font-size:30px;font-weight:800;letter-spacing:.26em;text-indent:.26em;color:#141d33;
+      background:transparent;border:none;border-bottom:2px solid rgba(38,51,84,.32);
+      border-radius:0;outline:none;padding:4px 0 6px;
+      font-family:'Inter','Noto Sans JP',sans-serif;
+    }
+    .spread-room-input::placeholder{color:rgba(38,51,84,.26);}
+    .spread-room-input:focus{
+      border-bottom-color:rgba(101,163,13,.95);
+      box-shadow:0 10px 14px -12px rgba(182,255,46,.65);
+    }
+    .spread-page-note{font-size:10px;line-height:1.65;color:#55637f;text-align:center;padding:0 2px;}
+    .spread-labels{
+      display:flex;width:100%;max-width:560px;margin-top:9px;
+      font-size:10px;letter-spacing:.16em;color:rgba(245,240,223,.62);
+    }
+    .spread-labels span{flex:1 1 0;text-align:center;}
+    .spread-subrow{
+      display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px;
+    }
+    .spread-subbtn{
+      min-height:44px;padding:8px 15px;border-radius:9999px;cursor:pointer;
+      display:inline-flex;align-items:center;gap:6px;
+      font-size:11px;font-weight:600;color:#cbd5e1;
+      background:linear-gradient(180deg,#111a2e,#0a0f1e);
+      border:1px solid rgba(226,232,240,.14);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -8px 14px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.3);
+      transition:filter .15s ease;
+    }
+    .spread-subbtn:hover{filter:brightness(1.25);}
+    .spread-recent{
+      width:100%;max-width:560px;margin-top:12px;
+      background:rgba(10,15,30,.74);border:1px solid rgba(226,232,240,.1);
+      border-radius:14px;padding:10px 12px;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);
+    }
+    .spread-recent-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;}
+    .spread-recent-list > button{flex:0 0 auto;max-width:230px;}
+    @media (max-width:380px){
+      .spread-page{min-height:296px;padding:12px 9px 10px;}
+      .spread-room-input{font-size:26px;}
+      .spread-action{font-size:12px;}
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
@@ -218,154 +334,110 @@
     </div>
   </div>
 
-  <!-- ==================== 初期セットアップ画面 ==================== -->
-  <div id="setupScreen" class="fixed inset-0 z-40 bg-[#050810] overflow-y-auto flex flex-col items-center justify-between p-4 sm:p-6"
+  <!-- ==================== 初期セットアップ画面（見開きそのものがメニュー） ==================== -->
+  <div id="setupScreen" class="fixed inset-0 z-40 bg-[#050810] overflow-y-auto flex flex-col items-center p-4 sm:p-6"
     style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(1rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
 
-
-    <div id="setupRiver" class="score-river score-river--setup" aria-hidden="true">
+<div id="setupRiver" class="score-river score-river--setup" aria-hidden="true">
       <div class="score-river-band">
         <div class="score-river-track"></div>
         <div class="score-river-glow-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
       </div>
     </div>
-    <!-- ヘッダー -->
-    <header class="relative z-10 w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
-      <div class="flex items-center gap-3 min-w-0">
-        <div class="logo-disc w-11 h-11 rounded-2xl bg-lime-500/12 border border-lime-500/30 flex items-center justify-center text-lime-400 shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+
+    <!-- タイトル -->
+    <header class="relative z-10 w-full max-w-4xl flex flex-col items-center pt-1">
+      <div class="flex items-center gap-2.5 justify-center">
+        <div class="logo-disc w-9 h-9 rounded-xl bg-lime-500/12 border border-lime-500/30 flex items-center justify-center text-lime-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
           </svg>
         </div>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h1 class="river-title">ScoreSync</h1>
-            <span class="text-[10px] font-bold tracking-wider text-lime-300 px-2 py-0.5 rounded-full bg-lime-500/15 border border-lime-500/30 shrink-0">DUAL SPREAD</span>
-          </div>
-          <p class="text-xs text-slate-400 leading-relaxed">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
-        </div>
+        <h1 class="river-title">ScoreSync</h1>
+      </div>
+      <span class="text-[9px] font-bold tracking-[0.34em] text-lime-300/80 mt-1.5">DUAL SPREAD</span>
+      <p class="text-[11px] text-slate-400 leading-relaxed mt-1 text-center">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
+    </header>
+
+    <!-- 見開きステージ：左ページ＝親機 / 右ページ＝子機 -->
+    <main id="spreadStage" class="relative z-10 w-full max-w-4xl flex-1 flex flex-col items-center justify-center py-3">
+      <div id="spreadBook" class="spread-book">
+
+        <!-- 左ページ（親機・ホスト） -->
+        <section class="spread-page spread-page--left" aria-label="左ページで始める（親機）">
+          <div class="spread-page-head">左ページではじめる</div>
+
+          <label for="pdfFileInput" id="pdfDropLabel" class="spread-drop group">
+            <svg class="w-6 h-6 spread-drop-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            <span id="selectedFileName" class="spread-drop-name">PDFファイルを選択</span>
+            <span class="spread-drop-hint">タップして楽譜PDFを選ぶ</span>
+          </label>
+          <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="sr-only" />
+
+          <button id="btnStartSampleHost" type="button" class="spread-sample-link">
+            サンプル吹奏楽スコア（8P）で試す
+          </button>
+
+          <button id="btnLaunchHost" type="button" disabled class="spread-action spread-action--primary">
+            左ページとして開始
+          </button>
+        </section>
+
+        <div class="spread-seam" aria-hidden="true"></div>
+
+        <!-- 右ページ（子機・クライアント） -->
+        <section class="spread-page spread-page--right" aria-label="右ページでつなぐ（子機）">
+          <div class="spread-page-head">右ページでつなぐ</div>
+
+          <label for="roomIdInput" class="spread-room-label">4桁のルーム番号</label>
+          <input type="tel" id="roomIdInput" maxlength="4" inputmode="numeric" placeholder="4829"
+            class="spread-room-input" aria-label="4桁のルーム番号" />
+
+          <p class="spread-page-note">
+            QRコードを読み取るか、番号を入力して接続。ページめくり・表紙ズレ・赤ペン書き込みが自動で同期されます。
+          </p>
+
+          <button id="btnJoinClient" type="button" class="spread-action">
+            右ページとして接続
+          </button>
+        </section>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
-        <button id="btnDemoSplit" type="button" class="btn-dark-gloss min-h-[44px] px-3.5 py-2 rounded-full bg-slate-800/90 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 transition flex items-center gap-1.5">
+      <div class="spread-labels" aria-hidden="true">
+        <span>親機 — スコアをひらく</span>
+        <span>子機 — 番号でつなぐ</span>
+      </div>
+
+      <!-- 副次操作：静かな1行 -->
+      <div class="spread-subrow">
+        <button id="btnDemoSplit" type="button" class="spread-subbtn">
           <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
           </svg>
           <span>1台で見開きテスト</span>
         </button>
-      </div>
-    </header>
-
-    <!-- メイン3アクション -->
-    <main class="relative z-10 w-full max-w-4xl my-auto py-2 space-y-3">
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-
-        <!-- アクション1: 左ページで始める（親機） -->
-        <section class="sonora-panel bg-[#0a0f1e] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-300 text-xs font-bold border border-lime-500/25">1. 左ページで始める</span>
-              <span class="text-[11px] text-slate-400">親機・ホスト</span>
-            </div>
-            <h2 class="text-base font-bold text-white mb-1">スコアを開いて配信</h2>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              PDFを選び、右ページ端末用のQRコードまたは4桁番号を発行します。
-            </p>
-
-            <label for="pdfFileInput" id="pdfDropLabel" class="w-full min-h-[88px] cursor-pointer flex flex-col items-center justify-center p-3.5 border-2 border-dashed border-slate-700 hover:border-lime-400/70 rounded-xl bg-slate-900/60 hover:bg-slate-800/60 transition group mb-2.5">
-              <svg class="w-6 h-6 text-slate-400 group-hover:text-lime-400 mb-1 transition" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span id="selectedFileName" class="text-xs font-bold text-slate-200 group-hover:text-white text-center truncate max-w-full">PDFファイルを選択</span>
-              <span class="text-[10px] text-slate-500 mt-0.5">ファイル・iCloud・ブック保存分から選択</span>
-            </label>
-            <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="sr-only" />
-
-            <button id="btnStartSampleHost" type="button" class="w-full min-h-[44px] py-2 px-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-xs font-medium text-slate-300 border border-slate-700/80 transition mb-3">
-              サンプル吹奏楽スコア（8P）で開始
-            </button>
-          </div>
-
-          <button id="btnLaunchHost" type="button" disabled class="btn-gloss w-full min-h-[46px] py-3 rounded-full bg-lime-400 hover:bg-lime-300 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-extrabold text-sm transition">
-            左ページとして開始
-          </button>
-        </section>
-
-        <!-- アクション2: 右ページでつなぐ（子機） -->
-        <section class="sonora-panel bg-[#0a0f1e] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-lg bg-lime-500/15 text-lime-300 text-xs font-bold border border-lime-500/25">2. 右ページでつなぐ</span>
-              <span class="text-[11px] text-slate-400">子機・クライアント</span>
-            </div>
-            <h2 class="text-base font-bold text-white mb-1">親機と同期する</h2>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              QRコードを読み取るか、4桁のルーム番号を入力して接続します。
-            </p>
-
-            <div class="mb-4">
-              <label for="roomIdInput" class="block text-xs font-medium text-slate-400 mb-1.5">4桁のルーム番号</label>
-              <input type="tel" id="roomIdInput" maxlength="4" inputmode="numeric" placeholder="例: 4829"
-                class="w-full min-h-[54px] text-center text-2xl font-extrabold tracking-[0.35em] py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-lime-400 focus:outline-none text-white placeholder-slate-600" />
-            </div>
-
-            <p class="text-[11px] text-slate-400 bg-slate-900/60 border border-slate-800/80 rounded-xl p-2.5 leading-relaxed">
-              ページめくり・表紙ズレ・赤ペン書き込みが自動で同期されます。
-            </p>
-          </div>
-
-          <button id="btnJoinClient" type="button" class="btn-gloss w-full min-h-[46px] py-3 rounded-full bg-lime-400 hover:bg-lime-300 text-slate-950 font-extrabold text-sm transition mt-3">
-            右ページとして接続
-          </button>
-        </section>
-
-        <!-- アクション3: ブックから開く（iPhoneブック / 共有連携） -->
-        <section class="sonora-panel bg-[#0a0f1e] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-xl">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-500/15 text-slate-300 text-xs font-bold border border-slate-500/25">3. ブックから開く</span>
-              <span class="text-[11px] text-slate-400">iOSブック連携</span>
-            </div>
-            <h2 class="text-base font-bold text-white mb-1">Apple Booksと連携</h2>
-            <p class="text-xs text-slate-400 leading-relaxed mb-4">
-              iPhoneの「ブック」アプリにあるPDFの取り込み手順や、ショートカット連携URLを確認できます。
-            </p>
-
-            <div class="space-y-2 text-xs text-slate-300 bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 mb-3">
-              <div class="flex items-start gap-2">
-                <span class="font-bold text-slate-400 shrink-0">取込:</span>
-                <span>ブックの「共有」→「ファイルに保存」から選択</span>
-              </div>
-              <div class="flex items-start gap-2">
-                <span class="font-bold text-lime-400 shrink-0">書出:</span>
-                <span>楽譜メニューの「ブックに送る」で保存</span>
-              </div>
-            </div>
-          </div>
-
-          <button id="btnOpenBooksGuide" type="button" class="w-full min-h-[46px] py-3 rounded-xl bg-slate-500/15 hover:bg-slate-500/25 text-slate-200 border border-slate-500/35 font-bold text-sm transition">
-            ブック連携ガイドを開く
-          </button>
-        </section>
-
+        <button id="btnOpenBooksGuide" type="button" class="spread-subbtn">
+          <span>ブック連携ガイド</span>
+        </button>
       </div>
 
-      <!-- 最近の楽譜（IndexedDB自動保存） -->
-      <section id="recentScoresSection" class="sonora-panel hidden bg-[#0a0f1e] border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
-        <div class="flex items-center justify-between mb-3">
-          <h3 class="text-sm font-bold text-white">最近の楽譜（端末内に保存済み）</h3>
-          <button id="btnClearHistory" type="button" class="min-h-[36px] px-2.5 py-1 text-xs text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition">
+      <!-- 最近の楽譜（細い帯） -->
+      <section id="recentScoresSection" class="spread-recent hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-[11px] font-bold tracking-wider text-slate-300">最近の楽譜（端末内に保存済み）</h3>
+          <button id="btnClearHistory" type="button" class="min-h-[36px] px-2.5 py-1 text-[11px] text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition">
             履歴を削除
           </button>
         </div>
-        <div id="recentScoresList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-40 overflow-y-auto pr-1"></div>
+        <div id="recentScoresList" class="spread-recent-list"></div>
       </section>
     </main>
 
     <!-- フッター -->
-    <footer class="relative z-10 w-full max-w-4xl pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
-      <span>PDFはサーバーに保存されず、端末間で直接同期されます。</span>
-      <span>楽譜表示中のメニュー開閉: 中央ダブルタップ / 2本指タップ / ESC</span>
+    <footer class="relative z-10 w-full max-w-4xl flex justify-center">
+      <span class="text-[10px] text-slate-500 text-center">PDFはサーバーに保存されず、端末間で直接同期されます</span>
     </footer>
   </div>
 
