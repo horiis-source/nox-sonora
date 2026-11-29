@@ -1348,6 +1348,35 @@
       body #rec-timer{ font-size:clamp(25px,7.2vw,31px) !important; }
       #firefly-diagram{ width:72px !important; height:42px !important; }
     }
+    /* ===== 音割れ防止：ピークメモリー／CLIPラッチ／設定セグメント ===== */
+    /* CLIPランプはタップで消せる（ラッチ式）。回数は小さく併記 */
+    #clip-lamp{ cursor:pointer; }
+    #clip-count{ font-size:9px; letter-spacing:.05em; color:#ffb9b9; }
+    /* 波形脇のピーク数値チップ（録る画面：メーター脇に小さく。LIMITERと横並びで高さを増やさない） */
+    .clip-sub-row{ display:inline-flex; align-items:center; gap:5px; }
+    #peak-chip{ font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:.1em; color:rgba(210,235,200,.75);
+      padding:1.5px 7px; border-radius:999px; border:1px solid rgba(255,255,255,.14); background:transparent; cursor:pointer; font-weight:500; }
+    #peak-chip.is-hot{ color:#ffb9b9; border-color:rgba(255,93,93,.6); }
+    /* バーメーター側のピークチップとホールドマーカー */
+    #meter-peak-chip{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.06em; color:rgba(210,235,200,.8);
+      padding:1px 7px; border-radius:999px; border:1px solid rgba(255,255,255,.16); background:transparent; cursor:pointer; }
+    #meter-peak-chip.is-hot{ color:#ffb9b9; border-color:rgba(255,93,93,.6); }
+    #meter-l-track{ position:relative; }
+    #meter-l-peak-mark{ position:absolute; top:0; bottom:0; width:2px; margin-left:-1px; background:#fff;
+      box-shadow:0 0 6px rgba(255,255,255,.85); display:none; pointer-events:none; z-index:2; }
+    /* 設定画面のセグメント（警告ピーク／保持の長さ） */
+    .cg-seg{ display:flex; gap:6px; }
+    .cg-seg button{ flex:1 1 0; min-height:38px; padding:6px 4px; border-radius:999px; border:1px solid rgba(255,255,255,.14);
+      background:rgba(255,255,255,.03); color:rgba(235,240,230,.78); font-size:12px; font-weight:600; cursor:pointer; font-family:inherit; transition:all .15s; }
+    .cg-seg button.is-on{ color:#eaffb0; border-color:rgba(184,245,61,.65); background:rgba(184,245,61,.07); box-shadow:0 0 10px rgba(184,245,61,.22); }
+    #btn-cg-limiter.is-on{ color:#eaffb0 !important; border-color:rgba(185,243,106,.65) !important; background:rgba(185,243,106,.07) !important; }
+    #btn-cg-autogain:disabled{ opacity:.42; pointer-events:none; }
+    /* 低丈画面（741〜880px）では惑星・波形・間隔を一段詰め、入力スライダーまで1画面に収める */
+    @media (max-height: 880px) and (min-height: 741px){
+      #planet-stage{ width:min(74vw,288px) !important; }
+      #live-wave-canvas{ height:22px !important; }
+      #rec-hero{ gap:2px !important; }
+    }
   </style>
 </head>
 <body>
@@ -1518,8 +1547,8 @@
           <div class="wave-row">
             <canvas id="live-wave-canvas" width="560" height="64" aria-label="入力波形"></canvas>
             <div id="clip-stack" aria-label="音割れリミット表示">
-              <span id="clip-lamp"><span class="clip-dot"></span>CLIP</span>
-              <span id="limiter-ind">LIMITER</span>
+              <span id="clip-lamp" role="button" tabindex="0" title="音割れの記録（タップで消す）"><span class="clip-dot"></span>CLIP<span id="clip-count"></span></span>
+              <span class="clip-sub-row"><span id="limiter-ind">LIMITER</span><button type="button" id="peak-chip" title="ピークメモリー（タップでリセット）">PK —</button></span>
             </div>
           </div>
           <div class="speed-pill">
@@ -1702,14 +1731,18 @@
             <div id="meter-l-card" class="glass-sub p-3 sm:col-span-2">
               <div class="flex items-center justify-between text-xs mb-1.5">
                 <span id="meter-l-label" class="font-semibold text-white">音の大きさ</span>
-                <span id="meter-l-db" class="font-mono-tech text-xs accent-text">—</span>
+                <span class="flex items-center gap-1.5">
+                  <button type="button" id="meter-peak-chip" title="ピークメモリー（タップでリセット）">PK —</button>
+                  <span id="meter-l-db" class="font-mono-tech text-xs accent-text">—</span>
+                </span>
               </div>
-              <div class="h-3 rounded-full bg-black/55 overflow-hidden border border-white/10">
+              <div id="meter-l-track" class="h-3 rounded-full bg-black/55 overflow-hidden border border-white/10">
                 <div
                   id="meter-l-bar"
                   class="h-full rounded-full transition-[width] duration-75"
                   style="width: 3%; background: linear-gradient(90deg, #2fb9ff, #2ee6c8 55%, #b8f53d 86%, #ff5d5d);"
                 ></div>
+                <div id="meter-l-peak-mark" aria-hidden="true"></div>
               </div>
             </div>
 
@@ -2359,6 +2392,42 @@
           </div>
           <button type="button" id="btn-settings-advanced" class="link-ghost-btn shrink-0" aria-pressed="false">オフ</button>
         </div>
+        <div class="glass-sub p-3.5 flex flex-col gap-3.5">
+          <div>
+            <div class="text-xs font-semibold text-white">音割れ防止</div>
+            <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0 mt-0.5">ピークメモリーは、録音中に測った一番大きい音（リミッターを通る前）を覚えます。CLIPは一度でも割れると、タップして消すまで点いたままになります。設定はこの端末に保存されます。</p>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="text-xs font-semibold text-white">リミッター</div>
+              <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0 mt-0.5">大きすぎる音を自動で抑えます。切り替えは次の録音から効きます。</p>
+            </div>
+            <button type="button" id="btn-cg-limiter" class="link-ghost-btn shrink-0" aria-pressed="true">オン</button>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-white mb-1.5">警告するピーク</div>
+            <div class="cg-seg" id="cg-warn-seg" role="group" aria-label="警告するピーク">
+              <button type="button" data-warn="-1">−1 dB</button>
+              <button type="button" data-warn="-3">−3 dB</button>
+              <button type="button" data-warn="-6">−6 dB</button>
+            </div>
+            <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0 mt-1">ピークがこの値を超えると、録る画面に警告が出ます。</p>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-white mb-1.5">ピーク保持の長さ</div>
+            <div class="cg-seg" id="cg-hold-seg" role="group" aria-label="ピーク保持の長さ">
+              <button type="button" data-hold="1">1秒</button>
+              <button type="button" data-hold="3">3秒</button>
+              <button type="button" data-hold="until">次の録音まで</button>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <div class="text-xs text-white">ピークメモリー：<span id="cg-peak-val" class="font-mono-tech">—</span></div>
+            <button type="button" id="btn-cg-autogain" class="accent-btn" disabled>一番大きい音に合わせて入力を自動で決める</button>
+            <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0">一番大きい音を出してから押してください。ピークが −6 dB に収まるよう、入力の大きさを計算して合わせます。</p>
+            <p id="cg-autogain-note" class="text-[11px] leading-relaxed m-0" style="color:rgba(220,245,180,.92)"></p>
+          </div>
+        </div>
         <div id="settings-install-slot"></div>
       </div>
     </section>
@@ -2436,10 +2505,16 @@
         takeSerial: 0, // テイク連番（ID用）
         currentTakeId: '', // 現在のテイクID（日時＋連番）
         takeClipped: false, // このテイクで音割れしたか
+        peakDb: null, // ピークメモリー：保持中の最大ピーク（dBFS・リミッター前実測）
+        peakAtMs: 0, // ピークメモリーを更新した時刻（保持時間の判定用）
+        clipLatched: false, // CLIPラッチ：一度割れたらタップで消すまで保持
+        clipCount: 0, // ラッチ中に割れた回数
+        takePeakDb: null, // 現在のテイクの最大ピーク（dBFS・実測）
         countInOverride: null, // カウントイン上書き（null=自動：複数台・リンク時はオン）
         mediaRecorder: null,
         realStream: null,
         recAnalyser: null,
+        recAnalyserIn: null, // リミッター前（入力ゲイン後）を測るピーク計測用
         recordedChunks: [],
         recordedBlob: null,
         // 動画ロール（実録画）：カメラ＋マイクのストリームと動画テイク
@@ -2468,6 +2543,61 @@
         decodeFailed: false, // テイクのデコードに失敗したか（正直な表示に使う）
         accentHex: '#b8f53d'
       };
+
+      // =====================================================================
+      // 1b. 音割れ防止の設定（端末に保存）＋ピークメモリー／CLIPラッチの表示
+      // =====================================================================
+      const clipGuard = { limiterOn: true, warnDb: -3, holdMode: 'until' };
+      try {
+        const cgRaw = localStorage.getItem('sonora-studio-clipguard');
+        if (cgRaw) {
+          const cgSaved = JSON.parse(cgRaw);
+          if (cgSaved) {
+            if (typeof cgSaved.limiterOn === 'boolean') clipGuard.limiterOn = cgSaved.limiterOn;
+            if ([-1, -3, -6].indexOf(cgSaved.warnDb) >= 0) clipGuard.warnDb = cgSaved.warnDb;
+            if (['1', '3', 'until'].indexOf(cgSaved.holdMode) >= 0) clipGuard.holdMode = cgSaved.holdMode;
+          }
+        }
+      } catch (_) {}
+      function saveClipGuard() {
+        try { localStorage.setItem('sonora-studio-clipguard', JSON.stringify(clipGuard)); } catch (_) {}
+      }
+      function fmtPeakDb(db) {
+        return (typeof db === 'number' && isFinite(db)) ? `${db.toFixed(1)} dB` : '—';
+      }
+      // ピークメモリー・CLIPラッチの表示を全箇所（波形脇／バーメーター／設定画面）へ反映
+      function renderClipGuard() {
+        const lamp = document.getElementById('clip-lamp');
+        if (lamp) lamp.classList.toggle('is-on', state.clipLatched);
+        const cc = document.getElementById('clip-count');
+        if (cc) cc.textContent = state.clipCount > 0 ? ` ×${state.clipCount}` : '';
+        const hasPeak = typeof state.peakDb === 'number' && isFinite(state.peakDb);
+        const hot = hasPeak && state.peakDb >= clipGuard.warnDb;
+        const txt = `PK ${fmtPeakDb(hasPeak ? state.peakDb : null)}`;
+        const chip = document.getElementById('peak-chip');
+        if (chip) { chip.textContent = txt; chip.classList.toggle('is-hot', hot); }
+        const mchip = document.getElementById('meter-peak-chip');
+        if (mchip) { mchip.textContent = txt; mchip.classList.toggle('is-hot', hot); }
+        const mark = document.getElementById('meter-l-peak-mark');
+        if (mark) {
+          if (hasPeak) {
+            const pct = Math.max(0, Math.min(100, ((state.peakDb + 55) / 55) * 100));
+            mark.style.display = 'block';
+            mark.style.left = `${pct}%`;
+          } else {
+            mark.style.display = 'none';
+          }
+        }
+        const cgVal = document.getElementById('cg-peak-val');
+        if (cgVal) cgVal.textContent = fmtPeakDb(hasPeak ? state.peakDb : null);
+        const agBtn = document.getElementById('btn-cg-autogain');
+        if (agBtn) agBtn.disabled = !hasPeak;
+      }
+      function resetPeakMemory() {
+        state.peakDb = null;
+        state.peakAtMs = 0;
+        renderClipGuard();
+      }
 
       // =====================================================================
       // 2. ユーティリティ＆通知トースト（ダイアログを使わない代替UI）
@@ -3002,7 +3132,7 @@
         if (state.recordedBlob) {
           const type = state.recordedBlob.type || '';
           const ext = type.indexOf('wav') >= 0 ? 'wav' : type.indexOf('mp4') >= 0 ? 'm4a' : 'webm';
-          el.textContent = `${takeFileBase()}.${ext}${state.takeClipped ? ' · CLIPあり' : ''}`;
+          el.textContent = `${takeFileBase()}.${ext}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり' : ''}`;
         } else if (state.videoBlob) {
           el.textContent = videoTakeName();
         } else {
@@ -3419,6 +3549,8 @@
       async function startRealRecording() {
         state.currentTakeId = newTakeId();
         state.takeClipped = false;
+        state.takePeakDb = null;
+        resetPeakMemory();
         // リンク子機は参加時点でマイクを取得して待機（アーム）している。そのストリームをそのまま使う
         let stream = null;
         if (state.armStream) {
@@ -3454,17 +3586,29 @@
           limiter.attack.value = 0.002;
           limiter.release.value = 0.18;
           src.connect(inGain);
-          inGain.connect(limiter);
-          limiter.connect(analyser);
+          // ピークメモリー／CLIP判定用：リミッター前（入力ゲイン後）の信号を別に測る
+          const inAnalyser = audioCtx.createAnalyser();
+          inAnalyser.fftSize = 1024;
+          inGain.connect(inAnalyser);
+          state.recAnalyserIn = inAnalyser;
           dest = audioCtx.createMediaStreamDestination();
-          limiter.connect(dest);
+          if (clipGuard.limiterOn) {
+            inGain.connect(limiter);
+            limiter.connect(analyser);
+            limiter.connect(dest);
+            state._recLimiter = limiter;
+          } else {
+            inGain.connect(analyser);
+            inGain.connect(dest);
+            state._recLimiter = null;
+          }
           state.recAnalyser = analyser;
           state._recSrc = src;
           state._recGain = inGain;
-          state._recLimiter = limiter;
           state._recDest = dest;
         } else {
           state.recAnalyser = null;
+          state.recAnalyserIn = null;
           state._recSrc = null;
           state._recGain = null;
           state._recLimiter = null;
@@ -3536,6 +3680,7 @@
         if (state.realStream) state.realStream.getTracks().forEach((t) => t.stop());
         state.realStream = null;
         state.recAnalyser = null;
+        state.recAnalyserIn = null;
         if (state._recSrc) { try { state._recSrc.disconnect(); } catch (_) {} state._recSrc = null; }
         if (state._recGain) { try { state._recGain.disconnect(); } catch (_) {} state._recGain = null; }
         if (state._recLimiter) { try { state._recLimiter.disconnect(); } catch (_) {} state._recLimiter = null; }
@@ -3562,7 +3707,7 @@
           if (multi) gainParts.push('音量はそのまま（左右バランス保持）');
           else if (Math.abs(norm.gainDb) > 0.05) gainParts.push(`音量を自動調整（${norm.gainDb >= 0 ? '+' : ''}${norm.gainDb.toFixed(1)}dB）`);
           const gainTxt = gainParts.length ? ` · ${gainParts.join(' · ')}` : ' · 音量はちょうどよい大きさでした';
-          const normTxt = `${formatTime(state.elapsedSec)} · ${(wavBlob.size / 1024).toFixed(0)} KB${gainTxt}${state.takeClipped ? ' · CLIPあり（音割れ）' : ''}`;
+          const normTxt = `${formatTime(state.elapsedSec)} · ${(wavBlob.size / 1024).toFixed(0)} KB${gainTxt}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり（音割れ）' : ' · 音割れなし'}`;
           if (info) info.textContent = normTxt;
           if (capInfo) capInfo.textContent = normTxt;
           // 永続化は録音元の圧縮形式のまま（WAV化は書き出し時だけ）
@@ -3570,7 +3715,7 @@
           if (rawTake && rawTake.blob) {
             const rm = (rawTake.blob.type || '').toLowerCase();
             const rext = rm.indexOf('mp4') >= 0 ? 'm4a' : rm.indexOf('webm') >= 0 ? 'webm' : 'wav';
-            persistTake('audio', `${takeFileBase()}.${rext}`, rawTake.blob, state.deviceCount === 1 ? 'SOLO' : (state.role || ''));
+            persistTake('audio', `${takeFileBase()}.${rext}`, rawTake.blob, state.deviceCount === 1 ? 'SOLO' : (state.role || ''), { peakDb: state.takePeakDb, clipped: state.takeClipped });
           }
           renderStudioTakeTitle();
           updateAuditionButtonUI();
@@ -3889,6 +4034,8 @@
         }
         state.currentTakeId = newTakeId();
         state.takeClipped = false;
+        state.takePeakDb = null;
+        resetPeakMemory();
         let stream = state.videoStream;
         if (!stream) {
           try {
@@ -3926,17 +4073,29 @@
           limiter.attack.value = 0.002;
           limiter.release.value = 0.18;
           src.connect(inGain);
-          inGain.connect(limiter);
-          limiter.connect(analyser);
+          // ピークメモリー／CLIP判定用：リミッター前（入力ゲイン後）の信号を別に測る
+          const inAnalyser = audioCtx.createAnalyser();
+          inAnalyser.fftSize = 1024;
+          inGain.connect(inAnalyser);
+          state.recAnalyserIn = inAnalyser;
           dest = audioCtx.createMediaStreamDestination();
-          limiter.connect(dest);
+          if (clipGuard.limiterOn) {
+            inGain.connect(limiter);
+            limiter.connect(analyser);
+            limiter.connect(dest);
+            state._recLimiter = limiter;
+          } else {
+            inGain.connect(analyser);
+            inGain.connect(dest);
+            state._recLimiter = null;
+          }
           state.recAnalyser = analyser;
           state._recSrc = src;
           state._recGain = inGain;
-          state._recLimiter = limiter;
           state._recDest = dest;
         } else {
           state.recAnalyser = null;
+          state.recAnalyserIn = null;
           state._recSrc = null;
           state._recGain = null;
           state._recLimiter = null;
@@ -4000,6 +4159,7 @@
         // カメラと音声チェーンを止める
         stopVideoStream();
         state.recAnalyser = null;
+        state.recAnalyserIn = null;
         if (state._recSrc) { try { state._recSrc.disconnect(); } catch (_) {} state._recSrc = null; }
         if (state._recGain) { try { state._recGain.disconnect(); } catch (_) {} state._recGain = null; }
         if (state._recLimiter) { try { state._recLimiter.disconnect(); } catch (_) {} state._recLimiter = null; }
@@ -4015,7 +4175,7 @@
         }
         if (box) box.classList.add('has-take');
         const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
-        const infoTxt = `${formatTime(state.elapsedSec)} · ${sizeMb} MB · ${videoTakeName()}${state.takeClipped ? ' · CLIPあり（音割れ）' : ''}`;
+        const infoTxt = `${formatTime(state.elapsedSec)} · ${sizeMb} MB · ${videoTakeName()}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり（音割れ）' : ' · 音割れなし'}`;
         const info = document.getElementById('video-take-info');
         if (info) info.textContent = infoTxt;
         const bar = document.getElementById('video-take-bar');
@@ -4030,7 +4190,7 @@
         const pvNote = document.getElementById('video-preview-note');
         if (pvNote) pvNote.textContent = '撮った動画です。その場で再生して確認できます';
         renderVideoTakeFiles(infoTxt);
-        persistTake('video', videoTakeName(), blob, 'VIDEO');
+        persistTake('video', videoTakeName(), blob, 'VIDEO', { peakDb: state.takePeakDb, clipped: state.takeClipped });
         renderStudioTakeTitle();
         // リンク子機は次のラウンドに備えて再アームする
         if (typeof linkArmLocal === 'function') linkArmLocal();
@@ -4666,6 +4826,7 @@
       let lastFrameTime = performance.now();
       let meterTick = 0;
       let glowLevel = 0; // RECハロー／画面の縁の光に使う、平滑化済みの入力レベル（0..1）
+      let clipHotPrev = false; // CLIP回数カウント用：割れた瞬間の立ち上がりだけを数える
 
       function updateMeters(nowSec) {
         const lBar = document.getElementById('meter-l-bar');
@@ -4690,10 +4851,39 @@
           if (lDbEl) lDbEl.textContent = `${db.toFixed(1)} dB`;
           if (auxBar) auxBar.style.width = `${Math.max(4, Math.min(96, 100 - pct))}%`;
           if (auxDbEl) auxDbEl.textContent = `${Math.max(0, -db).toFixed(1)} dB 余力`;
-          const hot = db > -3;
-          if (peak >= 0.999) state.takeClipped = true; // 音割れしたテイクにはCLIPの印を付ける
-          const lamp = document.getElementById('clip-lamp');
-          if (lamp) lamp.classList.toggle('is-on', peak >= 0.98);
+          // ピークはリミッター前（入力ゲイン後）で測る：割れの検出も、後のゲイン計算も実測どおりになる
+          let peakIn = peak;
+          if (state.recAnalyserIn) {
+            const dIn = new Float32Array(state.recAnalyserIn.fftSize);
+            state.recAnalyserIn.getFloatTimeDomainData(dIn);
+            let pIn = 0;
+            for (let i = 0; i < dIn.length; i++) { const av = Math.abs(dIn[i]); if (av > pIn) pIn = av; }
+            peakIn = pIn;
+          }
+          const peakDbInst = peakIn > 0 ? 20 * Math.log10(peakIn) : -Infinity;
+          const nowMs = performance.now();
+          if (isFinite(peakDbInst)) {
+            if (state.peakDb === null || peakDbInst > state.peakDb) {
+              state.peakDb = peakDbInst;
+              state.peakAtMs = nowMs;
+            } else if (clipGuard.holdMode !== 'until' && nowMs - state.peakAtMs > (clipGuard.holdMode === '1' ? 1000 : 3000)) {
+              // 保持の長さを過ぎたら、その時点のピークへ落とす
+              state.peakDb = peakDbInst;
+              state.peakAtMs = nowMs;
+            }
+            if (state.takePeakDb === null || peakDbInst > state.takePeakDb) state.takePeakDb = peakDbInst;
+          }
+          // CLIPラッチ：一度でも割れたらタップで消すまで点いたまま。回数は割れた瞬間だけ数える
+          const clipHot = peakIn >= 0.999;
+          if (clipHot) {
+            state.takeClipped = true; // 音割れしたテイクにはCLIPの印を付ける
+            state.clipLatched = true;
+            if (!clipHotPrev) state.clipCount += 1;
+          }
+          clipHotPrev = clipHot;
+          // 警告は「警告するピーク」の設定値で出す
+          const hot = isFinite(peakDbInst) && peakDbInst >= clipGuard.warnDb;
+          renderClipGuard();
           const limInd = document.getElementById('limiter-ind');
           if (limInd) limInd.classList.toggle('is-on', !!(state._recLimiter && state._recLimiter.reduction < -0.3));
           const warn = document.getElementById('input-clip-warn');
@@ -4728,8 +4918,7 @@
         if (auxDbEl) auxDbEl.textContent = '—';
         const warnIdle = document.getElementById('input-clip-warn');
         if (warnIdle) warnIdle.style.display = 'none';
-        const lampIdle = document.getElementById('clip-lamp');
-        if (lampIdle) lampIdle.classList.remove('is-on');
+        renderClipGuard(); // 待機中もCLIPラッチとピークメモリーは保持する（自動では消さない）
         const limIdle = document.getElementById('limiter-ind');
         if (limIdle) limIdle.classList.remove('is-on');
         const igReadoutIdle = document.getElementById('input-gain-readout');
@@ -5245,6 +5434,93 @@
         linkOnGainChanged();
       });
       syncInputGainUI();
+      // ===== 音割れ防止：設定の反映と操作（値は端末に保存される） =====
+      function syncClipGuardUI() {
+        const limBtn = document.getElementById('btn-cg-limiter');
+        if (limBtn) {
+          limBtn.textContent = clipGuard.limiterOn ? 'オン' : 'オフ';
+          limBtn.setAttribute('aria-pressed', String(clipGuard.limiterOn));
+          limBtn.classList.toggle('is-on', clipGuard.limiterOn);
+        }
+        document.querySelectorAll('#cg-warn-seg button').forEach((b) => {
+          b.classList.toggle('is-on', Number(b.getAttribute('data-warn')) === clipGuard.warnDb);
+        });
+        document.querySelectorAll('#cg-hold-seg button').forEach((b) => {
+          b.classList.toggle('is-on', b.getAttribute('data-hold') === clipGuard.holdMode);
+        });
+        // 入力パネルの案内文もリミッターの状態に合わせる
+        const note = document.querySelector('#input-gain-panel .ig-note');
+        if (note) {
+          note.textContent = clipGuard.limiterOn
+            ? '大きすぎる音は自動で抑えます（−3dB付近から強く圧縮）。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。メーターは調整後の大きさを表示します。'
+            : 'リミッターはオフです（設定でオンに戻せます）。大きすぎる音は抑えられず、そのまま録音されて音割れします。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。';
+        }
+        const limInd = document.getElementById('limiter-ind');
+        if (limInd) limInd.style.opacity = clipGuard.limiterOn ? '' : '.45';
+        renderClipGuard();
+      }
+      const cgLimBtn = document.getElementById('btn-cg-limiter');
+      if (cgLimBtn) cgLimBtn.addEventListener('click', () => {
+        clipGuard.limiterOn = !clipGuard.limiterOn;
+        saveClipGuard();
+        syncClipGuardUI();
+        showToast(clipGuard.limiterOn ? 'リミッターをオンにしました（次の録音から効きます）' : 'リミッターをオフにしました（次の録音から効きます）');
+      });
+      document.querySelectorAll('#cg-warn-seg button').forEach((b) => {
+        b.addEventListener('click', () => {
+          clipGuard.warnDb = Number(b.getAttribute('data-warn'));
+          saveClipGuard();
+          syncClipGuardUI();
+        });
+      });
+      document.querySelectorAll('#cg-hold-seg button').forEach((b) => {
+        b.addEventListener('click', () => {
+          clipGuard.holdMode = b.getAttribute('data-hold');
+          saveClipGuard();
+          syncClipGuardUI();
+        });
+      });
+      // 一番大きい音に合わせて入力を自動で決める：ピークメモリー（リミッター前実測）から、
+      // そのピークが −6 dB に収まる入力ゲインを計算してスライダーへ適用する
+      const cgAutoBtn = document.getElementById('btn-cg-autogain');
+      if (cgAutoBtn) cgAutoBtn.addEventListener('click', () => {
+        const note = document.getElementById('cg-autogain-note');
+        if (typeof state.peakDb !== 'number' || !isFinite(state.peakDb)) {
+          if (note) note.textContent = 'まだピークが測れていません。録音して、一番大きい音を出してください。';
+          return;
+        }
+        const rawGain = state.inputGainDb + (-6 - state.peakDb);
+        const newGain = Math.max(-12, Math.min(24, Math.round(rawGain)));
+        state.inputGainDb = newGain;
+        if (igSlider) igSlider.value = String(newGain);
+        if (state._recGain && audioCtx) {
+          state._recGain.gain.setTargetAtTime(Math.pow(10, newGain / 20), audioCtx.currentTime, 0.03);
+        }
+        syncInputGainUI();
+        linkOnGainChanged();
+        if (note) {
+          note.textContent = `ピーク ${state.peakDb.toFixed(1)} dB に合わせ、入力を ${newGain > 0 ? '+' : ''}${newGain} dB にしました${newGain !== Math.round(rawGain) ? '（調整できる範囲の端までです）' : ''}。`;
+        }
+        showToast('入力の大きさを自動で合わせました');
+      });
+      // CLIPランプのタップでラッチと回数を消す／ピーク数値のタップでピークメモリーをリセット
+      const cgLamp = document.getElementById('clip-lamp');
+      if (cgLamp) {
+        const clearLatch = () => {
+          if (state.clipLatched || state.clipCount > 0) {
+            state.clipLatched = false;
+            state.clipCount = 0;
+            renderClipGuard();
+          }
+        };
+        cgLamp.addEventListener('click', clearLatch);
+        cgLamp.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); clearLatch(); } });
+      }
+      ['peak-chip', 'meter-peak-chip'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('click', () => resetPeakMemory());
+      });
+      syncClipGuardUI();
       // カウントイン切替（自動→オン→オフ→自動）
       const countInBtn = document.getElementById('btn-countin-toggle');
       if (countInBtn) countInBtn.addEventListener('click', () => {
@@ -5451,12 +5727,15 @@
           try { idbStore.db.transaction('takes', 'readwrite').objectStore('takes').delete(id); } catch (_) {}
         }
       };
-      function persistTake(kind, name, blob, role) {
+      function persistTake(kind, name, blob, role, meta) {
         if (!blob || !name) return;
         // 保存キーはファイル名と分離する（同名テイクでも上書きしない）
         let rnd = '0000';
         try { const a = new Uint8Array(2); crypto.getRandomValues(a); rnd = Array.from(a).map((b) => b.toString(16).padStart(2, '0')).join(''); } catch (_) {}
-        const rec = { id: `${kind}-${Date.now()}-${rnd}`, name: name, kind: kind, role: role || '', size: blob.size, date: Date.now(), blob: blob };
+        // テイクの実測ピーク（dBFS）と音割れ有無も一緒に覚える（測れなかったテイクは null のまま＝表示しない）
+        const rec = { id: `${kind}-${Date.now()}-${rnd}`, name: name, kind: kind, role: role || '', size: blob.size, date: Date.now(), blob: blob,
+          peakDb: meta && typeof meta.peakDb === 'number' && isFinite(meta.peakDb) ? meta.peakDb : null,
+          clipped: !!(meta && meta.clipped) };
         idbStore.put(rec).then((ok) => {
           if (!ok) showToast('このテイクは端末に残せませんでした', 5200);
           renderSavedTakes();
@@ -5497,9 +5776,16 @@
           const meta = document.createElement('div');
           meta.className = 'st-meta';
           const d = r.date ? new Date(r.date) : null;
-          meta.textContent = `${r.kind === 'video' ? '動画' : '音声'} · ${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}`;
+          const peakTxt = typeof r.peakDb === 'number' && isFinite(r.peakDb) ? ` · ピーク ${r.peakDb.toFixed(1)} dB · ${r.clipped ? '音割れあり' : '音割れなし'}` : '';
+          meta.textContent = `${r.kind === 'video' ? '動画' : '音声'} · ${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}${peakTxt}`;
           main.appendChild(nm); main.appendChild(meta);
           row.appendChild(main);
+          if (r.clipped) {
+            const badge = document.createElement('span');
+            badge.className = 'clip-badge';
+            badge.textContent = 'CLIP';
+            row.appendChild(badge);
+          }
           if (r.kind === 'audio') {
             const loadBtn = document.createElement('button');
             loadBtn.type = 'button'; loadBtn.textContent = '読み込む';
