@@ -1197,7 +1197,14 @@ var THEMES=[
  {id:'lav',en:'LAVENDER',jp:'ラベンダー',c:'#c3aef2'},
  {id:'rose',en:'DUSTY ROSE',jp:'ダスティローズ',c:'#d8a7b1'},
  {id:'sage',en:'SAGE',jp:'セージ',c:'#a8c3a0'},
- {id:'dblue',en:'DUSTY BLUE',jp:'ダスティブルー',c:'#93a8c4'}];
+ {id:'dblue',en:'DUSTY BLUE',jp:'ダスティブルー',c:'#93a8c4'},
+ {id:'pastel',en:'PASTEL POP',jp:'パステルポップ',c:'#ffa3d7'},
+ {id:'flower',en:'FLOWER PINK',jp:'フラワーピンク',c:'#ff4d79'},
+ {id:'gold',en:'GOLD',jp:'ゴールド',c:'#e6b84c'},
+ {id:'poppyred',en:'POPPY RED',jp:'ポピーレッド',c:'#f0442e'},
+ {id:'neoncy',en:'NEON CYAN',jp:'ネオンシアン',c:'#4fd2ff'},
+ {id:'beige',en:'STONE BEIGE',jp:'ストーンベージュ',c:'#c9a86a'},
+ {id:'princess',en:'PRINCESS PINK',jp:'プリンセスピンク',c:'#ff93bb'}];
 var THEME_ID='lime';try{THEME_ID=localStorage.getItem('noxsonora_theme')||'lime'}catch(e){}
 function THEME(){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===THEME_ID)return THEMES[i];return THEMES[0]}
 function thRGB(hex){var n=parseInt(hex.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
@@ -1273,7 +1280,17 @@ var BASES=[
  {id:'santorini',en:'SANTORINI',jp:'サントリーニ',c:'#7fb2d9',mode:'scene',img:'bg_santorini.jpg'},
  {id:'iceland',en:'ICELAND ICE',jp:'アイスランドの氷',c:'#a8c8d8',mode:'scene',img:'bg_iceland.jpg'},
  {id:'desert',en:'DESERT DUSK',jp:'砂漠の夕景',c:'#d9a05a',mode:'scene',img:'bg_desert.jpg'},
- {id:'seaside',en:'SEASIDE DUSK',jp:'海辺の夕景',c:'#e88ca0',mode:'scene',img:'bg_seaside.jpg'}];
+ {id:'seaside',en:'SEASIDE DUSK',jp:'海辺の夕景',c:'#e88ca0',mode:'scene',img:'bg_seaside.jpg'},
+ {id:'pastelpop',en:'PASTEL POP',jp:'パステルポップ',c:'#8fd8e8',mode:'scene',img:'bg_pastelpop.webp',gx:1},
+ {id:'vividflower',en:'VIVID FLOWER',jp:'ヴィヴィッドフラワー',c:'#c21847',mode:'scene',img:'bg_vividflower.webp',gx:1},
+ {id:'surreal',en:'SURREAL',jp:'シュルレアル',c:'#c9973f',mode:'scene',img:'bg_surreal.webp',gx:1},
+ {id:'poppy',en:'POPPY',jp:'ポピー',c:'#d92b1f',mode:'scene',img:'bg_poppy.webp',gx:1},
+ {id:'neonflower',en:'NEON FLOWER',jp:'ネオンフラワー',c:'#2b6fd9',mode:'scene',img:'bg_neonflower.webp',gx:1},
+ {id:'stonegarden',en:'STONE GARDEN',jp:'石庭',c:'#a08b6d',mode:'scene',img:'bg_stonegarden.webp',gx:1},
+ {id:'abstract',en:'ABSTRACT',jp:'抽象',c:'#b98a2f',mode:'scene',img:'bg_abstract.webp',gx:1},
+ {id:'starrynight',en:'STARRY NIGHT',jp:'星月夜',c:'#27407e',mode:'scene',img:'bg_starrynight.webp',gx:1},
+ {id:'london',en:'LONDON SEEK',jp:'ロンドン探し絵',c:'#2e5f8a',mode:'scene',img:'bg_london.webp',gx:1},
+ {id:'princess',en:'PRINCESS',jp:'プリンセス',c:'#b45a9e',mode:'scene',img:'bg_princess.webp',gx:1}];
 var BASE_ID='navy';try{BASE_ID=localStorage.getItem('noxsonora_base')||'navy'}catch(e){}
 function BASE(){for(var i=0;i<BASES.length;i++)if(BASES[i].id===BASE_ID)return BASES[i];return BASES[0]}
 function ISLT(){return document.documentElement.getAttribute('data-lt')==='1'}
@@ -1285,6 +1302,7 @@ function applyBase(id,skipSave){
  if(id){BASE_ID=id;if(!skipSave){try{localStorage.setItem('noxsonora_base',id)}catch(e){}}}
  var b=BASE(),h=document.documentElement;
  h.setAttribute('data-base',b.id);
+ if(b.gx)h.setAttribute('data-wskel','1');else h.removeAttribute('data-wskel');window.__gxBase=!!b.gx; /* BUILD 01:45: world bases show the wallpaper bare -- data-wskel gates the no-boxes CSS */
  if(b.lt)h.setAttribute('data-lt','1');else h.removeAttribute('data-lt');
  window.__bgMode=b.mode;window.__bgFlat=b.flat||null;
  if(window.__bgSetPhoto)window.__bgSetPhoto(b.img||null);
@@ -1292,7 +1310,7 @@ function applyBase(id,skipSave){
  document.querySelectorAll('#bsGrid .thSw').forEach(function(x){x.classList.toggle('act',x.dataset.bs===BASE_ID)});
  document.dispatchEvent(new CustomEvent('basechange'));
 }
-window.__bgSync=function(){var b=BASE();window.__bgMode=b.mode;window.__bgFlat=b.flat||null;if(window.__bgSetPhoto)window.__bgSetPhoto(b.img||null);if(window.__bgMk)window.__bgMk()};
+window.__bgSync=function(){var b=BASE();window.__bgMode=b.mode;window.__bgFlat=b.flat||null;window.__gxBase=!!b.gx;if(window.__bgSetPhoto)window.__bgSetPhoto(b.img||null);if(window.__bgMk)window.__bgMk()};
 /* settings swatches */
 (function(){
  var grid=document.getElementById('bsGrid');if(!grid)return;
@@ -1494,7 +1512,7 @@ function tunerUI(){/* 2026-11-25 click blanking: while the click is masked, hold
 function mk(){const d=Math.min(devicePixelRatio||1,3);W=innerWidth;H=innerHeight;c.width=W*d;c.height=H*d;x.setTransform(d,0,0,d,0,0);
  st=Array.from({length:120},()=>({x:Math.random()*W,y:Math.random()*H*.6,r:Math.random()*1.6+.4,p:Math.random()*6.3,s:.6+Math.random()*1.8}));
  lay=document.createElement('canvas');lay.width=W*d;lay.height=H*d;const g=lay.getContext('2d');g.scale(d,d);
- if(window.__bgMode==='flat'&&window.__bgFlat){const fg2=g.createLinearGradient(0,0,0,H);fg2.addColorStop(0,window.__bgFlat[0]);fg2.addColorStop(1,window.__bgFlat[1]);g.fillStyle=fg2;g.fillRect(0,0,W,H);return}if(phOk){const iw=PH.naturalWidth,ih=PH.naturalHeight,sc2=Math.max(W/iw,H/ih),dw=iw*sc2,dh=ih*sc2;g.drawImage(PH,(W-dw)/2,(H-dh)/2,dw,dh);const ov=g.createLinearGradient(0,0,0,H);var OVS={'photo':[.20,.32,.66,.88],'darkphoto':[.55,.62,.85,.95],'glass':[.05,.09,.28,.52],'scene':[.34,.44,.72,.90]}[window.__bgMode]||[.20,.32,.66,.88];ov.addColorStop(0,'rgba(3,10,19,'+OVS[0]+')');ov.addColorStop(.42,'rgba(3,10,19,'+OVS[1]+')');ov.addColorStop(.78,'rgba(3,10,19,'+OVS[2]+')');ov.addColorStop(1,'rgba(7,17,29,'+OVS[3]+')');g.fillStyle=ov;g.fillRect(0,0,W,H);var VB=window.__veilBoost;if(VB&&(VB[0]>.003||VB[1]>.003||VB[2]>.003)){const bv2=g.createLinearGradient(0,0,0,H);bv2.addColorStop(0,'rgba(3,10,19,'+VB[0]+')');bv2.addColorStop(.5,'rgba(3,10,19,'+VB[1]+')');bv2.addColorStop(1,'rgba(7,17,29,'+VB[2]+')');g.fillStyle=bv2;g.fillRect(0,0,W,H)}const hz2=g.createLinearGradient(0,0,W,0);hz2.addColorStop(0,'rgba(3,10,19,.12)');hz2.addColorStop(.7,'rgba(3,10,19,0)');g.fillStyle=hz2;g.fillRect(0,0,W,H);return}
+ if(window.__bgMode==='flat'&&window.__bgFlat){const fg2=g.createLinearGradient(0,0,0,H);fg2.addColorStop(0,window.__bgFlat[0]);fg2.addColorStop(1,window.__bgFlat[1]);g.fillStyle=fg2;g.fillRect(0,0,W,H);return}if(phOk){const iw=PH.naturalWidth,ih=PH.naturalHeight,sc2=Math.max(W/iw,H/ih),dw=iw*sc2,dh=ih*sc2;g.drawImage(PH,(W-dw)/2,(H-dh)/2,dw,dh);const ov=g.createLinearGradient(0,0,0,H);var OVS={'photo':[.20,.32,.66,.88],'darkphoto':[.55,.62,.85,.95],'glass':[.05,.09,.28,.52],'scene':[.34,.44,.72,.90]}[window.__bgMode]||[.20,.32,.66,.88];if(window.__gxBase)OVS=[.05,.07,.20,.34] /* BUILD 01:45: no boxes left to hide behind -- the picture itself is the ground */;ov.addColorStop(0,'rgba(3,10,19,'+OVS[0]+')');ov.addColorStop(.42,'rgba(3,10,19,'+OVS[1]+')');ov.addColorStop(.78,'rgba(3,10,19,'+OVS[2]+')');ov.addColorStop(1,'rgba(7,17,29,'+OVS[3]+')');g.fillStyle=ov;g.fillRect(0,0,W,H);var VB=window.__veilBoost;if(VB&&(VB[0]>.003||VB[1]>.003||VB[2]>.003)){const bv2=g.createLinearGradient(0,0,0,H);bv2.addColorStop(0,'rgba(3,10,19,'+VB[0]+')');bv2.addColorStop(.5,'rgba(3,10,19,'+VB[1]+')');bv2.addColorStop(1,'rgba(7,17,29,'+VB[2]+')');g.fillStyle=bv2;g.fillRect(0,0,W,H)}const hz2=g.createLinearGradient(0,0,W,0);hz2.addColorStop(0,'rgba(3,10,19,.12)');hz2.addColorStop(.7,'rgba(3,10,19,0)');g.fillStyle=hz2;g.fillRect(0,0,W,H);return}
  const sk=g.createLinearGradient(0,0,0,H);[[0,'#02050e'],[.45,'#0c1a38'],[.7,'#2b2d57'],[1,'#6a3328']].forEach(a=>sk.addColorStop(a[0],a[1]));g.fillStyle=sk;g.fillRect(0,0,W,H);
  [['#1b2342',.6,70],['#2a1d33',.72,48],['#120b12',.86,34]].forEach((l,i)=>{g.fillStyle=l[0];g.beginPath();g.moveTo(0,H);for(let px=0;px<=W+4;px+=4){const n=Math.sin(px/l[2]+i*2.1)+.45*Math.sin(px/(l[2]*.37)+i);g.lineTo(px,H*l[1]-Math.round(n*2)/2*H*.03*(i+1))}g.lineTo(W,H);g.fill()})}
 window.__bgMk=mk;window.__bgSetPhoto=function(src){if(!src){PH=PH0;phOk=PH0.complete&&!!PH0.naturalWidth;mk();return}var im=new Image();im.onload=function(){PH=im;phOk=true;mk()};im.onerror=function(){PH=PH0;phOk=PH0.complete&&!!PH0.naturalWidth;mk()};im.src=src};if(window.__bgSync)window.__bgSync();mk();addEventListener('resize',mk);
@@ -1960,13 +1978,13 @@ function drawIG(){
   x.beginPath();x.arc(rightX,dy,5.2,0,7);x.fillStyle=cur==null?MUTc(.5):dcol;x.fill();
   x.beginPath();x.arc(rightX,dy,2.2,0,7);x.fillStyle=cur==null?MUTc(.6):'#f6ffd9';x.fill();
   /* time caption */
-  x.font='600 9px sans-serif';x.fillStyle=MUTc(.55);x.fillText('-12 SEC',ex-rx+8,h-7);
+  x.font='600 9px sans-serif';var WKS0=document.documentElement.getAttribute('data-wskel')==='1';x.fillStyle=MUTc(WKS0?.85:.55);if(WKS0){x.shadowColor='rgba(2,8,16,.9)';x.shadowBlur=4}x.fillText('-12 SEC',ex-rx+8,h-7);if(WKS0){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
   /* right-hand scale: +10 / +5 / 0 / -5 / -10 / -15 */
-  x.font='700 11px sans-serif';
+  x.font='700 11px sans-serif';if(WKS0){x.shadowColor='rgba(2,8,16,.9)';x.shadowBlur=4}
   [10,5,0,-5,-10,-15].forEach(function(v){const y=cy-v*sc;
    x.strokeStyle=GRIDc(.25);x.lineWidth=1;x.beginPath();x.moveTo(ex+rx+2,y);x.lineTo(ex+rx+7,y);x.stroke();
    if(v===0){x.fillStyle=ACC();x.beginPath();if(x.roundRect)x.roundRect(ex+rx+11,y-9,30,18,9);else x.rect(ex+rx+11,y-9,30,18);x.fill();x.fillStyle='#12240a';x.textAlign='center';x.fillText('0',ex+rx+26,y+4);x.textAlign='left'}
-   else{const near=cur!=null&&Math.abs(cur-v)<=2.5;x.fillStyle=near?(v>0?'#c3d2e2':'#d8c49a'):MUTc(.62);x.fillText((v>0?'+':'')+v,ex+rx+13,y+4)}});
+   else{const near=cur!=null&&Math.abs(cur-v)<=2.5;x.fillStyle=near?(v>0?'#c3d2e2':'#d8c49a'):MUTc(WKS0?.9:.62);x.fillText((v>0?'+':'')+v,ex+rx+13,y+4)}});if(WKS0){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
  });
 }
 drawIG();
@@ -2100,7 +2118,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 01:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 02:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -10236,6 +10254,10 @@ function drawMerged(){
      grid, STRICT band and both mappings follow R. */
   var R=25,WIN=12000,labW=46,plotW=Math.max(120,w-labW),pad=14,
       plotH=Math.max(60,h-pad*2),cy=pad+plotH/2,sc=(plotH/2)/R,rightX=plotW;
+  /* BUILD 02:00: the PASTEL POP gate for this canvas — the
+     rainbow line, its sparkles and the stronger figure halos
+     below exist only while the preset is on. */
+  var PPOP=document.documentElement.getAttribute('data-ppop')==='1';
   var cur=live0?Math.max(-R,Math.min(R,stbC)):null;
   var dcol=cur==null?null:(Math.abs(cur)<=3?ACC():cur>0?'#93a3b5':'#b39a67');
   var yOf=function(v){return cy-Math.max(-R,Math.min(R,v))*sc};
@@ -10288,8 +10310,8 @@ function drawMerged(){
      its own pair for the review / frozen states. */
   x.strokeStyle='rgba(223,233,245,.30)';x.lineWidth=1;
   [-13.7,2].forEach(function(gv){var yy=yOf(gv);x.beginPath();x.moveTo(0,yy);x.lineTo(plotW,yy);x.stroke()});
-  x.fillStyle='rgba(198,213,232,.8)';x.font='8px Inter, sans-serif';x.textAlign='right';
-  x.fillText('-13.7',plotW-4,yOf(-13.7)-2.5);x.fillText('+2',plotW-4,yOf(2)-2.5);x.textAlign='left';
+  x.fillStyle=PPOP?'rgba(235,244,255,.96)':'rgba(198,213,232,.8)';if(PPOP){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=6}x.font='8px Inter, sans-serif';x.textAlign='right';
+  x.fillText('-13.7',plotW-4,yOf(-13.7)-2.5);x.fillText('+2',plotW-4,yOf(2)-2.5);x.textAlign='left';if(PPOP){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
   /* time gridlines: every 3 s */
   x.strokeStyle=GRIDc(.05);x.lineWidth=1;
   for(var s=3;s<12;s+=3){var gx=rightX-(s/WIN)*plotW;
@@ -10333,6 +10355,10 @@ function drawMerged(){
   x.lineJoin='round';x.lineCap='round';
   /* the panel's softened trio as solid line colours */
   var LC=['rgba(226,204,158,','rgba(214,248,164,','rgba(198,214,230,'];
+  /* BUILD 02:00: the pastel rainbow the PPOP line is sliced
+     from, left (old) to right (now): blue, teal, green,
+     yellow, orange, pink, magenta — the mock's flow. */
+  var PPPAL=['rgba(79,195,255,','rgba(56,224,200,','rgba(126,231,135,','rgba(255,225,77,','rgba(255,179,92,','rgba(255,126,179,','rgba(255,93,162,'];
   function lcls(v){return v>3?2:(v<-3?0:1)}
   /* richness along the panel line: the same kernel + gamma the
      plain trace uses, over the MGH samples' r values */
@@ -10346,8 +10372,9 @@ function drawMerged(){
    for(var gi=gi0;gi<gi1;gi++){var gp=MGH[gi];
     if(!gp||gp.c==null){started=false;pc=null;hp=false;continue}
     var ci=lcls(gp.c),qx=xs[gi],qy=yOf(gp.c);
+    if(PPOP)ci=Math.max(0,Math.min(6,Math.floor((qx/Math.max(1,plotW))*7)));
     if(!started||ci!==pc){if(started)x.stroke();
-     x.beginPath();x.strokeStyle=LC[ci]+alpha+')';x.lineWidth=wid;
+     x.beginPath();x.strokeStyle=(PPOP?PPPAL[ci]:LC[ci])+alpha+')';x.lineWidth=wid;
      if(hp){x.moveTo(pvx,pvy);x.lineTo(qx,qy)}else x.moveTo(qx,qy);
      started=true;pc=ci}
     else x.lineTo(qx,qy);
@@ -10368,6 +10395,19 @@ function drawMerged(){
      melts dimmer, the present reads first */
   for(var s5=0;s5<5;s5++){var i0=Math.floor(NL*s5/5),i1=Math.floor(NL*(s5+1)/5);
    if(i1>i0)lpath(1.9,(0.92*(0.34+0.66*((s5+1)/5))).toFixed(3),i0,i1)}
+  /* BUILD 02:00: star sparkles scattered along the PPOP
+     line — small four-point stars in the line's own light,
+     placed by the same hash the fireflies use, so they hold
+     still instead of dancing. */
+  if(PPOP){
+   for(var gi2=4;gi2<NL;gi2+=7){var gp2=MGH[gi2];if(!gp2||gp2.c==null)continue;
+    var sx2=xs[gi2],sy2=yOf(gp2.c)-6-fh(gi2)*10,ss2=2+fh(gi2+9)*2.2;
+    x.globalAlpha=.5+.45*fh(gi2+3);x.fillStyle='rgba(255,252,235,.95)';
+    x.beginPath();
+    x.moveTo(sx2,sy2-ss2);x.quadraticCurveTo(sx2,sy2,sx2+ss2,sy2);
+    x.quadraticCurveTo(sx2,sy2,sx2,sy2+ss2);x.quadraticCurveTo(sx2,sy2,sx2-ss2,sy2);
+    x.quadraticCurveTo(sx2,sy2,sx2,sy2-ss2);x.fill()}
+   x.globalAlpha=1}
   /* newest point: the biggest firefly, breathing slowly */
   if(cur!=null){var dy2=yOf(cur),sp2=fspr.apply(null,fcls(cur)),
       pu=.9+.15*Math.sin(now0/900),
@@ -10389,12 +10429,12 @@ function drawMerged(){
   x.globalAlpha=1;x.globalCompositeOperation='source-over';
   /* time caption: right-aligned to the plot's right edge
      (BUILD 2026-11-22 04:00: small readouts hug the edges) */
-  x.font='600 9px sans-serif';x.fillStyle=MUTc(.55);x.textAlign='right';x.fillText('-12 SEC',plotW-2,h-8);x.textAlign='left';
+  x.font='600 9px sans-serif';var WKS1=document.documentElement.getAttribute('data-wskel')==='1'||PPOP;x.fillStyle=MUTc(WKS1?(PPOP?.95:.85):.55);if(WKS1){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=PPOP?7:4}x.textAlign='right';x.fillText('-12 SEC',plotW-2,h-8);x.textAlign='left';if(WKS1){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
   /* right-hand scale: +25 / +10 / 0 (lime pill) / -10 / -25.
      2026-11-26 polish: the lime pill belongs to a sounding tone —
      in silence the 0 is a plain scale figure like its neighbours,
      never a bright badge that reads as a live "0 cents" value. */
-  x.font='700 11px sans-serif';
+  x.font='700 11px sans-serif';var WKS2=document.documentElement.getAttribute('data-wskel')==='1'||PPOP;if(WKS2){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=PPOP?7:4}
   [25,10,0,-10,-25].forEach(function(v){var y=cy-v*sc;
    x.strokeStyle=GRIDc(.25);x.lineWidth=1;
    x.beginPath();x.moveTo(plotW+2,y);x.lineTo(plotW+7,y);x.stroke();
@@ -10402,8 +10442,9 @@ function drawMerged(){
     if(x.roundRect)x.roundRect(plotW+11,y-9,30,18,9);else x.rect(plotW+11,y-9,30,18);
     x.fill();x.fillStyle='#12240a';x.textAlign='center';x.fillText('0',plotW+26,y+4);x.textAlign='left'}
    else{var near=cur!=null&&Math.abs(cur-v)<=2.5;
-    x.fillStyle=near?(v>0?'#c3d2e2':'#d8c49a'):MUTc(.62);
+    x.fillStyle=near?(v>0?'#c3d2e2':'#d8c49a'):MUTc(WKS2?(PPOP?.97:.9):.62);
     x.fillText((v>0?'+':'')+v,plotW+13,y+4)}});
+  if(WKS2){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
  });
 }
 drawCents=drawMerged;
@@ -12161,7 +12202,13 @@ function frame(){
  /* ---- draw ---- */
  gx.setTransform(DPR,0,0,DPR,0,0);
  var bg=gx.createRadialGradient(cx,cy,0,cx,cy,Math.max(W,H)*0.78);
- bg.addColorStop(0,'#060f1d');bg.addColorStop(.45,'#040a14');bg.addColorStop(1,'#010309');
+ /* BUILD 2026-11-23 01:15: on the world-theme bases (gx flag)
+    the galaxy sky takes the base color's deep shades, so the
+    METRONOME page lives in the same world. Every earlier base
+    keeps the original navy sky exactly. */
+ var gxb=null;try{gxb=BASE()}catch(e){}
+ if(gxb&&gxb.gx){bg.addColorStop(0,thShade(gxb.c,-.78));bg.addColorStop(.45,thShade(gxb.c,-.87));bg.addColorStop(1,thShade(gxb.c,-.94))}
+ else{bg.addColorStop(0,'#060f1d');bg.addColorStop(.45,'#040a14');bg.addColorStop(1,'#010309')}
  gx.fillStyle=bg;gx.fillRect(0,0,W,H);
  gx.globalCompositeOperation='lighter';
  /* nebula breath */
@@ -14386,7 +14433,17 @@ var PRESETS=[
  {id:'midnight',en:'MIDNIGHT',jp:'ミッドナイト',th:'violet',bs:'midnight'},
  {id:'sunset',en:'SUNSET',jp:'サンセット',th:'sunset',bs:'navy'},
  {id:'seoul',en:'SEOUL PINK',jp:'ソウルピンク',th:'seoul',bs:'midnight'},
- {id:'skeleton',en:'SKELETON',jp:'スケルトン',th:'dblue',bs:'glass'}];
+ {id:'skeleton',en:'SKELETON',jp:'スケルトン',th:'dblue',bs:'glass'},
+ {id:'w-pastelpop',en:'PASTEL POP',jp:'パステルポップ',th:'pastel',bs:'pastelpop'},
+ {id:'w-vividflower',en:'VIVID FLOWER',jp:'ヴィヴィッドフラワー',th:'flower',bs:'vividflower'},
+ {id:'w-surreal',en:'SURREAL',jp:'シュルレアル',th:'gold',bs:'surreal'},
+ {id:'w-poppy',en:'POPPY',jp:'ポピー',th:'poppyred',bs:'poppy'},
+ {id:'w-neonflower',en:'NEON FLOWER',jp:'ネオンフラワー',th:'neoncy',bs:'neonflower'},
+ {id:'w-stonegarden',en:'STONE GARDEN',jp:'石庭',th:'beige',bs:'stonegarden'},
+ {id:'w-abstract',en:'ABSTRACT',jp:'抽象',th:'gold',bs:'abstract'},
+ {id:'w-starrynight',en:'STARRY NIGHT',jp:'星月夜',th:'gold',bs:'starrynight'},
+ {id:'w-london',en:'LONDON SEEK',jp:'ロンドン探し絵',th:'gold',bs:'london'},
+ {id:'w-princess',en:'PRINCESS',jp:'プリンセス',th:'princess',bs:'princess'}];
 var t5=document.getElementById('t5');
 if(!t5||typeof applyTheme!=='function'||typeof applyBase!=='function')return;
 /* ---------- photo base registration ---------- */
@@ -14692,18 +14749,22 @@ function settle(){
     raw[k]=s.mean[k]/un;
     if(!isLt){
      var Leff=raw[k]+0.5*Math.min(s.sd[k]/un,0.30);
-     var T=k===0?T_TOP:T_BAND;
+     var T=h.getAttribute('data-wskel')==='1'?(k===0?0.28:0.30):(k===0?T_TOP:T_BAND); /* BUILD 01:45: with the boxes gone the veil + text shadow carry the whole load, so the targets sit a touch lower than the skeleton-glass build */
      nb[k]=Leff>T?Math.min(CAP,1-T/Leff):0;
     }
    }
    var changed=false;for(var j=0;j<3;j++)if(Math.abs(nb[j]-boost[j])>0.01)changed=true;
    boost=nb;window.__veilBoost=boost;
    if(changed&&window.__bgMk)window.__bgMk();
+   var rawAll=(raw[0]+raw[1]+raw[2])/3;
    if(h.getAttribute('data-skel')==='1'){
-    var rawAll=(raw[0]+raw[1]+raw[2])/3;
     var scA=Math.max(0.52,Math.min(0.86,0.52+Math.max(0,rawAll-0.12)*0.85));
     h.style.setProperty('--skelA',scA.toFixed(2));
    }else h.style.removeProperty('--skelA');
+   if(h.getAttribute('data-wskel')==='1'){
+    var wA=Math.max(0.30,Math.min(0.62,0.30+Math.max(0,rawAll-0.10)*0.55));
+    h.style.setProperty('--wskelA',wA.toFixed(2));
+   }else h.style.removeProperty('--wskelA');
   }
   accentGuard();
   if(again){again=false;setTimeout(settle,450)}
@@ -14713,7 +14774,7 @@ var kickT2=null,kickT3=null;
 function kick(){if(kickT)clearTimeout(kickT);kickT=setTimeout(settle,60);if(kickT2)clearTimeout(kickT2);if(kickT3)clearTimeout(kickT3);kickT2=setTimeout(settle,650);kickT3=setTimeout(settle,1700)}
 document.addEventListener('basechange',kick);
 document.addEventListener('thchange',function(){accentGuard()});
-new MutationObserver(function(){kick()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-base','data-lt','data-skel']});
+new MutationObserver(function(){kick()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-base','data-lt','data-skel','data-wskel']});
 window.addEventListener('load',kick);
 kick();setTimeout(settle,500);setTimeout(settle,1500);
 window.__guard1345={state:function(){return{boost:boost.slice(),sample:lastSample,skelA:document.documentElement.style.getPropertyValue('--skelA')||null}},recalc:settle};
@@ -16280,4 +16341,231 @@ addManual();setTimeout(addManual,1500);setTimeout(addManual,4000);
 #gxCore .mbpm.gxStepTick{animation:gxStepTickA .16s ease-out}
 @keyframes gxStepTickA{0%{transform:translateY(-50%) scale(1.04)}100%{transform:translateY(-50%) scale(1)}}
 </style>
+
+<style id="css0145">
+/* ===== BUILD 2026-11-23 01:45: the world themes lose their boxes =====
+   While one of the ten world bases is active (html[data-wskel="1"],
+   raised by applyBase from the base's gx flag), the app carries no
+   panels at all: card, nav, chip and cell grounds and frames are
+   fully transparent -- no fill, no hairline, no blur, no shadow --
+   so the wallpaper shows edge to edge and the functional elements
+   (dial, trace, keyboard, buttons, headings) ride directly on the
+   picture. The hairline dividers the redesign draws between its
+   borderless sections read their colour from --rd-line2, so that
+   variable goes transparent here too. Readability is carried by a
+   stronger text shadow and by the readability guard's veil, never
+   by repainting a box. Functional surfaces keep their own bodies:
+   the dial face (--ringbg), the keyboard keys, the button fills
+   (--btnbg) and the fields (--fieldbg). None of these rules can
+   match on the default NOX night or on any older base. */
+html[data-wskel="1"]{--tx:#f6f9fc;--mut:#c9d8e6;--lab:#d9e5f0;--foot2:#a9bfd2;--line:rgba(255,255,255,.22);--rd-line:transparent;--rd-line2:transparent;--rd-card:transparent;--cardbg:transparent;--navbg:transparent;--btnbg:rgba(255,255,255,.10);--fieldbg:rgba(255,255,255,.12);--chipbg:transparent;--pillbg:transparent;--pilltx:#e2ecf6;--cellbg:transparent;--cellbd:transparent;--ringbg:rgba(10,20,34,.48)}
+html[data-wskel="1"] .card{background:transparent!important;border-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-wskel="1"] .card.wbSec.wbDiv{border-top-color:transparent!important}
+html[data-wskel="1"] .glass{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-wskel="1"] #nav{background:transparent!important;border-top-color:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-wskel="1"] .chip{background:transparent!important}
+html[data-wskel="1"] .pill,html[data-wskel="1"] #pill{background:transparent!important;color:#e2ecf6}
+html[data-wskel="1"] .toneC{background:transparent!important}
+html[data-wskel="1"] body{text-shadow:0 1px 4px rgba(2,8,16,.85),0 0 14px rgba(2,8,16,.65),0 0 26px rgba(2,8,16,.45)}
+html[data-wskel="1"] header h1,html[data-wskel="1"] header .sub{text-shadow:0 1px 3px rgba(2,8,16,.95),0 0 16px rgba(2,8,16,.85),0 0 30px rgba(2,8,16,.65)}
+html[data-wskel="1"] #cgMeta{text-shadow:0 1px 3px rgba(2,8,16,.95),0 0 10px rgba(2,8,16,.80)}
+html[data-wskel="1"] .lab,html[data-wskel="1"] .sl,html[data-wskel="1"] .foot2{text-shadow:0 1px 4px rgba(2,8,16,.85),0 0 10px rgba(2,8,16,.60)}
+</style>
+<style id="ppop0200css">
+/* ===== BUILD 2026-11-23 02:00: PASTEL POP — the full reskin =====
+   One preset only: PASTEL POP (accent 'pastel' x base
+   'pastelpop'). While it is selected, html carries data-ppop
+   (see the script below) and every rule in this block is keyed
+   on it — in any other state none of this exists and the app
+   is pixel-for-pixel the one it always was. Layout, sizes,
+   positions, tap targets and the numbers themselves are
+   untouched: only the clothes change, element by element,
+   after the owner's mock — rainbow-letter title, yellow PITCH
+   pill with the dark QUICK pill inside it, pink A steppers,
+   lime EQUAL pill, a rainbow ring for the dial's rim, the Tap
+   circle as a yellow disc with a red heart, the PITCH TRACE
+   title as a pastel-gradient speech bubble, the trace line in
+   rainbow with star sparkles (drawn in drawMerged), the BPM
+   circle as a white-faced alarm clock with bells and feet,
+   candy-outlined keyboard pills, pastel stickers on the white
+   keys, candy discs for the bottom nav and a pink-to-yellow
+   VOICE pill. The mint frame with its stars and notes at the
+   screen's edge is the wallpaper's own (bg_pastelpop.webp),
+   exactly as in the mock. Readability is carried by shadow,
+   never by dimming the world: per the owner's follow-up word,
+   the pastel letters, the yellow note name and cents, the
+   trace scale figures and the BPM digits all wear a stronger
+   dark halo (here in CSS, and in drawMerged for the canvas
+   figures) so the bright world stays bright and the numbers
+   still read first. */
+html[data-ppop="1"] header h1{font-weight:800 !important}
+html[data-ppop="1"] header h1 .ppL{text-shadow:0 1px 0 rgba(23,38,72,.50),0 2px 8px rgba(13,26,54,.62),0 0 16px rgba(13,26,54,.42),0 0 30px rgba(13,26,54,.28)}
+html[data-ppop="1"] header .sub{color:#fff !important;text-shadow:0 1px 3px rgba(13,26,54,.85),0 0 12px rgba(13,26,54,.65),0 0 22px rgba(13,26,54,.45)}
+html[data-ppop="1"] header .pill{background:rgba(24,38,64,.92) !important;color:#fff !important;border-color:rgba(255,255,255,.38) !important;text-shadow:0 1px 3px rgba(13,26,54,.7)}
+/* --- pitch row: yellow pill, dark QUICK inside, pink steppers, lime EQUAL --- */
+html[data-ppop="1"] #pitchLab{padding-left:0}
+html[data-ppop="1"] #pitchLab::before{display:none}
+html[data-ppop="1"] #pitchLabT{background:linear-gradient(180deg,#ffe259,#ffd93b);color:#4a3503;border-radius:99px;padding:3px 7px 3px 10px;box-shadow:0 2px 8px rgba(20,30,60,.38),inset 0 1px 0 rgba(255,255,255,.75);text-shadow:none}
+html[data-ppop="1"] #pitchLabT::before{content:'';flex:none;width:7px;height:7px;border-radius:1.5px;background:#e2543e;transform:rotate(45deg)}
+html[data-ppop="1"] #pitchLab #quickBtn{background:#22304a !important;color:#fff !important;border:1px solid rgba(255,255,255,.30);box-shadow:0 1px 4px rgba(20,30,60,.35);text-shadow:none}
+html[data-ppop="1"] #t0 .mainc #hzDn,html[data-ppop="1"] #t0 .mainc #hzUp{box-sizing:border-box;background:#ff8fb3 !important;color:#fff !important;border:2px solid #fff !important;border-radius:50% !important;font-weight:800;box-shadow:0 2px 6px rgba(20,30,60,.42),inset 0 1px 0 rgba(255,255,255,.5);text-shadow:0 1px 2px rgba(176,32,52,.5)}
+html[data-ppop="1"] #refCluster{color:#fff;text-shadow:0 1px 4px rgba(13,26,54,.9),0 0 10px rgba(13,26,54,.65)}
+html[data-ppop="1"] #refTop{color:#fff}
+html[data-ppop="1"] #t0 .mainc #tempBtn{background:linear-gradient(180deg,#d6f75c,#a8e063) !important;color:#2c4a10 !important;border:1px solid rgba(255,255,255,.7);font-weight:800;box-shadow:0 2px 8px rgba(20,30,60,.38),inset 0 1px 0 rgba(255,255,255,.6) !important;text-shadow:none}
+/* --- the dial: rainbow rim, yellow rounded note, haloed readouts --- */
+html[data-ppop="1"] #t0 .orbw::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:3;pointer-events:none;background:conic-gradient(from 205deg,#ff8fb3,#ffb35c,#ffe14d,#7ee787,#4fd2c8,#4fc3ff,#b18cff,#ff7eb3,#ff8fb3);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));mask:radial-gradient(farthest-side,transparent calc(100% - 13px),#000 calc(100% - 12px));filter:drop-shadow(0 0 7px rgba(255,170,220,.55))}
+html[data-ppop="1"] #t0 #dialCore #note{color:#ffe14d !important;font-weight:800 !important;font-family:'Hiragino Maru Gothic ProN','Arial Rounded MT Bold','Hiragino Sans',sans-serif;-webkit-text-stroke:2px rgba(110,200,235,.9);text-shadow:0 2px 3px rgba(8,18,40,.78),0 0 20px rgba(8,18,40,.68),0 0 36px rgba(8,18,40,.5),0 0 30px rgba(255,225,77,.30)}
+html[data-ppop="1"] #t0 #dCents{text-shadow:0 1px 3px rgba(8,18,40,.92),0 0 12px rgba(8,18,40,.78),0 0 24px rgba(8,18,40,.55)}
+html[data-ppop="1"] #t0 #dCents #centsV{font-weight:700 !important}
+html[data-ppop="1"] #dCentU{color:#fff}
+html[data-ppop="1"] #dTag span{color:#ffd94d !important;text-shadow:0 1px 3px rgba(8,18,40,.92),0 0 10px rgba(8,18,40,.72)}
+html[data-ppop="1"] #t0 .msg{color:#fff !important;font-weight:700;text-shadow:0 1px 4px rgba(8,18,40,.92),0 0 12px rgba(8,18,40,.7)}
+html[data-ppop="1"] #t0 #shapeWord{color:#fff !important;text-shadow:0 1px 4px rgba(8,18,40,.92),0 0 12px rgba(8,18,40,.7)}
+html[data-ppop="1"] #t0 #solfege{color:#fff !important;text-shadow:0 1px 4px rgba(8,18,40,.92),0 0 12px rgba(8,18,40,.7)}
+/* --- the Tap circle: yellow disc, red heart, white word --- */
+html[data-ppop="1"] #tapChip{background:radial-gradient(circle at 50% 32%,#fff3a0,#ffd93b 58%,#ffc93b) !important;border:2px solid #fff !important;box-shadow:0 4px 12px rgba(20,30,60,.45),inset 0 -4px 8px rgba(230,150,20,.45),inset 0 2px 3px rgba(255,255,255,.8)}
+html[data-ppop="1"] #tapChip::before{content:'♥';position:absolute;left:0;right:0;top:50%;transform:translateY(-56%);text-align:center;font-size:34px;line-height:1;color:#ff4757;text-shadow:0 1px 2px rgba(160,20,40,.45);z-index:1;pointer-events:none}
+html[data-ppop="1"] #tapCv{display:none}
+html[data-ppop="1"] #tapLab{position:relative;z-index:2;color:#fff !important;font-weight:800;text-shadow:0 1px 3px rgba(176,32,52,.9),0 0 7px rgba(176,32,52,.65)}
+html[data-ppop="1"] #tapChip.flash{background:radial-gradient(circle at 50% 32%,#fff7b8,#ffe14d 58%,#ffd93b) !important;border-color:#fff !important;box-shadow:0 4px 12px rgba(20,30,60,.45),0 0 18px rgba(255,217,59,.65),inset 0 -4px 8px rgba(230,150,20,.45),inset 0 2px 3px rgba(255,255,255,.85)}
+/* --- trace head: pastel speech bubble + STRICT pill + stage note bubble --- */
+html[data-ppop="1"] #sqHead .sqHL{background:linear-gradient(92deg,#ffb3d9,#ffd9a0 38%,#c8f7dc 72%,#a0e7ff);border-radius:11px;padding:3px 10px 4px 15px;box-shadow:0 2px 7px rgba(20,30,60,.38)}
+html[data-ppop="1"] #sqHead .sqHL::before{left:5px;background:#e2543e;box-shadow:none}
+html[data-ppop="1"] #sqHead .sqHL::after{content:'';position:absolute;left:17px;bottom:-5px;border:6px solid transparent;border-top-color:#ffd9a0;border-bottom:0}
+html[data-ppop="1"] #sqHead .sqHL span{color:#33334d !important;text-shadow:none}
+html[data-ppop="1"] #sqHead #iStrict{border:1.5px solid rgba(255,217,59,.92);color:#ffe9a8;background:rgba(18,28,52,.48);text-shadow:0 1px 4px rgba(8,18,40,.92),0 0 9px rgba(8,18,40,.7)}
+html[data-ppop="1"] #sqStage #iNote{background:linear-gradient(120deg,#ffd9ec,#fff3b0 55%,#c8f7dc);border-radius:13px;padding:1px 13px 3px;color:#ffe14d !important;-webkit-text-stroke:1.5px rgba(110,200,235,.9);text-shadow:0 2px 3px rgba(8,18,40,.72),0 0 16px rgba(8,18,40,.58),0 0 26px rgba(8,18,40,.42);box-shadow:0 3px 9px rgba(20,30,60,.38)}
+html[data-ppop="1"] #sqStage .cgMs{color:#fff !important;text-shadow:0 1px 4px rgba(8,18,40,.95),0 0 10px rgba(8,18,40,.8)}
+/* --- the BPM circle as an alarm clock --- */
+html[data-ppop="1"] #t0 #tdial{background:radial-gradient(circle at 50% 38%,#ffffff,#fdfdf4 58%,#f1e8ce) !important;border:1px solid #f5b921 !important;box-shadow:0 6px 16px rgba(20,30,60,.45),inset 0 0 0 4px #ffd93b,inset 0 0 0 6px #f7c948,inset 0 -8px 14px rgba(214,164,32,.25) !important}
+html[data-ppop="1"] #t0 #tcenter b{color:#26354d !important;text-shadow:0 1px 0 #fff,0 0 9px rgba(38,53,77,.20)}
+html[data-ppop="1"] #tcenter small{color:#9a7b24 !important;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+html[data-ppop="1"] #tstate{color:#ff7eb3 !important;text-shadow:0 1px 0 rgba(255,255,255,.8)}
+html[data-ppop="1"] #tdot i{background:#ff8fb3 !important;box-shadow:0 0 6px rgba(255,143,179,.85)}
+html[data-ppop="1"] #cdHit{color:#26354d !important}
+.ppClock{display:none}
+html[data-ppop="1"] .ppClock{display:block;position:absolute;inset:0;pointer-events:none;z-index:5}
+.ppClock svg{width:100%;height:100%;display:block;overflow:visible}
+html[data-ppop="1"] #openRhythm{color:#ffd93b !important;font-weight:800;text-shadow:0 1px 4px rgba(8,18,40,.95),0 0 12px rgba(8,18,40,.78),0 0 20px rgba(8,18,40,.55)}
+/* --- keyboard row: candy outlines, candy fills when lit --- */
+html[data-ppop="1"] #tkbTr .btn{background:rgba(14,24,46,.55) !important;color:#fff !important;border:1.5px solid #fff;border-radius:99px !important;text-shadow:0 1px 3px rgba(8,18,40,.85);box-shadow:0 2px 6px rgba(20,30,60,.32)}
+html[data-ppop="1"] #tkbTr button:nth-of-type(1){border-color:#ff6b6b}
+html[data-ppop="1"] #tkbTr button:nth-of-type(2){border-color:#7ee787}
+html[data-ppop="1"] #tkbTr button:nth-of-type(3){border-color:#ffd93b}
+html[data-ppop="1"] #tkbTr button:nth-of-type(4){border-color:#4fd2c8}
+html[data-ppop="1"] #tkbTr #tkbJust{border-color:#4fc3ff}
+html[data-ppop="1"] #tkbTr #tkbHold{border-color:#b18cff}
+html[data-ppop="1"] #tkbTr #tkbClear{border-color:#ff5da2}
+html[data-ppop="1"] #tkbTr button:nth-of-type(1).act{background:#ff6b6b !important;color:#fff !important;text-shadow:0 1px 2px rgba(120,10,10,.4)}
+html[data-ppop="1"] #tkbTr button:nth-of-type(2).act{background:#7ee787 !important;color:#2c4a0c !important;text-shadow:none}
+html[data-ppop="1"] #tkbTr button:nth-of-type(3).act{background:#ffd93b !important;color:#4a3503 !important;text-shadow:none}
+html[data-ppop="1"] #tkbTr button:nth-of-type(4).act{background:#4fd2c8 !important;color:#0d3a36 !important;text-shadow:none}
+html[data-ppop="1"] #tkbTr #tkbJust.act{background:#4fc3ff !important;color:#0d2c4a !important;text-shadow:none}
+html[data-ppop="1"] #tkbTr #tkbHold.act{background:#b18cff !important;color:#2c1a4a !important;text-shadow:none}
+html[data-ppop="1"] #tkbTr #tcfRes{color:#fff !important;text-shadow:0 1px 4px rgba(8,18,40,.92),0 0 10px rgba(8,18,40,.72)}
+/* --- white keys wear pastel stickers --- */
+html[data-ppop="1"] #tkb .tkW::before{content:'';position:absolute;left:50%;top:15px;transform:translateX(-50%);width:10px;height:10px;border-radius:50%;background:#ff8fb3;box-shadow:0 1px 2px rgba(20,30,60,.28),inset 0 1px 1px rgba(255,255,255,.65);z-index:1;pointer-events:none}
+html[data-ppop="1"] #tkb .tkW:nth-of-type(5n+2)::before{background:#ffb35c}
+html[data-ppop="1"] #tkb .tkW:nth-of-type(5n+3)::before{background:#ffe14d}
+html[data-ppop="1"] #tkb .tkW:nth-of-type(5n+4)::before{background:#7ee787}
+html[data-ppop="1"] #tkb .tkW:nth-of-type(5n+5)::before{background:#4fc3ff}
+/* --- bottom nav: candy discs --- */
+html[data-ppop="1"] #nav button{background:transparent !important}
+html[data-ppop="1"] #nav button>span:not(.nbt){display:grid;place-items:center;width:34px;height:34px;margin:0 auto;border-radius:50%;color:#fff !important;font-size:17px !important;line-height:1;box-shadow:0 3px 8px rgba(20,30,60,.42),inset 0 2px 3px rgba(255,255,255,.5),inset 0 -3px 6px rgba(0,0,0,.18);text-shadow:0 1px 2px rgba(20,30,60,.4)}
+html[data-ppop="1"] #nav button:nth-child(1)>span:not(.nbt){background:#fff;color:#58cc02 !important;border:3px solid #58cc02;box-shadow:0 3px 8px rgba(20,30,60,.38),inset 0 0 0 2px #fff;text-shadow:none}
+html[data-ppop="1"] #nav button:nth-child(2)>span:not(.nbt){background:radial-gradient(circle at 35% 30%,#ffc46b,#ff9f2e)}
+html[data-ppop="1"] #nav button:nth-child(3)>span:not(.nbt){background:radial-gradient(circle at 35% 30%,#9df07e,#58cc02)}
+html[data-ppop="1"] #nav button:nth-child(4)>span:not(.nbt){background:radial-gradient(circle at 35% 30%,#7cc7ff,#2b8fd9)}
+html[data-ppop="1"] #nav button:nth-child(5)>span:not(.nbt){background:radial-gradient(circle at 35% 30%,#ffb3d9,#ff5da2)}
+html[data-ppop="1"] #nav button:nth-child(6)>span:not(.nbt){background:radial-gradient(circle at 35% 30%,#ff9db1,#f0446e)}
+html[data-ppop="1"] #nav button.on{color:#d9f99d !important;text-shadow:0 1px 3px rgba(8,18,40,.92),0 0 9px rgba(8,18,40,.75)}
+/* --- VOICE pill: pink to yellow --- */
+html[data-ppop="1"] #vcFab{background:linear-gradient(92deg,#ff7eb3,#ffb35c 55%,#ffe259) !important;border:1px solid rgba(255,255,255,.72) !important;color:#fff !important;box-shadow:0 4px 12px rgba(20,30,60,.48);text-shadow:0 1px 3px rgba(176,32,52,.55)}
+html[data-ppop="1"] #vcFab.on{background:linear-gradient(92deg,#ff5da2,#ff9f2e 55%,#ffd93b) !important;color:#fff !important;border-color:#fff !important}
+</style>
+<script id="ppop0200">
+/* ===== BUILD 2026-11-23 02:00 (JS): the PASTEL POP gate =====
+   data-ppop lives on <html> exactly while the PASTEL POP
+   preset is the live pair (accent 'pastel' x base
+   'pastelpop'); the theme engine's own thchange / basechange
+   events drive it, so preset taps, free-custom pairs and the
+   stored pair at load all land in the same place. Two pieces
+   of the mock need hands, not just CSS: the title's letters
+   wear a different pastel each (split here, restored whole
+   when the preset leaves — the heading's text is never
+   changed, only wrapped), and the BPM circle's alarm-clock
+   dressing (bells, feet and a small face in the empty band
+   above the digits) is one decorative SVG laid over #tdial,
+   rebuilt when the TRACE tab is re-entered so its geometry
+   is measured on a visible dial. It is aria-hidden and
+   pointer-events:none: nothing tappable changes. */
+(function(){
+'use strict';
+function el(id){return document.getElementById(id)}
+var PAL=['#ff8fb3','#ffb35c','#ffe14d','#5fd68a','#4fc3ff','#b18cff','#ff7eb3'];
+function ppTitle(on){
+ var h=document.querySelector('header h1');if(!h)return;
+ if(on){
+  if(h.getAttribute('data-ppsplit'))return;
+  var txt=h.textContent;h.textContent='';
+  for(var i=0;i<txt.length;i++){
+   var ch=txt.charAt(i);
+   if(ch===' '){h.appendChild(document.createTextNode(' '));continue}
+   var s=document.createElement('span');s.className='ppL';s.textContent=ch;
+   s.style.color=PAL[i%PAL.length];h.appendChild(s)}
+  h.setAttribute('data-ppsplit','1');
+ }else{
+  if(!h.getAttribute('data-ppsplit'))return;
+  h.textContent='SONORA INTELLIGENCE';h.removeAttribute('data-ppsplit');
+ }
+}
+function ppClock(){
+ var td=el('tdial');if(!td||td.querySelector('.ppClock'))return;
+ var W=td.offsetWidth||97,H=td.offsetHeight||97,gap=26;
+ try{
+  var tr=td.getBoundingClientRect(),tb=el('tbpm');
+  if(tb){var br=tb.getBoundingClientRect();if(br.top>tr.top)gap=br.top-tr.top}
+ }catch(e){}
+ var face='';
+ if(gap>=15){
+  var ey=Math.max(9,gap*.40),sy=ey+7;
+  face='<circle cx="'+(W/2-9)+'" cy="'+ey+'" r="2.6" fill="#26354d"/>'
+      +'<circle cx="'+(W/2+9)+'" cy="'+ey+'" r="2.6" fill="#26354d"/>'
+      +'<path d="M'+(W/2-9)+' '+sy+' Q'+(W/2)+' '+(sy+6.5)+' '+(W/2+9)+' '+sy+'" stroke="#26354d" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+ }
+ var d=document.createElement('div');
+ d.className='ppClock';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" aria-hidden="true">'
+  +'<path d="M15 3 L25 13" stroke="#e07f1a" stroke-width="4" stroke-linecap="round"/>'
+  +'<path d="M'+(W-15)+' 3 L'+(W-25)+' 13" stroke="#2b8fd9" stroke-width="4" stroke-linecap="round"/>'
+  +'<circle cx="11" cy="-2" r="12.5" fill="#ff9f2e" stroke="#e07f1a" stroke-width="1.5"/>'
+  +'<circle cx="'+(W-11)+'" cy="-2" r="12.5" fill="#4fc3ff" stroke="#2b8fd9" stroke-width="1.5"/>'
+  +'<circle cx="7" cy="-6" r="3.4" fill="rgba(255,255,255,.55)"/>'
+  +'<circle cx="'+(W-15)+'" cy="-6" r="3.4" fill="rgba(255,255,255,.55)"/>'
+  +face
+  +'<rect x="15" y="'+(H-1)+'" width="13" height="8" rx="3.5" fill="#ffd93b" stroke="#e0a81c"/>'
+  +'<rect x="'+(W-28)+'" y="'+(H-1)+'" width="13" height="8" rx="3.5" fill="#ffd93b" stroke="#e0a81c"/>'
+  +'</svg>';
+ td.appendChild(d);
+}
+function ppSync(){
+ var on=(typeof BASE_ID!=='undefined'&&typeof THEME_ID!=='undefined'
+        &&BASE_ID==='pastelpop'&&THEME_ID==='pastel');
+ var h=document.documentElement;
+ if(on)h.setAttribute('data-ppop','1');else h.removeAttribute('data-ppop');
+ ppTitle(on);
+ if(on)ppClock();
+}
+document.addEventListener('thchange',ppSync);
+document.addEventListener('basechange',ppSync);
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest('#nav'))setTimeout(function(){
+  var d=document.querySelector('.ppClock');if(d)d.remove();ppSync();
+ },80);
+});
+ppSync();
+})();
+</script>
+
 </body></html>
