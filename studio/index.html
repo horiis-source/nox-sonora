@@ -1426,6 +1426,66 @@
     #prep-panels #media-mode-bar, #prep-panels #solo-placement-bar{ width:100%; max-width:100%; margin-left:0; margin-right:0; }
     #prep-panels #media-mode-bar{ background:transparent; border:none; box-shadow:none; backdrop-filter:none; -webkit-backdrop-filter:none; padding:0; }
     #prep-panels #btn-nox-auto-headroom{ align-self:flex-start; }
+    /* ===== 第5回監査 統合修正（10名プロジェクトチーム審査「すぐ直す」） ===== */
+    /* 24. 全画面で末尾セーフエリアを統一（設定画面で本文が下部ナビに隠れる再発を根絶） */
+    #view-align, #view-studio, #view-settings{ padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important; }
+    #view-settings .glass-panel{ margin-bottom:8px; }
+    /* 10. 台カード：名前＋状態の上下2段にして役割名を文字切れさせない */
+    .dev-card{ padding:6px 12px !important; border-radius:18px !important; }
+    .dev-main{ flex-direction:column !important; align-items:flex-start !important; gap:1px !important; }
+    .dev-name{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.3; }
+    .dev-sub{ white-space:normal !important; overflow:visible !important; text-overflow:clip !important; line-height:1.35; }
+    /* 13. CLIP／LIMITER／ピークの日本語併記に合わせ、チップ列の幅を確保 */
+    #clip-lamp{ white-space:nowrap; }
+    #limiter-ind{ white-space:nowrap; }
+    #peak-chip{ white-space:nowrap; }
+    /* 27. 惑星を大きく（約1.7倍）。タイマー・波形・チップとの余白を再配分 */
+    #planet-stage{ width:min(94vw,372px) !important; }
+    #rec-hero{ gap:2px !important; }
+    @media (max-height: 740px){
+      #planet-stage{ width:min(78vw,300px) !important; }
+    }
+    @media (max-height: 880px) and (min-height: 741px){
+      #planet-stage{ width:min(86vw,336px) !important; }
+    }
+    /* 22. 本番用に画面を暗くする層（録音中の長押しで表示。タップで戻る） */
+    #dim-layer{ position:fixed; inset:0; z-index:80; background:#000; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; cursor:pointer; }
+    #dim-layer[hidden]{ display:none !important; }
+    #dim-timer{ font-size:26px; font-weight:500; color:rgba(185,243,106,.45); letter-spacing:.06em; }
+    #dim-note{ font-size:11px; color:rgba(220,235,205,.38); letter-spacing:.1em; }
+    body.stage-dim #edge-glow{ opacity:0 !important; }
+    /* 15+19. 本番・学校で使う前の確認リスト */
+    .check-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:7px; }
+    .check-list li{ display:flex; gap:8px; font-size:11.5px; line-height:1.6; color:rgba(225,233,218,.88); }
+    .check-list li::before{ content:'◆'; color:#b8f53d; font-size:9px; line-height:1.9; flex:0 0 auto; }
+    /* 14. 設定画面末尾の版（BUILD）表示 */
+    #build-label{ margin:2px 0 0; text-align:center; font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.14em; color:rgba(190,200,182,.5); }
+    /* 5. WAV書き出し：進捗％を廃止し、不定形の「作成中」バーにする */
+    @keyframes expIndet{ 0%{ transform:translateX(-120%); } 100%{ transform:translateX(340%); } }
+    #export-progress-bar.indeterminate{ width:32% !important; animation:expIndet 1.15s ease-in-out infinite; }
+    /* 31. 「軽く保存」も、元データが無い時は押せる見た目にしない */
+    #btn-export-light.is-disabled{ opacity:.45; pointer-events:none; }
+    /* 26. 保存画面：しおりピルを他のピル文法に統一／.WAVラベルの浮きを直す */
+    .jump-marker-btn{ background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02) 55%, rgba(0,0,0,.12)) !important;
+      border:1px solid rgba(255,255,255,.13) !important; box-shadow:inset 0 1px 0 rgba(255,255,255,.09) !important; }
+    .export-btn > span:last-child{ display:inline-flex; align-items:center; line-height:1; align-self:center; }
+    /* 20. 書き出していないテイクの知らせ／21. 未完成テイクの印 */
+    #saved-takes-warn{ display:none; margin:0; padding:8px 11px; border-radius:11px; font-size:11.5px; line-height:1.55;
+      background:rgba(255,180,84,.09); border:1px solid rgba(255,180,84,.4); color:#ffe3b3; }
+    #saved-takes-warn.show{ display:block; }
+    .draft-badge{ font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.08em; padding:2px 7px; border-radius:999px; flex:0 0 auto;
+      color:#eaffb0; border:1px solid rgba(185,243,106,.55); background:rgba(185,243,106,.08); }
+    /* 16. テイクを全て消す確認行 */
+    #delete-all-confirm{ display:none; flex-direction:column; gap:8px; padding:10px 12px; border-radius:12px;
+      background:rgba(255,93,93,.08); border:1px solid rgba(255,93,93,.4); }
+    #delete-all-confirm.show{ display:flex; }
+    #delete-all-confirm p{ margin:0; font-size:12px; line-height:1.55; color:#ffd7d7; }
+    #btn-delete-all-takes{ min-height:36px; padding:5px 12px; font-size:11px; }
+    /* 23. 置き方パネルの役割ごとの一文 */
+    #place-role-line{ margin:0; font-size:11px; line-height:1.5; color:rgba(215,228,200,.85); text-align:left; }
+    /* 17. リンク：対象外にした台の行 */
+    .link-peer-row.is-excluded{ opacity:.5; }
+    .link-peer-row .lp-ex-btn{ margin-left:6px; min-height:32px; padding:3px 10px; font-size:10.5px; flex:0 0 auto; }
   </style>
 </head>
 <body>
@@ -1542,6 +1602,7 @@
               <p id="firefly-caption">合奏は2〜4m、指揮者の後ろ・頭より上</p>
               <div class="cap-row"><span class="place-dist-chip" id="place-dist-chip">近くの楽器用 0.5〜1.0m</span><span id="place-hole-note">下の孔を塞がないでください</span></div>
               <div id="place-dots" aria-label="全台の状態"></div>
+              <p id="place-role-line"></p>
             </div>
             <div id="placement-detail" role="dialog" aria-label="置き方の詳細"></div>
           </div>
@@ -1596,8 +1657,8 @@
           <div class="wave-row">
             <canvas id="live-wave-canvas" width="560" height="64" aria-label="入力波形"></canvas>
             <div id="clip-stack" aria-label="音割れリミット表示">
-              <span id="clip-lamp" role="button" tabindex="0" title="音割れの記録（タップで消す）"><span class="clip-dot"></span>CLIP<span id="clip-count"></span></span>
-              <span class="clip-sub-row"><span id="limiter-ind">LIMITER</span><button type="button" id="peak-chip" title="ピークメモリー（タップでリセット）">PK —</button></span>
+              <span id="clip-lamp" role="button" tabindex="0" title="音割れの記録（タップで消す）"><span class="clip-dot"></span>CLIP 音割れ<span id="clip-count"></span></span>
+              <span class="clip-sub-row"><span id="limiter-ind">LIMITER 自動で抑える</span><button type="button" id="peak-chip" title="ピークメモリー（タップでリセット）">ピーク —</button></span>
             </div>
           </div>
           <div class="speed-pill">
@@ -1781,7 +1842,7 @@
               <div class="flex items-center justify-between text-xs mb-1.5">
                 <span id="meter-l-label" class="font-semibold text-white">音の大きさ</span>
                 <span class="flex items-center gap-1.5">
-                  <button type="button" id="meter-peak-chip" title="ピークメモリー（タップでリセット）">PK —</button>
+                  <button type="button" id="meter-peak-chip" title="ピークメモリー（タップでリセット）">ピーク —</button>
                   <span id="meter-l-db" class="font-mono-tech text-xs accent-text">—</span>
                 </span>
               </div>
@@ -1946,7 +2007,7 @@
           <p class="text-xs text-[var(--text-muted)]">録音すると、ここで波形を見ながら音を整えられます。下の「音を合わせる」は、ファイルを選ぶだけでも使えます。</p>
         </div>
         <div id="align-main-panel" class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
-          <p id="align-decode-note" class="text-xs leading-relaxed m-0" style="display:none;padding:9px 12px;border-radius:12px;background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.4);color:#ffe3b3">このテイクは波形を表示できませんでした。再生と保存はそのまま使えます。</p>
+          <p id="align-decode-note" class="text-xs leading-relaxed m-0" style="display:none;padding:9px 12px;border-radius:12px;background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.4);color:#ffe3b3">録音データを確認できませんでした。このテイクは再生・保存できません。もう一度録音してください。</p>
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 id="sculpt-heading" class="text-sm sm:text-base font-semibold tracking-wide">
@@ -2149,7 +2210,7 @@
         <!-- 音を合わせる（複数台の結合：相互相関で自動同期→ミックス） -->
         <div class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
           <div>
-            <h2 class="text-sm sm:text-base font-semibold tracking-wide">音を合わせる</h2>
+            <h2 class="text-sm sm:text-base font-semibold tracking-wide"><span class="dia">◆</span> 音を合わせる</h2>
             <p class="text-xs text-[var(--text-muted)] mt-0.5">
 別々のiPhoneで録った音声ファイルを選ぶと、タイミングのズレを自動で測って揃え、1つの音にまとめます。測ったズレは、各ファイルの下に ms で表示します。
             </p>
@@ -2195,6 +2256,7 @@
             </button>
           </div>
           <audio id="combine-audio" preload="auto" class="hidden"></audio>
+          <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0">合わせた音はWAVでのみ保存できます。ブラウザの中では圧縮形式（m4a等）への変換ができないためです。単独のテイクは「保存する」画面で、録音した圧縮形式のまま軽く保存できます。</p>
         </div>
       </div>
 
@@ -2203,7 +2265,7 @@
         <!-- 1台 SOLO 用トーンバランス -->
         <div id="solo-tone-panel" class="flex flex-col gap-4 my-auto">
           <div>
-            <h3 class="text-sm font-semibold tracking-wide">音の感じを整える</h3>
+            <h3 class="text-sm font-semibold tracking-wide"><span class="dia">◆</span> 音の感じを整える</h3>
             <p class="text-xs text-[var(--text-muted)] mt-0.5">
               楽器の温かみ（WARMTH）と輪郭の明瞭さ（PRESENCE）を非破壊で微調整します。
             </p>
@@ -2334,7 +2396,7 @@
       <!-- 右：テイク＆しおりABリピート / 書き出しアクション (5 cols) -->
       <div class="lg:col-span-12 glass-panel p-4 sm:p-5 flex flex-col gap-4">
         <div>
-          <h3 class="text-sm font-semibold tracking-wide">テイクとしおり・書き出し</h3>
+          <h3 class="text-sm font-semibold tracking-wide"><span class="dia">◆</span> テイクとしおり・書き出し</h3>
           <p class="text-xs text-[var(--text-muted)] mt-0.5">
             録った音をファイルに保存します。しおりの確認もここでできます。
           </p>
@@ -2373,17 +2435,27 @@
         <!-- 端末に保存されたテイク（IndexedDB・再訪時に復元） -->
         <div class="glass-sub p-3.5 flex flex-col gap-2.5">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-semibold text-white">この端末に保存されたテイク</span>
-            <span id="saved-takes-usage" class="font-mono-tech text-[11px] text-[var(--text-muted)]"></span>
+            <span class="text-xs font-semibold text-white"><span class="dia">◆</span> この端末に保存されたテイク</span>
+            <span class="flex items-center gap-2 shrink-0">
+              <span id="saved-takes-usage" class="font-mono-tech text-[11px] text-[var(--text-muted)]"></span>
+              <button type="button" id="btn-delete-all-takes" class="link-ghost-btn" style="display:none">テイクを全て消す</button>
+            </span>
           </div>
+          <p id="saved-takes-warn" role="status"></p>
           <div id="saved-takes-list" class="flex flex-col gap-1.5">
-            <p class="text-[11px] text-[var(--text-muted)] m-0">保存されたテイクはまだありません</p>
+            <p class="text-[11px] text-[var(--text-muted)] m-0">録音すると、テイクはここに残ります</p>
+          </div>
+          <div id="delete-all-confirm">
+            <p>この端末に保存したテイクを全て消します。元に戻せません。</p>
+            <div class="flex gap-2">
+              <button type="button" id="btn-delete-all-yes" class="link-small-btn">全て消す</button>
+              <button type="button" id="btn-delete-all-no" class="link-ghost-btn">やめる</button>
+            </div>
           </div>
         </div>
 
         <p class="advanced-only" style="font-size:10.5px;line-height:1.65;color:rgba(175,188,168,.75);margin:0">
-          リンクは試作です。合図合わせに公開サーバーを使い、音そのものは台どうしで直接送ります。電池残量はiPhoneでは取得できないため、表示されません。空き容量の表示は「このアプリが使える目安」です。<br>
-          リンク接続について（試作）：最大4台の同期接続は試作機能です。合図合わせ（シグナリング）には公開のPeerJS Cloudサーバーを使い、音声・動画データそのものは端末どうしの直接通信（WebRTC）で送られます。同期の仕組み：親のRECは「開始時刻」を全台へ送り、開始直前のping（最小の往復時間）で各台の時計を補正してほぼ同時に始めます。残りのずれは、停止後に親へ集まった音を「音を合わせる」が相互相関で実測して自動整列します。ファイル転送は総バイト数とSHA-256で照合し、一致したものだけを受け取ります。製品版では自前の合図合わせサーバーとTURNに置き換える前提の試作です。
+          リンク接続について：合図合わせ（シグナリング）には無料の公開サーバー（PeerJS Cloud）を使い、音声・動画データそのものは端末どうしの直接通信（WebRTC）で送られます。同期の仕組み：親のRECは「開始時刻」を全台へ送り、開始直前のping（最小の往復時間）で各台の時計を補正してほぼ同時に始めます。残りのずれは、停止後に親へ集まった音を「音を合わせる」が相互相関で実測して自動整列します。ファイル転送は総バイト数で確認し、SHA-256が使える環境ではハッシュでも照合します。照合できない環境ではサイズのみの確認になり、その場合は受信の表示でその旨が分かります。学校のネットワークなど、直接通信が通らない環境ではつながらないことがあります。電池残量はiPhoneでは取得できないため、表示されません。空き容量の表示は「このアプリが使える目安」です。
         </p>
 
         <!-- 書き出しボタン群 -->
@@ -2397,6 +2469,19 @@
             <span>WAV 24bit で保存（高音質）</span>
             <span class="font-mono-tech text-[11px] text-[var(--text-muted)]">.WAV</span>
           </button>
+
+          <button
+            type="button"
+            id="btn-export-light"
+            data-export="LIGHT"
+            class="export-btn w-full py-3.5 px-4 rounded-2xl text-xs sm:text-sm font-semibold flex items-center justify-between glass-sub hover:bg-white/10 border border-white/15 transition"
+          >
+            <span>軽く保存（録音した形式のまま）</span>
+            <span class="font-mono-tech text-[11px] text-[var(--text-muted)]" id="light-ext-label">.M4A</span>
+          </button>
+          <p class="text-[11px] leading-relaxed text-[var(--text-muted)] m-0">
+            「軽く保存」は、録音したときの圧縮形式のまま出すので、ファイルが小さく友達に送るのに向いています。音の整え（音量の微調整・あたたかさ等）は反映されません。合わせた音（ミックス）は、ブラウザの中では圧縮形式へ変換できないため、WAVでのみ保存できます。
+          </p>
 
           <button
             type="button"
@@ -2477,9 +2562,26 @@
             <p id="cg-autogain-note" class="text-[11px] leading-relaxed m-0" style="color:rgba(220,245,180,.92)"></p>
           </div>
         </div>
+        <div class="glass-sub p-3.5 flex flex-col gap-2.5">
+          <div class="text-xs font-semibold text-white"><span class="dia">◆</span> 本番・学校で使う前の確認</div>
+          <ul class="check-list">
+            <li>マイク許可：録音できない時は「設定 → Safari → マイク」をオンにして、この画面に戻ってください。許可を聞かれたら「許可」を選んでください</li>
+            <li>通知を切る（集中モード）：着信や通知の音で録音が邪魔されないよう、集中モードをオンにしてください</li>
+            <li>自動ロックを長くする：「設定 → 画面表示と明るさ → 自動ロック」を「しない」か長めにすると、置いたままの録音で画面が消えにくくなります</li>
+            <li>電池と容量：電池は20%以上（できれば充電しながら）、空き容量も事前に確認してください</li>
+            <li>つながらない時の切り分け：親がリンク中か、部屋コードの入れ間違いがないか、同じネットワークにいるかを確認してください。それでも駄目な時は、無理をせず単独録音に切り替えてください</li>
+          </ul>
+        </div>
         <div id="settings-install-slot"></div>
+        <p id="build-label">SONORA STUDIO · BUILD 2026-11-29</p>
       </div>
     </section>
+  </div>
+
+  <!-- 本番用：録音中に画面を暗くする層（惑星の長押しで表示、タップで戻る） -->
+  <div id="dim-layer" hidden>
+    <span id="dim-timer" class="font-mono-tech">00:00.0</span>
+    <span id="dim-note">録音中 — 画面を暗くしています（タップで戻る）</span>
   </div>
 
   <!-- リンク接続シート（試作）：主フローを押し下げない重ね表示 -->
@@ -2492,6 +2594,12 @@
       <button type="button" id="btn-link-close" class="link-ghost-btn">閉じる</button>
     </div>
     <div id="link-body">
+      <p class="link-note" id="link-server-note">合図合わせには無料の公開サーバー（PeerJS Cloud）を使い、音そのものは台どうしの直接通信で送ります。学校のネットワークではつながらないことがあります。その場合は単独録音をお使いください。</p>
+      <div id="link-unavailable">
+        <span>リンク機能を読み込めませんでした（通信環境により、リンク用の部品が取得できませんでした）。次に：通信の良い場所でシートを開き直してください。そのまま単独でも録音できます。</span>
+        <button type="button" id="btn-link-solo" class="link-ghost-btn">単独で使う</button>
+      </div>
+      <div id="link-detached">親との接続が切れました。自動で再接続を試みています。そのまま単独でも録音できます。</div>
       <div id="link-my-role"><span class="lmr-label">あなたの役割</span><span id="link-my-role-val">—</span><span id="link-my-role-sub" style="font-size:11px;color:rgba(215,230,195,.8)"></span></div>
       <div id="link-tabs" role="tablist" aria-label="リンクのしかた">
         <button type="button" id="link-tab-host" class="link-tab is-on" role="tab">親になる</button>
@@ -2511,6 +2619,7 @@
           </div>
         </div>
         <div id="link-pending"></div>
+        <button type="button" id="btn-link-start-anyway" class="link-ghost-btn" style="display:none;align-self:flex-start">準備できていない台を除いて始める</button>
       </div>
       <div class="link-proc" id="link-proc-guest" style="display:none">
         <p>親から聞いた部屋コードを入れて参加します。役割は自動で決まります。</p>
@@ -2559,6 +2668,13 @@
         clipLatched: false, // CLIPラッチ：一度割れたらタップで消すまで保持
         clipCount: 0, // ラッチ中に割れた回数
         takePeakDb: null, // 現在のテイクの最大ピーク（dBFS・実測）
+        takePeakMeasured: true, // このテイクのピークを測れたか（予備経路では false＝未測定と正直に表示）
+        recPathFallback: false, // AudioContextが動かず生ストリームで録った予備経路か
+        recStartAt: 0, // 録音開始時刻（performance.now）。経過時間は開始時刻との差分で算出する
+        takeInvalid: false, // デコードできず使えないテイクか（「録音できました」と言わない）
+        _draftId: null, // 録音中の逐次保存（IndexedDBドラフト）のキー
+        _draftKind: '', // ドラフトの種別 'audio' | 'video'
+        _draftLastSave: 0, // ドラフト保存の間引き判定用
         countInOverride: null, // カウントイン上書き（null=自動：複数台・リンク時はオン）
         mediaRecorder: null,
         realStream: null,
@@ -2622,7 +2738,7 @@
         if (cc) cc.textContent = state.clipCount > 0 ? ` ×${state.clipCount}` : '';
         const hasPeak = typeof state.peakDb === 'number' && isFinite(state.peakDb);
         const hot = hasPeak && state.peakDb >= clipGuard.warnDb;
-        const txt = `PK ${fmtPeakDb(hasPeak ? state.peakDb : null)}`;
+        const txt = `ピーク ${fmtPeakDb(hasPeak ? state.peakDb : null)}`;
         const chip = document.getElementById('peak-chip');
         if (chip) { chip.textContent = txt; chip.classList.toggle('is-hot', hot); }
         const mchip = document.getElementById('meter-peak-chip');
@@ -2870,20 +2986,28 @@
 
         updateAlignEmpty();
         resizeCanvases();
+        // リンク状態ピル（LIVE SESSION）は録る画面だけに出す
+        const lsp = document.getElementById('link-status-pill');
+        if (lsp) lsp.style.display = tabName === 'capture' ? '' : 'none';
       }
 
       // TUNE画面：実テイクが無い時はデモ波形や専門数値を出さず、案内だけを表示する
-      // 録る画面にテイクがあれば空表示にしない。デコードできない時はその旨を正直に出す
+      // 録る画面にテイクがあれば空表示にしない。デコードできない時はその旨を正直に出し、再生の導線は出さない
       function updateAlignEmpty() {
-        const has = !!(state.recordedBuffer || state.recordedBlob);
+        const invalid = !!state.takeInvalid;
+        const has = !invalid && !!(state.recordedBuffer || state.recordedBlob);
         const note = document.getElementById('align-empty-note');
         const main = document.getElementById('align-main-panel');
         const side = document.getElementById('align-side-panel');
-        if (note) note.style.display = has ? 'none' : 'flex';
-        if (main) main.style.display = has ? '' : 'none';
+        if (note) note.style.display = has || invalid ? 'none' : 'flex';
+        if (main) main.style.display = has || invalid ? '' : 'none';
         if (side) side.style.display = has ? '' : 'none';
         const dn = document.getElementById('align-decode-note');
-        if (dn) dn.style.display = (state.recordedBlob && !state.recordedBuffer) ? 'block' : 'none';
+        if (dn) dn.style.display = invalid ? 'block' : 'none';
+        if (invalid) {
+          const rbox = document.getElementById('recorded-box');
+          if (rbox) rbox.style.display = 'none';
+        }
       }
 
       // =====================================================================
@@ -3181,7 +3305,12 @@
         if (state.recordedBlob) {
           const type = state.recordedBlob.type || '';
           const ext = type.indexOf('wav') >= 0 ? 'wav' : type.indexOf('mp4') >= 0 ? 'm4a' : 'webm';
-          el.textContent = `${takeFileBase()}.${ext}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり' : ''}`;
+          const peakPart = state.takeInvalid
+            ? ' · 録音データを確認できませんでした'
+            : state.takePeakMeasured === false
+              ? ' · ピーク未測定（予備の経路で録音）'
+              : `${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり' : ''}`;
+          el.textContent = `${takeFileBase()}.${ext}${peakPart}`;
         } else if (state.videoBlob) {
           el.textContent = videoTakeName();
         } else {
@@ -3190,6 +3319,38 @@
         // WAVボタンは未録音の間、押せる見た目にしない
         const wavBtn = document.getElementById('btn-export-wav');
         if (wavBtn) wavBtn.classList.toggle('is-disabled', !state.recordedBuffer);
+        // 「軽く保存」は圧縮形式の元データがある時だけ有効にする（無いテイクでは理由を添えて無効表示）
+        const lightBtn = document.getElementById('btn-export-light');
+        if (lightBtn) {
+          const lb = lightTakeBlob();
+          lightBtn.classList.toggle('is-disabled', !lb);
+          const extEl = document.getElementById('light-ext-label');
+          if (extEl && lb) {
+            const lt = (lb.type || '').toLowerCase();
+            extEl.textContent = lt.indexOf('webm') >= 0 ? '.WEBM' : lt.indexOf('wav') >= 0 ? '.WAV' : '.M4A';
+          }
+        }
+      }
+
+      // 圧縮形式の元データ（録音時の生テイク）。読み込んだ保存テイクは、そのものが圧縮形式なら使える
+      function lightTakeBlob() {
+        if (state.takeInvalid) return null;
+        if (state._lastRawTake && state._lastRawTake.blob && state._lastRawTake.blob.size) return state._lastRawTake.blob;
+        if (state.recordedBlob && state.recordedBlob.size && (state.recordedBlob.type || '').toLowerCase().indexOf('wav') < 0) return state.recordedBlob;
+        return null;
+      }
+
+      // 軽く保存：録音した圧縮形式のまま書き出す（変換はしないので、形式は端末の録音形式どおり）
+      function exportLightTake() {
+        const blob = lightTakeBlob();
+        if (!blob) {
+          showToast('このテイクには圧縮形式の元データがありません。WAVで保存してください', 5200);
+          return;
+        }
+        const lt = (blob.type || '').toLowerCase();
+        const ext = lt.indexOf('webm') >= 0 ? 'webm' : lt.indexOf('wav') >= 0 ? 'wav' : 'm4a';
+        downloadBlob(blob, `${takeFileBase()}.${ext}`);
+        showToast('録音した形式のまま保存しました（軽いファイルです）');
       }
 
       function renderBookmarks() {
@@ -3246,8 +3407,8 @@
         document.getElementById('multi-mixer-panel').classList.toggle('flex', !isSolo);
 
         if (isSolo) {
-          document.getElementById('sculpt-heading').textContent =
-            '1台の音を整える';
+          document.getElementById('sculpt-heading').innerHTML =
+            '<span class="dia">◆</span> 1台の音を整える';
           document.getElementById('sculpt-subheading').textContent =
             '録った音を聴きながら、音の感じを整えます。';
           document.getElementById('waveform-legend').innerHTML = `
@@ -3271,8 +3432,8 @@
           document.getElementById('val-presence').textContent = `${pSign}${state.soloPresenceDb.toFixed(1)} dB`;
           document.getElementById('solo-pin-summary').textContent = `${state.bookmarks.length} PINS MARKED`;
         } else {
-          document.getElementById('sculpt-heading').textContent =
-            '複数台の音';
+          document.getElementById('sculpt-heading').innerHTML =
+            '<span class="dia">◆</span> 複数台の音';
           document.getElementById('sculpt-subheading').textContent =
             '複数台の音は、下の「音を合わせる」で1つにまとめます。';
           const auxLegendHtml =
@@ -3591,6 +3752,12 @@
         label.textContent = recording ? 'STOP' : '● REC';
         const dot = document.getElementById('rec-dot');
         if (dot) dot.style.backgroundColor = recording ? '#ffffff' : '#ffffff';
+        // 録音が終わったら、暗くした画面は自動で戻す
+        if (!recording) {
+          const dl = document.getElementById('dim-layer');
+          if (dl) dl.hidden = true;
+          document.body.classList.remove('stage-dim');
+        }
         updateNowStatus();
         renderPlaceDots();
       }
@@ -3599,6 +3766,8 @@
         state.currentTakeId = newTakeId();
         state.takeClipped = false;
         state.takePeakDb = null;
+        state.takeInvalid = false;
+        state.decodeFailed = false;
         resetPeakMemory();
         // リンク子機は参加時点でマイクを取得して待機（アーム）している。そのストリームをそのまま使う
         let stream = null;
@@ -3620,6 +3789,10 @@
         // AudioContextが running にならない環境では加工チェーンを通さず、生ストリームを直接録る
         // （チェーンが止まったまま「録音中」と表示して無音を録る経路を作らない）
         const ctxRunning = audioCtx.state === 'running';
+        // 予備経路（チェーンを通さない生ストリーム録音）ではピークを測れない。
+        // その場合は「音割れなし」と断定せず、未測定として表示を分ける
+        state.recPathFallback = !ctxRunning;
+        state.takePeakMeasured = ctxRunning;
         let dest = null;
         if (ctxRunning) {
           const src = audioCtx.createMediaStreamSource(stream);
@@ -3676,12 +3849,17 @@
           showToast('この端末では録音形式に未対応です。音声の録音は使えません', 6000);
           return;
         }
-        rec.ondataavailable = (e) => { if (e.data && e.data.size) state.recordedChunks.push(e.data); };
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) { state.recordedChunks.push(e.data); saveDraftChunk(); } };
         rec.onstop = () => { finishRealRecording(); };
         state.mediaRecorder = rec;
         state.elapsedSec = 0;
         state.isRecording = true;
         state.isRealRecording = true;
+        // 録音中のチャンクをIndexedDBへ逐次保存する（途中で落ちても未完成テイクとして復旧できる）
+        state._draftId = `draft-${state.currentTakeId}`;
+        state._draftKind = 'audio';
+        state._draftLastSave = 0;
+        state.recStartAt = performance.now();
         rec.start(250);
         setRecUI(true);
         acquireWakeLock();
@@ -3716,6 +3894,25 @@
         releaseWakeLock();
         const type = (state.mediaRecorder && state.mediaRecorder.mimeType) || 'audio/mp4';
         const blob = new Blob(state.recordedChunks, { type });
+        // 逐次保存ドラフトは役目を終えたので消す（完成・失敗どちらでも残さない）
+        if (state._draftId) { idbStore.del(state._draftId); state._draftId = null; }
+        if (!blob.size) {
+          // 空のテイクは「録音できました」と言わない。再生・保存の導線も出さない
+          state.takeInvalid = true;
+          state.recordedBlob = blob;
+          if (state.realStream) state.realStream.getTracks().forEach((t) => t.stop());
+          state.realStream = null;
+          state.recAnalyser = null;
+          state.recAnalyserIn = null;
+          if (state._recSrc) { try { state._recSrc.disconnect(); } catch (_) {} state._recSrc = null; }
+          if (state._recGain) { try { state._recGain.disconnect(); } catch (_) {} state._recGain = null; }
+          if (state._recLimiter) { try { state._recLimiter.disconnect(); } catch (_) {} state._recLimiter = null; }
+          if (state._recDest) { try { state._recDest.disconnect(); } catch (_) {} state._recDest = null; }
+          updateAlignEmpty();
+          renderStudioTakeTitle();
+          showToast('録音データを確認できませんでした。もう一度録音してください', 6000);
+          return;
+        }
         state.recordedBlob = blob;
         state._lastRawTake = { blob: blob, mime: type };
         if (state.recordedUrl) URL.revokeObjectURL(state.recordedUrl);
@@ -3740,6 +3937,28 @@
         const AC = window.AudioContext || window.webkitAudioContext;
         const decodeCtx = audioCtx || new AC();
         blob.arrayBuffer().then((ab) => decodeCtx.decodeAudioData(ab)).then((buf) => {
+          // テイクの長さはデコード後の実尺を正とする
+          state.elapsedSec = buf.duration;
+          const timerElF = document.getElementById('rec-timer');
+          if (timerElF) timerElF.textContent = formatTime(state.elapsedSec);
+          updateTakeTimes();
+          // ピークの確定値：デコード済みバッファを全走査した真のピーク（と音割れ有無）で、
+          // 録音中のリアルタイム表示（目安）を置き換える。予備経路では測れないので未測定のままにする
+          if (!state.recPathFallback) {
+            let scanPk = 0;
+            for (let c = 0; c < buf.numberOfChannels; c++) {
+              const d = buf.getChannelData(c);
+              for (let i = 0; i < d.length; i++) { const v = Math.abs(d[i]); if (v > scanPk) scanPk = v; }
+            }
+            state.takePeakDb = scanPk > 0 ? 20 * Math.log10(scanPk) : null;
+            state.takeClipped = scanPk >= 0.999;
+            state.takePeakMeasured = true;
+            if (state.takePeakDb !== null && (state.peakDb === null || state.takePeakDb > state.peakDb)) {
+              state.peakDb = state.takePeakDb;
+              state.peakAtMs = performance.now();
+            }
+            renderClipGuard();
+          }
           const multi = state.deviceCount >= 2;
           const norm = multi
             ? { buffer: buf, gainDb: 0 }
@@ -3756,7 +3975,10 @@
           if (multi) gainParts.push('音量はそのまま（左右バランス保持）');
           else if (Math.abs(norm.gainDb) > 0.05) gainParts.push(`音量を自動調整（${norm.gainDb >= 0 ? '+' : ''}${norm.gainDb.toFixed(1)}dB）`);
           const gainTxt = gainParts.length ? ` · ${gainParts.join(' · ')}` : ' · 音量はちょうどよい大きさでした';
-          const normTxt = `${formatTime(state.elapsedSec)} · ${(wavBlob.size / 1024).toFixed(0)} KB${gainTxt}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり（音割れ）' : ' · 音割れなし'}`;
+          const peakTxtFin = state.takePeakMeasured === false
+            ? ' · ピーク未測定（予備の経路で録音）'
+            : (typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB${state.takeClipped ? ' · CLIPあり（音割れ）' : ' · 音割れなし'}` : '');
+          const normTxt = `${formatTime(state.elapsedSec)} · ${(wavBlob.size / 1024).toFixed(0)} KB${gainTxt}${peakTxtFin}`;
           if (info) info.textContent = normTxt;
           if (capInfo) capInfo.textContent = normTxt;
           // 永続化は録音元の圧縮形式のまま（WAV化は書き出し時だけ）
@@ -3764,7 +3986,7 @@
           if (rawTake && rawTake.blob) {
             const rm = (rawTake.blob.type || '').toLowerCase();
             const rext = rm.indexOf('mp4') >= 0 ? 'm4a' : rm.indexOf('webm') >= 0 ? 'webm' : 'wav';
-            persistTake('audio', `${takeFileBase()}.${rext}`, rawTake.blob, state.deviceCount === 1 ? 'SOLO' : (state.role || ''), { peakDb: state.takePeakDb, clipped: state.takeClipped });
+            persistTake('audio', `${takeFileBase()}.${rext}`, rawTake.blob, state.deviceCount === 1 ? 'SOLO' : (state.role || ''), { peakDb: state.takePeakDb, clipped: state.takeClipped, peakMeasured: state.takePeakMeasured !== false });
           }
           renderStudioTakeTitle();
           updateAuditionButtonUI();
@@ -3775,11 +3997,18 @@
             ? '録音できました。音量はそのままです（左右バランス保持）。▶再生ボタンで聴けます'
             : '録音できました。音量をちょうどよく整えました。▶再生ボタンで聴けます');
         }).catch(() => {
-          // デコードできないテイクは、波形が出せない旨を「整える」画面で正直に表示する
+          // デコードできないテイクは「録音できました」と言わない。再生・保存の導線も出さない
           state.decodeFailed = true;
+          state.takeInvalid = true;
+          document.querySelectorAll('#btn-seek-back, #btn-seek-fwd').forEach((b) => b.classList.remove('show'));
+          const saveBtnInv = document.getElementById('btn-capture-save');
+          if (saveBtnInv) saveBtnInv.classList.remove('show');
+          const cpInv = document.getElementById('capture-player');
+          if (cpInv) cpInv.style.display = 'none';
           updateAlignEmpty();
-          showToast('録音できました。▶再生ボタンで聴けます');
-        }).finally(() => { linkMaybeSendTake('audio'); if (decodeCtx !== audioCtx) { try { decodeCtx.close(); } catch (_) {} } });
+          renderStudioTakeTitle();
+          showToast('録音データを確認できませんでした。もう一度録音してください', 6000);
+        }).finally(() => { if (!state.takeInvalid) linkMaybeSendTake('audio'); if (decodeCtx !== audioCtx) { try { decodeCtx.close(); } catch (_) {} } });
       }
 
       // =====================================================================
@@ -4084,6 +4313,8 @@
         state.currentTakeId = newTakeId();
         state.takeClipped = false;
         state.takePeakDb = null;
+        state.takeInvalid = false;
+        state.decodeFailed = false;
         resetPeakMemory();
         let stream = state.videoStream;
         if (!stream) {
@@ -4108,6 +4339,9 @@
         if (audioCtx.state === 'suspended') await audioCtx.resume();
         // AudioContextが running でなければ、音声はカメラのストリームからそのまま録る
         const ctxRunningV = audioCtx.state === 'running';
+        // 予備経路ではピークを測れないので、未測定として表示を分ける
+        state.recPathFallback = !ctxRunningV;
+        state.takePeakMeasured = ctxRunningV;
         let dest = null;
         if (ctxRunningV) {
           const src = audioCtx.createMediaStreamSource(stream);
@@ -4174,13 +4408,18 @@
           return;
         }
         state.videoChunks = [];
-        rec.ondataavailable = (e) => { if (e.data && e.data.size) state.videoChunks.push(e.data); };
+        rec.ondataavailable = (e) => { if (e.data && e.data.size) { state.videoChunks.push(e.data); saveDraftChunk(); } };
         rec.onstop = () => { finishVideoRecording(); };
         state.videoRecorder = rec;
         state.videoMimeType = (rec.mimeType || mime || 'video/mp4');
         state.elapsedSec = 0;
         state.isRecording = true;
         state.isVideoRecording = true;
+        // 撮影中のチャンクも逐次保存する（途中で落ちても未完成テイクとして復旧できる）
+        state._draftId = `draft-${state.currentTakeId}`;
+        state._draftKind = 'video';
+        state._draftLastSave = 0;
+        state.recStartAt = performance.now();
         attachLivePreview();
         const oldTakeBar = document.getElementById('video-take-bar');
         if (oldTakeBar) oldTakeBar.classList.remove('show');
@@ -4202,6 +4441,21 @@
         if (wrap) wrap.classList.remove('is-recording');
         const type = state.videoMimeType || 'video/mp4';
         const blob = new Blob(state.videoChunks, { type: type });
+        // 逐次保存ドラフトは役目を終えたので消す
+        if (state._draftId) { idbStore.del(state._draftId); state._draftId = null; }
+        if (!blob.size) {
+          // 空のテイクは「撮れました」と言わない
+          state.takeInvalid = true;
+          stopVideoStream();
+          state.recAnalyser = null;
+          state.recAnalyserIn = null;
+          if (state._recSrc) { try { state._recSrc.disconnect(); } catch (_) {} state._recSrc = null; }
+          if (state._recGain) { try { state._recGain.disconnect(); } catch (_) {} state._recGain = null; }
+          if (state._recLimiter) { try { state._recLimiter.disconnect(); } catch (_) {} state._recLimiter = null; }
+          if (state._recDest) { try { state._recDest.disconnect(); } catch (_) {} state._recDest = null; }
+          showToast('録画データを確認できませんでした。もう一度撮影してください', 6000);
+          return;
+        }
         state.videoBlob = blob;
         if (state.videoUrl) URL.revokeObjectURL(state.videoUrl);
         state.videoUrl = URL.createObjectURL(blob);
@@ -4224,7 +4478,10 @@
         }
         if (box) box.classList.add('has-take');
         const sizeMb = (blob.size / (1024 * 1024)).toFixed(1);
-        const infoTxt = `${formatTime(state.elapsedSec)} · ${sizeMb} MB · ${videoTakeName()}${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり（音割れ）' : ' · 音割れなし'}`;
+        const peakTxtV = state.takePeakMeasured === false
+          ? ' · ピーク未測定（予備の経路で録音）'
+          : `${typeof state.takePeakDb === 'number' ? ` · ピーク ${state.takePeakDb.toFixed(1)} dB` : ''}${state.takeClipped ? ' · CLIPあり（音割れ）' : (typeof state.takePeakDb === 'number' ? ' · 音割れなし' : '')}`;
+        const infoTxt = `${formatTime(state.elapsedSec)} · ${sizeMb} MB · ${videoTakeName()}${peakTxtV}`;
         const info = document.getElementById('video-take-info');
         if (info) info.textContent = infoTxt;
         const bar = document.getElementById('video-take-bar');
@@ -4239,7 +4496,7 @@
         const pvNote = document.getElementById('video-preview-note');
         if (pvNote) pvNote.textContent = '撮った動画です。その場で再生して確認できます';
         renderVideoTakeFiles(infoTxt);
-        persistTake('video', videoTakeName(), blob, 'VIDEO', { peakDb: state.takePeakDb, clipped: state.takeClipped });
+        persistTake('video', videoTakeName(), blob, 'VIDEO', { peakDb: state.takePeakDb, clipped: state.takeClipped, peakMeasured: state.takePeakMeasured !== false });
         renderStudioTakeTitle();
         // リンク子機は次のラウンドに備えて再アームする
         if (typeof linkArmLocal === 'function') linkArmLocal();
@@ -4303,8 +4560,8 @@
         showToast('動画を保存しました');
       }
 
-      document.getElementById('btn-record-toggle').addEventListener('click', async () => {
-        if (suppressRecClick) { suppressRecClick = false; return; }
+      // 録音開始／停止の本体。惑星タップからも旧RECボタンからも、この関数を直接呼ぶ
+      async function handleRecordToggle() {
         if (linkHandleRecordToggle()) return;
         if (!state.isRecording) checkEnvBeforeRecord();
         if (state.isRecording) {
@@ -4349,6 +4606,10 @@
           setRecUI(false);
           showToast('マイクが使えません。設定 → Safari → マイクをオンにして、この画面に戻ってください', 6000);
         }
+      }
+      document.getElementById('btn-record-toggle').addEventListener('click', () => {
+        if (suppressRecClick) { suppressRecClick = false; return; }
+        handleRecordToggle();
       });
 
       // Align & Mix コントロール
@@ -4490,8 +4751,11 @@
         const pctEl = document.getElementById('export-progress-pct');
         const labelEl = document.getElementById('export-progress-label');
         box.classList.remove('hidden');
-        labelEl.textContent = 'WAVを作成中...';
-        bar.style.width = '40%'; pctEl.textContent = '40%';
+        // 進捗％は実測できないので出さない。不定形の「作成中…」表示にする
+        labelEl.textContent = 'WAVを作成中…';
+        bar.classList.add('indeterminate');
+        bar.style.width = '';
+        pctEl.textContent = '';
         try {
           const sr = state.recordedBuffer.sampleRate;
           const off = new OfflineAudioContext(state.recordedBuffer.numberOfChannels, state.recordedBuffer.length, sr);
@@ -4508,10 +4772,13 @@
           a.href = url; a.download = `${takeFileBase()}.wav`;
           document.body.appendChild(a); a.click(); a.remove();
           setTimeout(() => URL.revokeObjectURL(url), 4000);
-          bar.style.width = '100%'; pctEl.textContent = '100%';
+          bar.classList.remove('indeterminate');
+          bar.style.width = '100%'; pctEl.textContent = '完了';
           labelEl.textContent = '完了: WAV 24bit（実ファイル）';
           showToast('WAVを保存しました');
         } catch (e) {
+          bar.classList.remove('indeterminate');
+          bar.style.width = '0%'; pctEl.textContent = '';
           labelEl.textContent = 'WAVの作成に失敗しました';
           showToast('WAVの作成に失敗しました');
         }
@@ -4530,6 +4797,10 @@
           }
           if (fmt && fmt.indexOf('WAV 24bit') === 0 && state.recordedBuffer) {
             exportRealWav(btn);
+            return;
+          }
+          if (fmt === 'LIGHT') {
+            exportLightTake();
             return;
           }
           // 進捗だけ演じて「完了」と出すような書き出しはしない。実ファイルが作れる時だけ動く
@@ -4997,8 +5268,11 @@
         const nowSec = now / 1000;
 
         if (state.isRecording) {
-          state.elapsedSec += dtSec;
+          // 経過時間は開始時刻との差分で算出する（フレーム積算は誤差が溜まるため使わない）
+          state.elapsedSec = state.recStartAt ? Math.max(0, (now - state.recStartAt) / 1000) : state.elapsedSec + dtSec;
           document.getElementById('rec-timer').textContent = formatTime(state.elapsedSec);
+          const dimT = document.getElementById('dim-timer');
+          if (dimT) dimT.textContent = formatTime(state.elapsedSec);
         }
 
         meterTick += dtSec;
@@ -5231,6 +5505,19 @@
         if (cap) cap.textContent = fireflyCaption();
         const chip = document.getElementById('place-dist-chip');
         if (chip) chip.textContent = fireflyDistChip();
+        // 役割ごとの置き場所の一文（左・右は指揮者から見た左右へ離す等、具体的に）
+        const prl = document.getElementById('place-role-line');
+        if (prl) {
+          prl.textContent = isVideoMode()
+            ? '動画の台は後方に立ち、演奏全体が入る場所に置きます'
+            : state.deviceCount === 1
+              ? '指揮者の後ろ・頭より上が目安です。近くの楽器なら、正面から0.5〜1.0mに置きます'
+              : state.deviceCount === 2
+                ? '左の台は指揮者から見て左へ、右の台は右へ離します。先端どうしは数cmまで近づけてください'
+                : state.deviceCount === 3
+                  ? '左・右の台は指揮者から見た左右へ離し、正面の台は指揮者の正面・少し後ろに置きます'
+                  : '左・右の台は指揮者から見た左右へ離し、正面は指揮者の正面、動画の台は後方で全体が入る場所に置きます';
+        }
       }
 
       // 「いまの状態」1行（波形の直下に常設）
@@ -5247,7 +5534,7 @@
             txt = '音割れしました（CLIP）— 入力を下げるか、少し離れてください';
           } else if (typeof linkState !== 'undefined' && linkState.mode === 'host' && linkIsActive()) {
             const gs = [];
-            linkState.guests.forEach((g) => { if (g.connected) gs.push(g); });
+            linkState.guests.forEach((g) => { if (g.connected && !g.excluded) gs.push(g); });
             const waitN = gs.filter((g) => !(g.ready && g.placed)).length;
             if (!gs.length) txt = 'リンク中（子機の参加待ち）';
             else if (waitN === 0) { txt = '全台 準備OK'; cls = 'is-ok'; }
@@ -5644,9 +5931,18 @@
         try {
           if (navigator.wakeLock && typeof navigator.wakeLock.request === 'function') {
             wakeLock = await navigator.wakeLock.request('screen');
+            // 画面が消える等で自動解放されたら、録音中なら取り直す
+            wakeLock.onrelease = () => {
+              wakeLock = null;
+              if (state.isRecording && !document.hidden) acquireWakeLock();
+            };
           }
         } catch (_) {}
       }
+      // 録音中に画面が消えて戻ってきたら、WakeLockを取り直す
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && state.isRecording && !wakeLock) acquireWakeLock();
+      });
       function releaseWakeLock() {
         try { if (wakeLock) wakeLock.release(); } catch (_) {}
         wakeLock = null;
@@ -5784,10 +6080,38 @@
         // テイクの実測ピーク（dBFS）と音割れ有無も一緒に覚える（測れなかったテイクは null のまま＝表示しない）
         const rec = { id: `${kind}-${Date.now()}-${rnd}`, name: name, kind: kind, role: role || '', size: blob.size, date: Date.now(), blob: blob,
           peakDb: meta && typeof meta.peakDb === 'number' && isFinite(meta.peakDb) ? meta.peakDb : null,
-          clipped: !!(meta && meta.clipped) };
+          clipped: !!(meta && meta.clipped),
+          peakMeasured: !(meta && meta.peakMeasured === false),
+          exported: false };
         idbStore.put(rec).then((ok) => {
           if (!ok) showToast('このテイクは端末に残せませんでした', 5200);
           renderSavedTakes();
+        });
+      }
+      // 録音中のチャンクをIndexedDBへ逐次保存する（約2.5秒に1回まで間引く）。
+      // 途中でアプリが落ちても、ドラフトが「未完成のテイク」として一覧に残る
+      function saveDraftChunk() {
+        if (!state._draftId) return;
+        const nowMs = Date.now();
+        if (state._draftLastSave && nowMs - state._draftLastSave < 2500) return;
+        state._draftLastSave = nowMs;
+        const isVid = state._draftKind === 'video';
+        const chunks = isVid ? state.videoChunks : state.recordedChunks;
+        if (!chunks || !chunks.length) return;
+        const type = isVid
+          ? (state.videoMimeType || 'video/mp4')
+          : ((state.mediaRecorder && state.mediaRecorder.mimeType) || 'audio/mp4');
+        const blob = new Blob(chunks, { type: type });
+        if (!blob.size) return;
+        const tl = type.toLowerCase();
+        const ext = isVid
+          ? (tl.indexOf('webm') >= 0 ? 'webm' : 'mp4')
+          : (tl.indexOf('mp4') >= 0 ? 'm4a' : tl.indexOf('webm') >= 0 ? 'webm' : 'wav');
+        idbStore.put({
+          id: state._draftId, name: `${takeFileBase()}.${ext}`, kind: 'draft',
+          mediaKind: isVid ? 'video' : 'audio', role: state.deviceCount === 1 ? 'SOLO' : (state.role || ''),
+          size: blob.size, date: Date.now(), blob: blob, draft: true,
+          peakDb: null, clipped: false, peakMeasured: false, exported: false
         });
       }
       function downloadBlob(blob, name) {
@@ -5806,11 +6130,20 @@
           const tot = recs.reduce((s, r) => s + (r.size || 0), 0);
           usageEl.textContent = recs.length ? `使用量 約${(tot / 1048576).toFixed(1)} MB` : '';
         }
+        // 書き出していないテイクが残っていたら知らせる
+        const warnEl = document.getElementById('saved-takes-warn');
+        if (warnEl) {
+          const unexported = recs.filter((r) => !r.exported).length;
+          warnEl.textContent = unexported ? `書き出していないテイクが ${unexported} 件あります。端末のデータを消すと失われます。各テイクの「保存」でファイルに書き出してください。` : '';
+          warnEl.classList.toggle('show', unexported > 0);
+        }
+        const delAllBtn = document.getElementById('btn-delete-all-takes');
+        if (delAllBtn) delAllBtn.style.display = recs.length ? '' : 'none';
         list.innerHTML = '';
         if (!recs.length) {
           const p = document.createElement('p');
           p.className = 'text-[11px] text-[var(--text-muted)] m-0';
-          p.textContent = '保存されたテイクはまだありません';
+          p.textContent = '録音すると、テイクはここに残ります';
           list.appendChild(p);
           return;
         }
@@ -5825,17 +6158,30 @@
           const meta = document.createElement('div');
           meta.className = 'st-meta';
           const d = r.date ? new Date(r.date) : null;
-          const peakTxt = typeof r.peakDb === 'number' && isFinite(r.peakDb) ? ` · ピーク ${r.peakDb.toFixed(1)} dB · ${r.clipped ? '音割れあり' : '音割れなし'}` : '';
-          meta.textContent = `${r.kind === 'video' ? '動画' : '音声'} · ${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}${peakTxt}`;
+          const isVideoRec = r.kind === 'video' || (r.draft && r.mediaKind === 'video');
+          const peakTxt = r.draft
+            ? ''
+            : r.peakMeasured === false
+              ? ' · ピーク未測定（予備の経路で録音）'
+              : (typeof r.peakDb === 'number' && isFinite(r.peakDb) ? ` · ピーク ${r.peakDb.toFixed(1)} dB · ${r.clipped ? '音割れあり' : '音割れなし'}` : '');
+          meta.textContent = r.draft
+            ? `未完成のテイク（録音の途中で終わりました） · ${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}`
+            : `${isVideoRec ? '動画' : '音声'} · ${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}${peakTxt}`;
           main.appendChild(nm); main.appendChild(meta);
           row.appendChild(main);
+          if (r.draft) {
+            const badge = document.createElement('span');
+            badge.className = 'draft-badge';
+            badge.textContent = '未完成';
+            row.appendChild(badge);
+          }
           if (r.clipped) {
             const badge = document.createElement('span');
             badge.className = 'clip-badge';
             badge.textContent = 'CLIP';
             row.appendChild(badge);
           }
-          if (r.kind === 'audio') {
+          if (r.kind === 'audio' || (r.draft && r.mediaKind === 'audio')) {
             const loadBtn = document.createElement('button');
             loadBtn.type = 'button'; loadBtn.textContent = '読み込む';
             loadBtn.addEventListener('click', () => {
@@ -5850,7 +6196,11 @@
           }
           const dlBtn = document.createElement('button');
           dlBtn.type = 'button'; dlBtn.textContent = '保存';
-          dlBtn.addEventListener('click', () => downloadBlob(r.blob, r.name));
+          dlBtn.addEventListener('click', async () => {
+            downloadBlob(r.blob, r.name);
+            // 書き出し済みとして印を付け、「書き出していないテイク」の数から外す
+            if (!r.exported) { r.exported = true; await idbStore.put(r); renderSavedTakes(); }
+          });
           row.appendChild(dlBtn);
           const delBtn = document.createElement('button');
           delBtn.type = 'button'; delBtn.textContent = '削除';
@@ -5859,6 +6209,24 @@
           list.appendChild(row);
         });
       }
+
+      // テイクを全て消す（確認を挟む。ページ内UIで完結させる）
+      (function setupDeleteAllTakes() {
+        const btn = document.getElementById('btn-delete-all-takes');
+        const confirmBox = document.getElementById('delete-all-confirm');
+        const yesBtn = document.getElementById('btn-delete-all-yes');
+        const noBtn = document.getElementById('btn-delete-all-no');
+        if (!btn || !confirmBox) return;
+        btn.addEventListener('click', () => { confirmBox.classList.add('show'); });
+        if (noBtn) noBtn.addEventListener('click', () => { confirmBox.classList.remove('show'); });
+        if (yesBtn) yesBtn.addEventListener('click', async () => {
+          const recs = await idbStore.all();
+          for (const r of recs) { await idbStore.del(r.id); }
+          confirmBox.classList.remove('show');
+          renderSavedTakes();
+          showToast('保存したテイクを全て消しました');
+        });
+      })();
 
       // REC円盤の蛍：本家SONORA INTELLIGENCEのダイヤル蛍を移植。
       // スプライト（ハロー＋コア）の色停止、漂いのイージング（950ms）、呼吸の点滅
@@ -6104,9 +6472,9 @@
       function linkPeersList() {
         if (linkState.mode === 'host') {
           const list = [{ role: state.role, connected: true, host: true, self: true, placed: state.placementDone, ready: !!state.armStream || state.isRecording, stateText: state.isRecording ? '録音中' : (state.armStream ? '準備OK' : '待機') }];
-          linkState.guests.forEach((g) => list.push({
+          linkState.guests.forEach((g, pid) => list.push({
             role: g.role, connected: g.connected, host: false, self: false, pending: !!g.pending,
-            placed: !!g.placed, ready: !!g.ready,
+            placed: !!g.placed, ready: !!g.ready, peerId: pid, excluded: !!g.excluded,
             stateText: g.pending ? '承認待ち' : (!g.connected ? '切断' : (g.stateText || (g.ready ? '準備OK' : '待機'))),
             env: g.env || null
           }));
@@ -6161,6 +6529,13 @@
         // 失敗時は参加・開始ボタンを無効の見た目にする
         if (startBtn) { startBtn.disabled = !linkAvailable() || linkState.mode !== 'idle'; startBtn.style.opacity = startBtn.disabled ? '.45' : ''; }
         if (joinBtn) { joinBtn.disabled = !linkAvailable(); joinBtn.style.opacity = joinBtn.disabled ? '.45' : ''; }
+        // 読み込み失敗時はシートのタブとコード入力も無効化する（理由と単独導線はシート上部に出る）
+        const tabHx = document.getElementById('link-tab-host');
+        const tabGx = document.getElementById('link-tab-guest');
+        if (tabHx) { tabHx.disabled = !linkAvailable(); tabHx.style.opacity = tabHx.disabled ? '.45' : ''; }
+        if (tabGx) { tabGx.disabled = !linkAvailable(); tabGx.style.opacity = tabGx.disabled ? '.45' : ''; }
+        const codeInEl = document.getElementById('link-code-input');
+        if (codeInEl) codeInEl.disabled = !linkAvailable();
         const det = document.getElementById('link-detached');
         if (det) det.classList.toggle('show', linkState.mode === 'guest' && linkState.detached);
         const gainNote = document.getElementById('link-gain-note');
@@ -6247,19 +6622,41 @@
               nameWrap.appendChild(env);
             }
             const st = document.createElement('span'); st.className = 'lp-state';
-            st.textContent = p.connected ? (p.stateText || '待機') : '切断';
+            st.textContent = p.excluded ? '対象外' : (p.connected ? (p.stateText || '待機') : '切断');
             row.appendChild(dot); row.appendChild(nameWrap); row.appendChild(st);
+            if (p.excluded) row.classList.add('is-excluded');
+            // 親は、準備できていない台を一覧で外せる（外した台は開始の対象にならない）
+            if (linkState.mode === 'host' && p.peerId && p.connected) {
+              const exBtn = document.createElement('button');
+              exBtn.type = 'button';
+              exBtn.className = 'link-ghost-btn lp-ex-btn';
+              exBtn.textContent = p.excluded ? '戻す' : '外す';
+              exBtn.addEventListener('click', () => {
+                const entry = linkState.guests.get(p.peerId);
+                if (entry) { entry.excluded = !entry.excluded; linkRenderPanel(); }
+              });
+              row.appendChild(exBtn);
+            }
             peersEl.appendChild(row);
           });
         }
         const hostArea = document.getElementById('link-host-area');
         if (hostArea) hostArea.classList.toggle('show', linkState.mode === 'host');
-        // 右上のリンク状態ピル（ライム単色）
+        // 右上のリンク状態ピル（ライム単色）。LIVEと名乗るのは接続が成立してから
         const pill = document.getElementById('link-status-pill');
         const pillTxt = document.getElementById('link-status-pill-text');
         if (pill && pillTxt) {
           pill.classList.toggle('is-on', linkIsActive());
+          const liveEl = pill.querySelector('.lsp-live');
+          if (liveEl) liveEl.style.display = linkIsActive() ? '' : 'none';
           pillTxt.textContent = linkState.mode === 'host' ? `リンク中・親 ${linkState.roomCode}` : linkState.mode === 'guest' ? (linkState.detached ? '再接続中…' : 'リンク中・子') : 'リンク未接続';
+        }
+        // 「準備できていない台を除いて始める」導線（親・未準備の台がある時だけ）
+        const anywayBtn = document.getElementById('btn-link-start-anyway');
+        if (anywayBtn) {
+          let unreadyN = 0;
+          if (linkState.mode === 'host') linkState.guests.forEach((g) => { if (g.connected && !g.excluded && !(g.ready && g.placed)) unreadyN++; });
+          anywayBtn.style.display = (linkState.mode === 'host' && unreadyN > 0 && !state.isRecording) ? '' : 'none';
         }
         // シートのタブ：選んだ側だけを表示する
         if (linkState.mode === 'host') linkState.sheetTab = 'host';
@@ -6275,7 +6672,7 @@
         // 全台の準備（置けた＋準備OK）がそろったら、シートは自動で閉じる
         if (linkState.mode === 'host') {
           const gs = [];
-          linkState.guests.forEach((g) => { if (g.connected) gs.push(g); });
+          linkState.guests.forEach((g) => { if (g.connected && !g.excluded) gs.push(g); });
           const allReady = gs.length > 0 && gs.every((g) => g.ready && g.placed) && state.placementDone;
           if (allReady && linkState.sheetOpen && !linkState.allReadyClosed) {
             linkState.allReadyClosed = true;
@@ -6606,26 +7003,35 @@
             }
           }
           let notReady = 0;
-          linkState.guests.forEach((g) => { if (g.connected && !(g.ready && g.placed)) notReady++; });
+          linkState.guests.forEach((g) => { if (g.connected && !g.excluded && !(g.ready && g.placed)) notReady++; });
           if (notReady > 0) {
             linkState.sheetOpen = true;
             linkRenderPanel();
-            showToast('まだ準備ができていない台があります。リンクパネルで各台の「準備OK」をご確認ください', 5600);
+            showToast('まだ準備ができていない台があります。次に：リンクパネルで各台の「準備OK」を確認するか、「準備できていない台を除いて始める」を押してください', 5600);
             return true;
           }
-          checkEnvBeforeRecord();
-          linkState.roundId++;
-          linkState.guests.forEach((g) => { if (g.connected) g.stateText = '待機'; });
-          // 開始直前にpingを連射し、各台が最小RTTサンプルで時計を補正してから開始時刻を送る
-          linkBroadcast({ t: 'ping-burst' });
-          const startAt = Date.now() + 2400;
-          showToast('全台へ開始の合図を送ります（ほぼ同時に始まります。残りのずれは結合時に自動で揃えます）', 4600);
-          setTimeout(() => {
-            linkBroadcast({ t: 'rec-start', startAt: startAt, round: linkState.roundId });
-          }, 1500);
-          setTimeout(() => { linkStartLocal(); }, 2400);
+          linkHostBegin();
         }
         return true;
+      }
+      // 親の開始シーケンス（全台チェックを通った後に呼ぶ）。
+      // 対象外にした台へは開始の合図を送らない
+      function linkHostBegin() {
+        checkEnvBeforeRecord();
+        linkState.roundId++;
+        linkState.guests.forEach((g) => { if (g.connected) g.stateText = '待機'; });
+        // 開始直前にpingを連射し、各台が最小RTTサンプルで時計を補正してから開始時刻を送る
+        linkBroadcast({ t: 'ping-burst' });
+        const startAt = Date.now() + 2400;
+        showToast('全台へ開始の合図を送ります（ほぼ同時に始まります。残りのずれは結合時に自動で揃えます）', 4600);
+        setTimeout(() => {
+          linkState.guests.forEach((g) => {
+            if (g.connected && !g.excluded && g.conn && g.conn.open) {
+              try { g.conn.send({ t: 'rec-start', startAt: startAt, round: linkState.roundId }); } catch (_) {}
+            }
+          });
+        }, 1500);
+        setTimeout(() => { linkStartLocal(); }, 2400);
       }
       // --- テイク送信（子機→親） ---
       function linkMaybeSendTake(kind) {
@@ -6722,7 +7128,7 @@
       function linkSetupHostConn(conn) {
         conn.on('open', () => {
           // 参加承認制：承認するまで役割は配らず、welcomeも送らない
-          const newEntry = { conn: conn, role: null, connected: false, pending: true, ready: false, placed: false, stateText: '承認待ち', env: null, _incoming: null, _q: null, _pendingToastTimer: null };
+          const newEntry = { conn: conn, role: null, connected: false, pending: true, ready: false, placed: false, excluded: false, stateText: '承認待ち', env: null, _incoming: null, _q: null, _pendingToastTimer: null };
           linkState.guests.set(conn.peer, newEntry);
           try { conn.send({ t: 'join-pending' }); } catch (_) {}
           linkRenderPanel();
@@ -6820,9 +7226,13 @@
                   try {
                     const ab = await blob.arrayBuffer();
                     const h = await sha256Hex(ab);
-                    // 照合できない（例外・未対応）場合は、不一致として扱う
-                    if (!h || h !== data.sha256) ok = false;
-                  } catch (_) { ok = false; }
+                    if (h) {
+                      if (h !== data.sha256) ok = false;
+                    } else {
+                      // SHA-256が使えない環境では、サイズのみの確認であることを表示で分ける
+                      sizeOnly = true;
+                    }
+                  } catch (_) { sizeOnly = true; }
                 } else if (ok) {
                   // SHA-256が使えない環境では、サイズのみの確認であることを表示で分ける
                   sizeOnly = true;
@@ -7071,7 +7481,7 @@
           peer = new window.Peer(LINK_PREFIX + code.toLowerCase());
         } catch (err) {
           linkState.mode = 'idle';
-          showToast('リンクを開始できませんでした。単独の録音はそのまま使えます', 5200);
+          showToast('リンクを開始できませんでした。次に：シートを開き直してもう一度お試しください。単独の録音はそのまま使えます', 5200);
           linkRenderPanel();
           return;
         }
@@ -7126,7 +7536,7 @@
           peer = new window.Peer();
         } catch (err) {
           linkState.mode = 'idle';
-          showToast('リンクを開始できませんでした。単独の録音はそのまま使えます', 5200);
+          showToast('リンクを開始できませんでした。次に：シートを開き直してもう一度お試しください。単独の録音はそのまま使えます', 5200);
           linkRenderPanel();
           return;
         }
@@ -7137,7 +7547,7 @@
           linkSetupGuestConn(conn);
           linkState.joinTimer = setTimeout(() => {
             if (!linkState.hostConn || !linkState.hostConn.open) {
-              showToast('親が見つかりません。コードと、親がリンク中かをご確認ください', 5600);
+              showToast('親が見つかりません。次に：部屋コードを入れ直し、親がリンク中か確認してください', 5600);
             }
           }, 9000);
         });
@@ -7145,11 +7555,11 @@
           if (err && err.type === 'peer-unavailable') {
             linkState.phase = 'error';
             linkRenderPanel();
-            if (!isReconnect) showToast('親が見つかりません。コードと、親がリンク中かをご確認ください', 5600);
+            if (!isReconnect) showToast('親が見つかりません。次に：部屋コードを入れ直し、親がリンク中か確認してください', 5600);
           } else {
             linkState.phase = 'error';
             linkRenderPanel();
-            if (!isReconnect) showToast('リンクで問題が起きました。単独の録音はそのまま使えます', 5200);
+            if (!isReconnect) showToast('リンクで問題が起きました。次に：シートを開き直してもう一度お試しください。単独の録音はそのまま使えます', 5200);
           }
         });
         linkRenderPanel();
@@ -7158,6 +7568,25 @@
       (function linkInit() {
         const startBtn = document.getElementById('btn-link-start');
         if (startBtn) startBtn.addEventListener('click', () => linkStartHost(false));
+        // 読み込み失敗時の「単独で使う」導線：シートを閉じて単独フローへ戻す
+        const soloBtn = document.getElementById('btn-link-solo');
+        if (soloBtn) soloBtn.addEventListener('click', () => {
+          linkState.sheetOpen = false;
+          linkRenderPanel();
+          showToast('単独で使えます。惑星をタップすると録音が始まります');
+        });
+        // 準備できていない台を除いて始める（親のみ）。親自身の準備チェックは従来どおり必須
+        const anywayBtn = document.getElementById('btn-link-start-anyway');
+        if (anywayBtn) anywayBtn.addEventListener('click', () => {
+          if (linkState.mode !== 'host' || state.isRecording) return;
+          if (state.deviceCount >= 2 && !state.role) { showToast('先に親（この台）の役割を選んでください'); return; }
+          if (!state.placementDone) { showToast('先にこの台（親）を置いて「置けました」を押してください', 5200); return; }
+          linkState.guests.forEach((g) => { if (g.connected && !(g.ready && g.placed)) g.excluded = true; });
+          linkState.sheetOpen = false;
+          linkRenderPanel();
+          showToast('準備できていない台を除いて始めます');
+          linkHostBegin();
+        });
         const tabH = document.getElementById('link-tab-host');
         if (tabH) tabH.addEventListener('click', () => { linkState.sheetTab = 'host'; linkRenderPanel(); });
         const tabG = document.getElementById('link-tab-guest');
@@ -7212,9 +7641,13 @@
       })();
 
       // =====================================================================
+      // 常駐ポーリングの統合先（銀河トップの interval からまとめて呼ばれる）
+      const uiTickers = [];
+
+      // =====================================================================
       // 案10「銀河の蛍」トップ：環のある惑星（Canvas）＋セッション情報＋接続中の台
       // 惑星は待機中ゆっくり漂い・瞬き、録音中は実入力レベル（glowLevel）で
-      // 明るさと脈動が連動する。タップは既存のRECボタンと同じ動作。
+      // 明るさと脈動が連動する。タップは録音ハンドラを直接呼ぶ。
       // 隠れたタブでは止め、prefers-reduced-motion では静止画を1枚だけ描く。
       // =====================================================================
       (function setupGalaxyTop() {
@@ -7233,7 +7666,7 @@
           const reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
           const DPR = Math.min(1.5, window.devicePixelRatio || 1);
           pcv.width = Math.round(380 * DPR);
-          pcv.height = Math.round(168 * DPR);
+          pcv.height = Math.round(208 * DPR);
           // 蛍のスプライト（事前に1枚だけ描く）
           const spr = document.createElement('canvas'); spr.width = spr.height = 64;
           (function () { const g = spr.getContext('2d'); const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
@@ -7241,9 +7674,9 @@
             gr.addColorStop(.55, 'rgba(185,243,106,.28)'); gr.addColorStop(1, 'rgba(150,220,80,0)');
             g.fillStyle = gr; g.fillRect(0, 0, 64, 64); })();
           const RINGS = [
-            { rx: 150, ry: 36, rot: -0.26, a: 0.50 },
-            { rx: 128, ry: 24, rot: 0.18, a: 0.68 },
-            { rx: 166, ry: 46, rot: -0.06, a: 0.27 }
+            { rx: 158, ry: 42, rot: -0.26, a: 0.50 },
+            { rx: 138, ry: 28, rot: 0.18, a: 0.68 },
+            { rx: 176, ry: 52, rot: -0.06, a: 0.27 }
           ];
           const orbiters = [];
           for (let i = 0; i < 24; i++) {
@@ -7257,7 +7690,7 @@
           let pPhase = 0, pLast = 0, pRaf = 0, pRunning = false;
           function ringHalf(r, back, alpha, width) {
             pctx.save();
-            pctx.translate(190, 84); pctx.rotate(r.rot); pctx.scale(1, r.ry / r.rx);
+            pctx.translate(190, 104); pctx.rotate(r.rot); pctx.scale(1, r.ry / r.rx);
             pctx.beginPath();
             pctx.arc(0, 0, r.rx, back ? Math.PI : 0, back ? Math.PI * 2 : Math.PI);
             pctx.strokeStyle = `rgba(196,246,130,${alpha})`;
@@ -7271,46 +7704,46 @@
             const breathe = rec ? (1 + lvl * 0.028 + Math.sin(now / 320) * 0.005) : (1 + Math.sin(now / 2600) * 0.008);
             const bright = rec ? (0.85 + lvl * 0.65) : (0.82 + 0.14 * (0.5 + 0.5 * Math.sin(now / 3400)));
             pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-            pctx.clearRect(0, 0, 380, 168);
+            pctx.clearRect(0, 0, 380, 208);
             // 外側のハロー
             pctx.globalCompositeOperation = 'lighter';
-            const halo = pctx.createRadialGradient(190, 84, 18, 190, 84, 150);
+            const halo = pctx.createRadialGradient(190, 104, 18, 190, 104, 178);
             halo.addColorStop(0, `rgba(185,243,106,${0.15 * bright})`);
             halo.addColorStop(0.55, `rgba(150,220,80,${0.06 * bright})`);
             halo.addColorStop(1, 'rgba(150,220,80,0)');
             pctx.fillStyle = halo;
-            pctx.fillRect(0, 0, 380, 168);
+            pctx.fillRect(0, 0, 380, 208);
             pctx.globalCompositeOperation = 'source-over';
             // リングの背面
             RINGS.forEach((r) => { ringHalf(r, true, r.a * 0.4 * bright, 1.3); ringHalf(r, true, r.a * 0.16 * bright, 3.6); });
             // 球体（呼吸でわずかに拡縮）
             pctx.save();
-            pctx.translate(190, 84); pctx.scale(breathe, breathe); pctx.translate(-190, -84);
-            const sph = pctx.createRadialGradient(166, 62, 6, 190, 84, 68);
+            pctx.translate(190, 104); pctx.scale(breathe, breathe); pctx.translate(-190, -104);
+            const sph = pctx.createRadialGradient(158, 70, 8, 190, 104, 100);
             sph.addColorStop(0, `rgba(248,255,220,${0.96 * bright})`);
             sph.addColorStop(0.28, `rgba(216,255,150,${0.82 * bright})`);
             sph.addColorStop(0.58, `rgba(150,220,90,${0.48 * bright})`);
             sph.addColorStop(0.82, `rgba(92,164,62,${0.20 * bright})`);
             sph.addColorStop(1, 'rgba(60,120,40,0)');
-            pctx.beginPath(); pctx.arc(190, 84, 60, 0, 6.284);
+            pctx.beginPath(); pctx.arc(190, 104, 94, 0, 6.284);
             pctx.fillStyle = sph; pctx.fill();
             // 球面の渦巻く光（球でクリップしてゆっくり回す）
             pctx.save();
-            pctx.beginPath(); pctx.arc(190, 84, 58, 0, 6.284); pctx.clip();
+            pctx.beginPath(); pctx.arc(190, 104, 91, 0, 6.284); pctx.clip();
             pctx.globalCompositeOperation = 'lighter';
             for (let i = 0; i < 5; i++) {
-              const rr = 12 + i * 10.5;
+              const rr = 16 + i * 14.5;
               const st = pPhase * 0.22 * (i % 2 ? -1 : 1) + i * 2.15;
               pctx.beginPath();
-              pctx.arc(190, 82, rr, st, st + 1.95);
+              pctx.arc(190, 102, rr, st, st + 1.95);
               pctx.strokeStyle = `rgba(244,255,205,${0.21 * bright})`;
-              pctx.lineWidth = 6.5 - i * 0.85; pctx.lineCap = 'round';
+              pctx.lineWidth = 8.5 - i * 1.1; pctx.lineCap = 'round';
               pctx.stroke();
             }
-            const shade = pctx.createRadialGradient(190, 130, 8, 190, 130, 72);
+            const shade = pctx.createRadialGradient(190, 158, 10, 190, 158, 118);
             shade.addColorStop(0, 'rgba(2,24,4,.34)'); shade.addColorStop(1, 'rgba(2,24,4,0)');
             pctx.globalCompositeOperation = 'source-over';
-            pctx.fillStyle = shade; pctx.fillRect(112, 84, 156, 84);
+            pctx.fillStyle = shade; pctx.fillRect(88, 104, 204, 108);
             pctx.restore();
             pctx.restore();
             // リングの前面
@@ -7322,7 +7755,7 @@
               const ang = o.t + pPhase * o.sp * (rec ? 1.5 : 1);
               const ex = r.rx * Math.cos(ang), ey = r.ry * Math.sin(ang);
               const px = 190 + ex * Math.cos(r.rot) - ey * Math.sin(r.rot);
-              const py = 84 + ex * Math.sin(r.rot) + ey * Math.cos(r.rot);
+              const py = 104 + ex * Math.sin(r.rot) + ey * Math.cos(r.rot);
               const back = Math.sin(ang) < 0;
               const tw = 0.5 + 0.5 * Math.sin(now / o.per * 6.283 + o.ph);
               pctx.globalAlpha = (back ? 0.30 : 0.62) * (0.35 + 0.65 * tw) * bright;
@@ -7340,7 +7773,7 @@
               const ang = 0.8 - pPhase * 0.14 + (i / satN) * Math.PI * 2;
               const ex = sRing.rx * Math.cos(ang), ey = sRing.ry * Math.sin(ang);
               const px = 190 + ex * Math.cos(sRing.rot) - ey * Math.sin(sRing.rot);
-              const py = 84 + ex * Math.sin(sRing.rot) + ey * Math.cos(sRing.rot);
+              const py = 104 + ex * Math.sin(sRing.rot) + ey * Math.cos(sRing.rot);
               const back = Math.sin(ang) < 0;
               const ss = back ? 15 : 22;
               pctx.globalAlpha = (back ? 0.4 : 0.95) * bright;
@@ -7371,12 +7804,36 @@
           }
           document.addEventListener('visibilitychange', () => { if (document.hidden) planetStop(); else planetStart(); });
           planetStart();
-          // 惑星タップ＝REC／STOP（既存ボタンのクリックと同じ経路）
-          const recBtn = document.getElementById('btn-record-toggle');
-          const planetTap = () => { if (recBtn) recBtn.click(); };
+          // 惑星タップ＝REC／STOP（非表示の旧ボタンの click 経由ではなく、ハンドラを直接呼ぶ）
+          let planetPressTimer = null;
+          let planetSuppress = false;
+          const planetTap = () => {
+            if (planetSuppress) { planetSuppress = false; return; }
+            handleRecordToggle();
+          };
           stage.addEventListener('click', planetTap);
           stage.addEventListener('keydown', (e) => {
             if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); planetTap(); }
+          });
+          // 録音中の長押しで画面を暗くする（客席での使用を想定。タップで戻る）
+          stage.addEventListener('pointerdown', () => {
+            if (!state.isRecording) return;
+            planetPressTimer = setTimeout(() => {
+              planetSuppress = true;
+              const dl = document.getElementById('dim-layer');
+              if (dl) dl.hidden = false;
+              document.body.classList.add('stage-dim');
+            }, 650);
+          });
+          ['pointerup', 'pointerleave', 'pointercancel'].forEach((ev) => {
+            stage.addEventListener(ev, () => {
+              if (planetPressTimer) { clearTimeout(planetPressTimer); planetPressTimer = null; }
+            });
+          });
+          const dimLayerEl = document.getElementById('dim-layer');
+          if (dimLayerEl) dimLayerEl.addEventListener('click', () => {
+            dimLayerEl.hidden = true;
+            document.body.classList.remove('stage-dim');
           });
         }
 
@@ -7455,7 +7912,12 @@
         }
         galaxyTopRender();
         setTimeout(galaxyTopRender, 350);
-        setInterval(galaxyTopRender, 450);
+        // 常駐ポーリングはこの1本に統合する（隠れたタブでは回さない）
+        setInterval(() => {
+          if (document.hidden) return;
+          galaxyTopRender();
+          for (const f of uiTickers) { try { f(); } catch (_) {} }
+        }, 450);
       })();
 
       // =====================================================================
@@ -7538,16 +8000,11 @@
         const pslot = document.getElementById('hero-player-slot');
         function chipSync() {
           if (vDev) {
-            let t;
-            if (linkState.mode) {
-              let n = 1;
-              try { n = Math.max(1, linkPeersList().filter((p) => p.connected).length); } catch (_) {}
-              t = n + '台接続中';
-            } else if (state.deviceCount === 1) {
-              t = '1台・ひとり';
-            } else {
-              t = state.deviceCount + '台・' + (state.role ? linkRoleLabel(state.role) : '未選択');
-            }
+            // 値は「設定台数＋自分の役割」（例：2台・左／1台・SOLO）。接続台数の表示はピル側に寄せる
+            const roleShort = state.deviceCount === 1
+              ? 'SOLO'
+              : (state.role === 'L' ? '左' : state.role === 'R' ? '右' : state.role === 'FRONT' ? '正面' : state.role === 'VIDEO' ? '動画' : '未選択');
+            const t = `${state.deviceCount}台・${roleShort}`;
             if (vDev.textContent !== t) vDev.textContent = t;
           }
           if (vPlace) {
@@ -7565,16 +8022,25 @@
           }
         }
         chipSync();
-        setInterval(chipSync, 400);
+        // ポーリングは銀河トップの interval に統合済み（uiTickers経由）
+        uiTickers.push(chipSync);
       })();
 
       // 初期セットアップ実行
       applyTheme();
+      // テイクの保存領域は永続化を要求する（ブラウザに消されにくくする）
+      try { if (navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist(); } catch (_) {}
       renderDeviceRoles();
       updateVideoUI();
       renderBookmarks();
       renderStudioTakeTitle();
       renderSavedTakes();
+      // 途中で落ちた録音のドラフトが残っていたら知らせる（未完成テイクとして復旧できる）
+      idbStore.all().then((recs) => {
+        if (recs.some((r) => r.draft)) {
+          showToast('未完成のテイクが残っています。「保存する」画面で確認できます', 6000);
+        }
+      }).catch(() => {});
       syncAlignUI();
       switchTab('capture');
       renderFirefly();
