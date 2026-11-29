@@ -141,19 +141,18 @@
     .score-river--setup{position:fixed;inset:0;}
     .score-river--viewer{position:absolute;inset:0;}
     .score-river-band{
-      position:absolute;left:0;right:0;top:46%;height:120px;
+      position:absolute;left:0;right:0;top:46%;height:148px;
       transform:translateY(-50%);
     }
     .score-river--viewer .score-river-band{top:50%;}
     .score-river-track{
-      display:flex;width:max-content;height:120px;
-      animation:scoreRiverFlow 16s linear infinite;
+      display:flex;width:max-content;height:148px;align-items:center;
+      animation:scoreRiverFlow 52s linear infinite;
       will-change:transform;
     }
-    .score-river-tile{width:390px;height:120px;flex:0 0 390px;display:block;}
     @keyframes scoreRiverFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     .score-river-glow-path{
-      position:absolute;left:0;top:0;width:100%;height:120px;
+      position:absolute;left:0;top:0;width:100%;height:148px;
       opacity:0;will-change:transform,opacity;
       animation:scoreRiverGlow 6.5s ease-in-out infinite;
     }
@@ -164,22 +163,22 @@
       100%{transform:translateX(104%);opacity:0}
     }
     .score-river-glow{
-      position:absolute;left:0;top:14px;width:190px;height:92px;border-radius:50%;
+      position:absolute;left:0;top:16px;width:210px;height:112px;border-radius:50%;
       background:radial-gradient(ellipse at center,rgba(182,255,46,.30) 0%,rgba(182,255,46,.11) 42%,rgba(182,255,46,0) 70%);
     }
     .score-river-reflections{
-      position:absolute;left:72px;top:76px;width:76px;height:42px;
+      position:absolute;left:80px;top:131px;width:76px;height:15px;
     }
     .score-river-reflections i{
       position:absolute;top:0;display:block;width:2px;border-radius:9999px;
       background:linear-gradient(180deg,rgba(182,255,46,.52),rgba(182,255,46,0));
     }
-    .score-river-reflections i:nth-child(1){left:4px;height:30px;opacity:.30}
-    .score-river-reflections i:nth-child(2){left:22px;height:40px;opacity:.48}
-    .score-river-reflections i:nth-child(3){left:40px;height:34px;opacity:.38}
-    .score-river-reflections i:nth-child(4){left:58px;height:24px;opacity:.26}
+    .score-river-reflections i:nth-child(1){left:4px;height:10px;opacity:.30}
+    .score-river-reflections i:nth-child(2){left:22px;height:14px;opacity:.48}
+    .score-river-reflections i:nth-child(3){left:40px;height:12px;opacity:.38}
+    .score-river-reflections i:nth-child(4){left:58px;height:9px;opacity:.26}
     .score-river-merge-path{
-      position:absolute;left:0;top:0;width:100%;height:120px;
+      position:absolute;left:0;top:0;width:100%;height:148px;
       opacity:0;will-change:transform,opacity;
     }
     .score-river-merge-path .score-river-glow{
@@ -450,6 +449,82 @@
       to{transform:translate(-50%,-50%) scale(7);opacity:0;}
     }
     @media (prefers-reduced-motion: reduce){ .river-ripple{display:none;} }
+
+    /* === 実写真の旅（Wikimedia Commons・PD/CC） === */
+    .journey-frame{
+      flex:0 0 auto;width:196px;height:118px;margin:0 14px 0 0;position:relative;
+      border-radius:10px;overflow:hidden;border:1px solid rgba(245,240,223,.20);
+      box-shadow:0 8px 22px rgba(0,0,0,.42);background:#0a0f1e;
+    }
+    .journey-frame img{
+      width:100%;height:100%;object-fit:cover;display:block;
+      filter:grayscale(.85) contrast(1.06) brightness(.8);opacity:.62;
+    }
+    .journey-cap{
+      position:absolute;left:6px;bottom:6px;z-index:1;
+      font-size:9px;font-weight:600;letter-spacing:.22em;color:rgba(245,240,223,.94);
+      background:linear-gradient(90deg,rgba(5,8,16,.58),rgba(5,8,16,0));
+      padding:2px 10px 2px 3px;border-radius:4px;text-shadow:0 1px 5px rgba(0,0,0,.85);
+      font-family:'Inter','Noto Sans JP',sans-serif;white-space:nowrap;
+    }
+    .score-river--viewer .journey-frame{opacity:.55;}
+    .score-river--viewer .journey-frame img{opacity:.42;}
+
+    /* === 左スタートの非対称化（基本は左ページから） === */
+    .spread-page{position:relative;}
+    .spread-page--left{
+      flex:1.14 1 0;z-index:2;margin-right:-7px;padding-right:19px;
+    }
+    .spread-page--right{
+      flex:.86 1 0;z-index:1;padding-left:17px;filter:saturate(.82) brightness(.965);
+      background-image:
+        radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),
+        repeating-linear-gradient(0deg,rgba(38,51,84,.028) 0,rgba(38,51,84,.028) 1px,transparent 1px,transparent 3px),
+        repeating-linear-gradient(90deg,rgba(38,51,84,.02) 0,rgba(38,51,84,.02) 1px,transparent 1px,transparent 4px),
+        linear-gradient(168deg,#f3eddb 0%,#e9e1cb 52%,#ddd2b4 100%);
+    }
+    .spread-seam{position:relative;z-index:3;}
+    .spread-page--right .spread-page-head{font-size:11px;letter-spacing:.12em;color:#3a4763;}
+    .spread-step{
+      position:absolute;top:8px;right:10px;width:17px;height:17px;border-radius:50%;
+      background:#b6ff2e;color:#0a0f1e;font-size:10px;font-weight:800;line-height:1;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 0 10px rgba(182,255,46,.45);
+      font-family:'Inter','Noto Sans JP',sans-serif;
+    }
+    .spread-start-note{
+      text-align:center;font-size:9px;font-weight:700;letter-spacing:.2em;color:#5c7200;margin-top:-3px;
+    }
+    .spread-page--right .spread-action{
+      min-height:44px;font-size:12px;font-weight:700;
+      background:linear-gradient(180deg,#232c47,#131a2c);
+      border-color:rgba(226,232,240,.22);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(10,15,30,.3);
+    }
+    .spread-flow{
+      display:flex;align-items:center;width:100%;max-width:560px;margin-top:12px;padding:0 14%;
+    }
+    .spread-flow-line{
+      flex:1 1 auto;height:2px;border-radius:9999px;
+      background:linear-gradient(90deg,rgba(182,255,46,.45),rgba(182,255,46,.45)) no-repeat,rgba(182,255,46,.12);
+      background-size:110px 100%,100% 100%;background-position:-110px 0,0 0;
+      animation:spreadFlowDash 2.8s ease-in-out infinite;
+    }
+    @keyframes spreadFlowDash{
+      0%{background-position:-110px 0,0 0;}
+      65%,100%{background-position:calc(100% + 110px) 0,0 0;}
+    }
+    .spread-flow-arrow{
+      flex:0 0 auto;margin-left:5px;width:0;height:0;
+      border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;
+      border-left:6px solid rgba(182,255,46,.8);
+    }
+    @media (max-width:380px){
+      .spread-room-input{font-size:24px;letter-spacing:.2em;text-indent:.2em;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .spread-flow-line{animation:none;}
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
@@ -496,7 +571,9 @@
 
         <!-- 左ページ（親機・ホスト） -->
         <section class="spread-page spread-page--left" aria-label="左ページで始める（親機）">
+          <span class="spread-step" aria-hidden="true">1</span>
           <div class="spread-page-head">左ページではじめる</div>
+          <div class="spread-start-note">基本はここからスタート</div>
 
           <label for="pdfFileInput" id="pdfDropLabel" class="spread-drop group">
             <svg class="w-6 h-6 spread-drop-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
@@ -520,6 +597,7 @@
 
         <!-- 右ページ（子機・クライアント） -->
         <section class="spread-page spread-page--right" aria-label="右ページでつなぐ（子機）">
+          <span class="spread-step" aria-hidden="true">2</span>
           <div class="spread-page-head">右ページでつなぐ</div>
 
           <label for="roomIdInput" class="spread-room-label">4桁のルーム番号</label>
@@ -527,7 +605,7 @@
             class="spread-room-input" aria-label="4桁のルーム番号" />
 
           <p class="spread-page-note">
-            親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・表紙ズレ・赤ペン書き込みが自動で同期されます。
+            招待された人は、親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・表紙ズレ・赤ペン書き込みが自動で同期されます。
           </p>
 
           <button id="btnJoinClient" type="button" class="spread-action">
@@ -536,9 +614,11 @@
         </section>
       </div>
 
+      <div class="spread-flow" aria-hidden="true"><span class="spread-flow-line"></span><span class="spread-flow-arrow"></span></div>
+
       <div class="spread-labels" aria-hidden="true">
-        <span>親機 — スコアをひらく</span>
-        <span>子機 — 番号でつなぐ</span>
+        <span>1 ひらく — 親機</span>
+        <span>2 つなぐ — 子機</span>
       </div>
 
       <!-- 副次操作：静かな1行 -->
@@ -1982,96 +2062,32 @@
     }
 
 
-    // ==================== Score River（案11：世界の名所を巡る旅の川） ====================
-    function buildRiverTileSvg() {
-      const ink = 'rgba(245,240,223,.45)';
-      const inkSoft = 'rgba(245,240,223,.32)';
-      const inkLine = 'rgba(245,240,223,.55)';
+    // ==================== Score River（案11：世界の名所を巡る旅・実写真） ====================
+    // 写真は全て Wikimedia Commons の実写真（PD / CC）。ファイル名とライセンスは title に明記。
+    const JOURNEY_SCENES = [
+      { cap: '富士山', file: 'Mount%20Fuji%20from%20Lake%20Sai.jpg', credit: 'Mount Fuji from Lake Sai — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: '五重塔', file: 'Horyu-ji%20Kondo%20and%20Five-story%20Pagoda%202022.jpg', credit: 'Horyu-ji Kondo and Five-story Pagoda 2022 — CC0, Wikimedia Commons' },
+      { cap: '厳島', file: 'Itsukushima-jinja%20torii%20at%20sunset%2C%20Miyajima%2C%20Japan%2C%2020240816%201812%204144.jpg', credit: 'Itsukushima-jinja torii at sunset — CC BY 4.0, Wikimedia Commons' },
+      { cap: 'ロンドン', file: 'Big%20Ben%20at%20sunset%20-%202014-10-27%2017-30.jpg', credit: 'Big Ben at sunset — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: 'パリ', file: 'Eiffel%20Tower%20and%20Pont%20Alexandre%20III%20at%20night.jpg', credit: 'Eiffel Tower and Pont Alexandre III at night — CC BY 2.0, Wikimedia Commons' },
+      { cap: 'ローマ', file: 'Colosseum%20in%20Rome%2C%20Italy%20-%20April%202007.jpg', credit: 'Colosseum in Rome, April 2007 — CC BY-SA 2.5, Wikimedia Commons' },
+      { cap: 'ニューヨーク', file: 'Statue%20of%20Liberty%2C%20NY.jpg', credit: 'Statue of Liberty, NY — CC BY 2.0, Wikimedia Commons' },
+      { cap: 'シドニー', file: 'Sydney%20Opera%20House%20-%20Dec%202008.jpg', credit: 'Sydney Opera House, Dec 2008 — CC BY-SA 3.0, Wikimedia Commons' },
+      { cap: 'アーグラ', file: 'Taj%20Mahal%2C%20Agra%2C%20India%20edit2.jpg', credit: 'Taj Mahal, Agra, India — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: 'ギザ', file: 'All%20Gizah%20Pyramids.jpg', credit: 'All Gizah Pyramids — CC BY-SA 2.0, Wikimedia Commons' }
+    ];
 
-      // 富士山（対称の稜線＋雪線＋桜の枝）— 旅の出発点
-      const fuji = `<path d="M4 85 L26 41 Q32 34 38 41 L60 85 Z" fill="${ink}"/>`
-        + `<path d="M24.5 43.5 Q28 38.5 32 41.5 Q36 38.5 39.5 43.5" fill="none" stroke="rgba(245,240,223,.85)" stroke-width="1.7"/>`
-        + `<path d="M1 15 Q9 18 15 26" fill="none" stroke="${inkLine}" stroke-width="1.4"/>`
-        + `<g fill="rgba(245,240,223,.65)"><circle cx="5.5" cy="16" r="2"/><circle cx="11.5" cy="20" r="2.3"/><circle cx="15.5" cy="26" r="1.8"/></g>`;
-
-      // 五重塔（屋根を5段重ねる）
-      let pagoda = `<line x1="79" y1="85" x2="79" y2="29" stroke="${inkLine}" stroke-width="1.3"/>`;
-      for (let i = 0; i < 5; i++) {
-        const w = 27 - i * 3.6, y = 85 - i * 11, cx = 79;
-        pagoda += `<polygon points="${cx - w / 2},${y} ${cx + w / 2},${y} ${cx + w / 2 - 3},${y - 3.6} ${cx - w / 2 + 3},${y - 3.6}" fill="${ink}"/>`;
-        if (i < 4) pagoda += `<rect x="${cx - 3}" y="${y - 10.8}" width="6" height="7.2" fill="${inkSoft}"/>`;
-      }
-      pagoda += `<circle cx="79" cy="26.5" r="1.6" fill="${inkLine}"/>`;
-
-      // 鳥居
-      const torii = `<path d="M96.5 49.5 Q109 45 121.5 49.5 L120.5 54 Q109 50 97.5 54 Z" fill="${ink}"/>`
-        + `<rect x="98.5" y="63" width="21" height="2.8" fill="${ink}"/>`
-        + `<rect x="101" y="53" width="3.2" height="32" fill="${ink}"/>`
-        + `<rect x="113.8" y="53" width="3.2" height="32" fill="${ink}"/>`
-        + `<rect x="107.8" y="53" width="2.4" height="10" fill="${inkSoft}"/>`;
-
-      // ビッグベン（時計の四角＋尖塔）
-      const bigben = `<rect x="124.5" y="64" width="7" height="21" fill="${inkSoft}"/>`
-        + `<rect x="131" y="34" width="12" height="51" fill="${ink}"/>`
-        + `<polygon points="129.5,34 137,19 144.5,34" fill="${ink}"/>`
-        + `<line x1="137" y1="19" x2="137" y2="14.5" stroke="${inkLine}" stroke-width="1.3"/>`
-        + `<circle cx="137" cy="45" r="4.7" fill="rgba(5,8,16,.6)" stroke="${inkLine}" stroke-width="1.5"/>`
-        + `<path d="M137 45 L137 41.6 M137 45 L140 46.4" stroke="${inkLine}" stroke-width="1.1" fill="none"/>`
-        + `<rect x="134.2" y="58" width="5.6" height="9" fill="rgba(5,8,16,.35)"/>`;
-
-      // エッフェル塔（A型の脚＋横桁）
-      const eiffel = `<g fill="none" stroke="${inkLine}" stroke-width="2"><path d="M156 85 Q163 55 167.5 31"/><path d="M184 85 Q177 55 172.5 31"/></g>`
-        + `<path d="M159 85 Q170 66 181 85" fill="none" stroke="${inkLine}" stroke-width="1.5"/>`
-        + `<g stroke="${inkLine}" stroke-width="1.6"><line x1="161.5" y1="62" x2="178.5" y2="62"/><line x1="165" y1="44" x2="175" y2="44"/></g>`
-        + `<line x1="170" y1="31" x2="170" y2="23" stroke="${inkLine}" stroke-width="1.6"/>`
-        + `<path d="M165.5 31 Q170 26.5 174.5 31" fill="none" stroke="${inkLine}" stroke-width="1.4"/>`;
-
-      // コロッセオ（アーチの列）
-      let arches = '';
-      [196, 206, 216, 225].forEach((x) => { arches += `<path d="M${x} 71 v-5.4 a2.4 2.8 0 0 1 4.8 0 V71" fill="none" stroke="rgba(5,8,16,.5)" stroke-width="1.3"/>`; });
-      [199, 209, 219].forEach((x) => { arches += `<path d="M${x} 82.5 v-5 a2.2 2.6 0 0 1 4.4 0 v5" fill="none" stroke="rgba(5,8,16,.45)" stroke-width="1.2"/>`; });
-      const colosseum = `<path d="M190 85 L190 59 Q209 49 228 57 L230 63 L230 85 Z" fill="${ink}"/>` + arches;
-
-      // 自由の女神（王冠の棘＋掲げた松明の腕）
-      let crown = '';
-      [-2, -1, 0, 1, 2].forEach((k) => { const a = k * 0.42; crown += `<line x1="248" y1="43.5" x2="${(248 + Math.sin(a) * 6.2).toFixed(1)}" y2="${(43.5 - Math.cos(a) * 6.2).toFixed(1)}" stroke="${inkLine}" stroke-width="1.2"/>`; });
-      const liberty = `<polygon points="242,85 245.5,53 250.5,53 254,85" fill="${ink}"/>`
-        + `<line x1="251.5" y1="55" x2="258" y2="38.5" stroke="${inkLine}" stroke-width="2.2"/>`
-        + `<circle cx="258.6" cy="35" r="2.1" fill="rgba(245,240,223,.8)"/>`
-        + `<circle cx="248" cy="48" r="3.4" fill="${ink}"/>` + crown
-        + `<rect x="239.3" y="57" width="4" height="6" fill="${inkSoft}" transform="rotate(18 241.3 60)"/>`;
-
-      // オペラハウス（貝殻の帆）
-      const opera = `<rect x="263" y="82.4" width="44" height="3" fill="${inkSoft}"/>`
-        + `<path d="M265 83 Q266 58 280 49 Q278 68 283 83 Z" fill="${ink}"/>`
-        + `<path d="M279 83 Q283 50 299 41 Q295 66 301 83 Z" fill="${ink}"/>`
-        + `<path d="M295 83 Q299 61 307 56 Q304 70 306.5 83 Z" fill="${ink}"/>`;
-
-      // タージ・マハル（大ドーム＋4本のミナレット）
-      const taj = [311, 346.4].map((x) => `<rect x="${x}" y="54" width="2.6" height="31" fill="${ink}"/><path d="M${x - 0.7} 54 a2 2.4 0 0 1 4 0 Z" fill="${ink}"/>`).join('')
-        + `<rect x="315" y="82" width="30" height="3.4" fill="${inkSoft}"/>`
-        + `<rect x="316" y="68" width="5" height="14" fill="${inkSoft}"/><rect x="339" y="68" width="5" height="14" fill="${inkSoft}"/>`
-        + `<path d="M321 82 L321 63 Q330 45 339 63 L339 82 Z" fill="${ink}"/>`
-        + `<line x1="330" y1="45" x2="330" y2="39" stroke="${inkLine}" stroke-width="1.3"/><circle cx="330" cy="37.4" r="1.4" fill="${inkLine}"/>`;
-
-      // ピラミッド（大＋小）
-      const pyramids = `<polygon points="353,85 367,55 381,85" fill="${ink}"/>`
-        + `<polygon points="375,85 384,67 389.5,85" fill="${inkSoft}"/>`
-        + `<path d="M367 55 L360.5 85" stroke="rgba(5,8,16,.35)" stroke-width="1.2"/>`;
-
-      // 地平線（両端は同じ高さ・水平で継ぎ目ゼロ）と水面の反射
-      const horizon = `<path d="M0 85 C60 82 120 88 195 85 C270 82 330 88 390 85" fill="none" stroke="rgba(245,240,223,.30)" stroke-width="1"/>`;
-      const reflections = `<g fill="none" stroke="rgba(245,240,223,.07)" stroke-width="1"><path d="M12 110 C70 106 110 106 160 110"/><path d="M205 113 C250 110 290 110 335 113"/></g>`;
-
-      return `<svg class="score-river-tile" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">`
-        + horizon + fuji + pagoda + torii + bigben + eiffel + colosseum + liberty + opera + taj + pyramids + reflections
-        + `</svg>`;
+    function buildJourneySet() {
+      return JOURNEY_SCENES.map((scene) => {
+        const src = `https://commons.wikimedia.org/wiki/Special:FilePath/${scene.file}?width=640`;
+        return `<figure class="journey-frame"><img src="${src}" alt="${scene.cap}" title="${scene.credit}" loading="eager" decoding="async" onerror="this.closest('.journey-frame').style.display='none'"><figcaption class="journey-cap">${scene.cap}</figcaption></figure>`;
+      }).join('');
     }
 
     function buildScoreRivers() {
-      const tile = buildRiverTileSvg();
+      const set = buildJourneySet();
       document.querySelectorAll('.score-river-track').forEach((track) => {
-        track.innerHTML = Array(8).fill(tile).join('');
+        track.innerHTML = set + set;
       });
     }
 
@@ -2085,7 +2101,7 @@
         track.style.animation = 'none';
         void track.offsetWidth;
         track.style.animation = '';
-        track.style.animationDelay = `${-((elapsed % 16000) / 1000)}s`;
+        track.style.animationDelay = `${-((elapsed % 52000) / 1000)}s`;
       });
     }
 
