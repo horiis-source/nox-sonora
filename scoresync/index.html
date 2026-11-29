@@ -103,11 +103,6 @@
     }
 
     /* === SONORA INTELLIGENCE texture === */
-    .metal-title{
-      background:linear-gradient(180deg,#f8fafc 0%,#e2e8f0 30%,#94a3b8 52%,#f1f5f9 72%,#64748b 100%);
-      -webkit-background-clip:text;background-clip:text;color:transparent;
-      letter-spacing:-0.02em;
-    }
     .btn-gloss{
       box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 18px rgba(0,0,0,.28),0 4px 16px rgba(0,0,0,.38) !important;
       border:1px solid rgba(182,255,46,.35) !important;
@@ -118,15 +113,96 @@
       border-color:rgba(226,232,240,.14) !important;
     }
     .sonora-panel{
-      background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,0) 42%),#0a0f1e !important;
-      border-color:rgba(226,232,240,.10) !important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 30px rgba(0,0,0,.35) !important;
+      background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 42%),rgba(10,15,30,.86) !important;
+      border-color:rgba(226,232,240,.13) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.42) !important;
+      backdrop-filter:blur(3px);
+      -webkit-backdrop-filter:blur(3px);
     }
-    .fireflies{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
-    .fireflies i{position:absolute;display:block;width:4px;height:4px;border-radius:9999px;background:#b6ff2e;box-shadow:0 0 8px 2px rgba(182,255,46,.55);opacity:.15;animation:ffDrift 9s ease-in-out infinite alternate,ffBlink 3.4s ease-in-out infinite}
-    @keyframes ffDrift{from{transform:translate(0,0)}to{transform:translate(18px,-26px)}}
-    @keyframes ffBlink{0%,100%{opacity:.08}45%{opacity:.95}60%{opacity:.25}}
     .logo-disc{position:relative;overflow:hidden;background:radial-gradient(circle at 35% 30%,#16233f,#0a0f1e 68%) !important;border-color:rgba(182,255,46,.35) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 18px rgba(182,255,46,.12)}
+
+    /* === Score River (案11) === */
+    .river-title{
+      font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif;
+      color:#f5f0df !important;
+      -webkit-text-fill-color:#f5f0df;
+      background:none;
+      letter-spacing:.28em;
+      font-weight:500;
+      font-size:clamp(.95rem,4.2vw,1.15rem);
+      text-align:center;
+      white-space:nowrap;
+    }
+    .score-river{
+      overflow:hidden;
+      pointer-events:none;
+      z-index:0;
+    }
+    .score-river--setup{position:fixed;inset:0;}
+    .score-river--viewer{position:absolute;inset:0;}
+    .score-river-band{
+      position:absolute;left:0;right:0;top:46%;height:120px;
+      transform:translateY(-50%);
+    }
+    .score-river--viewer .score-river-band{top:50%;}
+    .score-river-track{
+      display:flex;width:max-content;height:120px;
+      animation:scoreRiverFlow 16s linear infinite;
+      will-change:transform;
+    }
+    .score-river-tile{width:390px;height:120px;flex:0 0 390px;display:block;}
+    @keyframes scoreRiverFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    .score-river-glow-path{
+      position:absolute;left:0;top:0;width:100%;height:120px;
+      opacity:0;will-change:transform,opacity;
+      animation:scoreRiverGlow 6.5s ease-in-out infinite;
+    }
+    @keyframes scoreRiverGlow{
+      0%{transform:translateX(-18%);opacity:0}
+      12%{opacity:.82}
+      88%{opacity:.82}
+      100%{transform:translateX(104%);opacity:0}
+    }
+    .score-river-glow{
+      position:absolute;left:0;top:14px;width:190px;height:92px;border-radius:50%;
+      background:radial-gradient(ellipse at center,rgba(182,255,46,.30) 0%,rgba(182,255,46,.11) 42%,rgba(182,255,46,0) 70%);
+    }
+    .score-river-reflections{
+      position:absolute;left:72px;top:76px;width:76px;height:42px;
+    }
+    .score-river-reflections i{
+      position:absolute;top:0;display:block;width:2px;border-radius:9999px;
+      background:linear-gradient(180deg,rgba(182,255,46,.52),rgba(182,255,46,0));
+    }
+    .score-river-reflections i:nth-child(1){left:4px;height:30px;opacity:.30}
+    .score-river-reflections i:nth-child(2){left:22px;height:40px;opacity:.48}
+    .score-river-reflections i:nth-child(3){left:40px;height:34px;opacity:.38}
+    .score-river-reflections i:nth-child(4){left:58px;height:24px;opacity:.26}
+    .score-river-merge-path{
+      position:absolute;left:0;top:0;width:100%;height:120px;
+      opacity:0;will-change:transform,opacity;
+    }
+    .score-river-merge-path .score-river-glow{
+      background:radial-gradient(ellipse at center,rgba(182,255,46,.46) 0%,rgba(182,255,46,.16) 44%,rgba(182,255,46,0) 72%);
+    }
+    .score-river.is-merging .score-river-merge-path{animation:scoreRiverMerge .85s linear 1;}
+    @keyframes scoreRiverMerge{
+      0%{transform:translateX(-18%);opacity:0}
+      14%{opacity:1}
+      86%{opacity:1}
+      100%{transform:translateX(104%);opacity:0}
+    }
+    #setupScreen.hidden .score-river-track,
+    #setupScreen.hidden .score-river-glow-path,
+    #viewerScreen.hidden .score-river-track,
+    #viewerScreen.hidden .score-river-glow-path{animation-play-state:paused;}
+    #canvasViewport > #singlePageWrapper,
+    #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}
+    #splitSimWrapper{background:transparent !important;}
+    @media (prefers-reduced-motion: reduce){
+      .score-river-track,.score-river-glow-path,.score-river.is-merging .score-river-merge-path{animation:none !important;}
+      .score-river-glow-path{opacity:.35;}
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
@@ -147,7 +223,12 @@
     style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(1rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
 
 
-    <div class="fireflies" aria-hidden="true"><i style="left:8%;top:18%;animation-delay:0s"></i><i style="left:18%;top:64%;animation-delay:.7s;width:3px;height:3px"></i><i style="left:32%;top:12%;animation-delay:1.3s"></i><i style="left:47%;top:78%;animation-delay:.4s;width:3px;height:3px"></i><i style="left:58%;top:22%;animation-delay:1.9s"></i><i style="left:71%;top:58%;animation-delay:1.1s;width:3px;height:3px"></i><i style="left:84%;top:16%;animation-delay:2.4s"></i><i style="left:92%;top:70%;animation-delay:.9s;width:3px;height:3px"></i><i style="left:12%;top:38%;animation-delay:2.8s;width:3px;height:3px"></i><i style="left:66%;top:84%;animation-delay:1.6s"></i><i style="left:40%;top:44%;animation-delay:3.1s;width:3px;height:3px"></i><i style="left:88%;top:42%;animation-delay:.2s"></i></div>
+    <div id="setupRiver" class="score-river score-river--setup" aria-hidden="true">
+      <div class="score-river-band">
+        <div class="score-river-track"></div>
+        <div class="score-river-glow-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
+      </div>
+    </div>
     <!-- ヘッダー -->
     <header class="relative z-10 w-full max-w-4xl flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-800/90">
       <div class="flex items-center gap-3 min-w-0">
@@ -158,10 +239,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
-            <h1 class="metal-title text-lg sm:text-xl font-extrabold tracking-tight truncate">ScoreSync</h1>
+            <h1 class="river-title">ScoreSync</h1>
             <span class="text-[10px] font-bold tracking-wider text-lime-300 px-2 py-0.5 rounded-full bg-lime-500/15 border border-lime-500/30 shrink-0">DUAL SPREAD</span>
           </div>
-          <p class="text-xs text-slate-400 truncate">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
+          <p class="text-xs text-slate-400 leading-relaxed">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
         </div>
       </div>
 
@@ -616,6 +697,13 @@
 
     <!-- 中央スコア表示エリア（ボタン・バー・余白を排した極限のフルスクリーン表示） -->
     <main id="canvasViewport" class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden touch-pan-y">
+      <div id="viewerRiver" class="score-river score-river--viewer" aria-hidden="true">
+        <div class="score-river-band">
+          <div class="score-river-track"></div>
+          <div class="score-river-glow-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
+          <div class="score-river-merge-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
+        </div>
+      </div>
       <!-- 1画面モード用 キャンバス＋書き込みレイヤー -->
       <div id="singlePageWrapper" class="relative flex items-center justify-center w-full h-full">
         <div id="singleCanvasContainer" class="relative flex items-center justify-center">
@@ -717,6 +805,8 @@
     const els = {
       setupScreen: document.getElementById('setupScreen'),
       viewerScreen: document.getElementById('viewerScreen'),
+      setupRiver: document.getElementById('setupRiver'),
+      viewerRiver: document.getElementById('viewerRiver'),
       dropZoneOverlay: document.getElementById('dropZoneOverlay'),
       pdfDropLabel: document.getElementById('pdfDropLabel'),
       pdfFileInput: document.getElementById('pdfFileInput'),
@@ -1687,6 +1777,76 @@
       els.singlePageWrapper.style.transform = `translate(${state.offsetX}px, ${state.offsetY}px)`;
     }
 
+
+    // ==================== Score River（案11：自作SVGの譜面の川） ====================
+    function buildRiverTileSvg() {
+      const staff = [-16, -8, 0, 8, 16].map((o) => `<path d="M0 ${56 + o} C50 ${56 + o} 75 ${40 + o} 125 ${46 + o} C170 ${51 + o} 195 ${66 + o} 245 ${64 + o} C295 ${62 + o} 330 ${56 + o} 390 ${56 + o}"/>`).join('');
+      const group1 = [[35, 49, 88], [75, 34, 84], [115, 26, 82], [155, 41, 90]];
+      const group2 = [[205, 40, 98], [245, 44, 100], [285, 49, 102], [325, 49, 98]];
+      const notesFor = (group) => group.map(([cx, cy]) => `<ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="4.4" transform="rotate(-16 ${cx} ${cy})"/>`).join('');
+      const stemsFor = (group) => group.map(([cx, cy, endY]) => `<line x1="${cx - 6}" y1="${cy + 1}" x2="${cx - 6}" y2="${endY}"/>`).join('');
+      const beamFor = (group) => {
+        const top = group.map(([cx, , endY]) => `${cx - 6},${endY}`).join(' ');
+        const bottom = group.slice().reverse().map(([cx, , endY]) => `${cx - 6},${endY + 6}`).join(' ');
+        return `<polygon points="${top} ${bottom}"/>`;
+      };
+      return `<svg class="score-river-tile" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">`
+        + `<g fill="none" stroke="rgba(245,240,223,.32)" stroke-width="1">${staff}</g>`
+        + `<g fill="none" stroke="rgba(245,240,223,.15)" stroke-width="1"><path d="M184 46 C182 56 182 66 185 78"/><path d="M370 41 C368 52 368 63 371 73"/></g>`
+        + `<g fill="none" stroke="rgba(245,240,223,.07)" stroke-width="1"><path d="M12 110 C70 106 110 106 160 110"/><path d="M205 113 C250 110 290 110 335 113"/></g>`
+        + `<g stroke="rgba(245,240,223,.55)" stroke-width="1.6">${stemsFor(group1)}${stemsFor(group2)}</g>`
+        + `<g fill="rgba(245,240,223,.55)">${beamFor(group1)}${beamFor(group2)}</g>`
+        + `<g fill="rgba(245,240,223,.62)">${notesFor(group1)}${notesFor(group2)}</g>`
+        + `</svg>`;
+    }
+
+    function buildScoreRivers() {
+      const tile = buildRiverTileSvg();
+      document.querySelectorAll('.score-river-track').forEach((track) => {
+        track.innerHTML = Array(8).fill(tile).join('');
+      });
+    }
+
+    let riverMergeTimer = null;
+    let riverMergeTimeout = null;
+
+    function applyRiverPhase(root, startAt) {
+      if (!root) return;
+      const elapsed = Math.max(0, Date.now() - startAt);
+      root.querySelectorAll('.score-river-track').forEach((track) => {
+        track.style.animation = 'none';
+        void track.offsetWidth;
+        track.style.animation = '';
+        track.style.animationDelay = `${-((elapsed % 16000) / 1000)}s`;
+      });
+    }
+
+    function scheduleRiverMerge(startAt) {
+      if (!els.viewerRiver) return;
+      const parsed = Number(startAt);
+      if (!Number.isFinite(parsed)) return;
+      if (riverMergeTimeout) clearTimeout(riverMergeTimeout);
+      const run = () => {
+        applyRiverPhase(els.viewerRiver, parsed);
+        const elapsed = Math.max(0, Date.now() - parsed);
+        const mergePath = els.viewerRiver.querySelector('.score-river-merge-path');
+        if (mergePath) mergePath.style.animationDelay = elapsed > 0 && elapsed < 850 ? `${-(elapsed / 1000)}s` : '0s';
+        els.viewerRiver.classList.remove('is-merging');
+        void els.viewerRiver.offsetWidth;
+        els.viewerRiver.classList.add('is-merging');
+        if (riverMergeTimer) clearTimeout(riverMergeTimer);
+        riverMergeTimer = setTimeout(() => {
+          els.viewerRiver.classList.remove('is-merging');
+          if (mergePath) mergePath.style.animationDelay = '0s';
+        }, Math.max(60, 850 - elapsed));
+      };
+      const delay = parsed - Date.now();
+      if (delay > 0) riverMergeTimeout = setTimeout(run, delay);
+      else run();
+    }
+
+    buildScoreRivers();
+
     // ==================== WebRTC (PeerJS) P2P通信 ====================
     const PEER_PREFIX = 'scoresync-stage-v2-';
 
@@ -1887,6 +2047,12 @@
         els.pairStatusText.textContent = '右ページ端末と接続しました！';
         startPingMonitor();
 
+        if (role === 'host') {
+          const riverStartAt = Date.now();
+          try { conn.send({ type: 'SYNC_RIVER', startAt: riverStartAt }); } catch (err) { console.warn('Score River同期送信エラー:', err); }
+          scheduleRiverMerge(riverStartAt);
+        }
+
         if (state.localBattery) {
           sendPeerMessage({ type: 'BATTERY_STATUS', battery: state.localBattery });
         }
@@ -1916,6 +2082,10 @@
 
           case 'BATTERY_STATUS':
             updateRemoteBatteryUI(msg.battery);
+            break;
+
+          case 'SYNC_RIVER':
+            if (typeof msg.startAt === 'number') scheduleRiverMerge(msg.startAt);
             break;
 
           case 'PDF_META':
