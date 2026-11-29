@@ -2411,7 +2411,7 @@
             <button
               type="button"
               id="btn-ab-repeat"
-              class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech border border-white/15 bg-white/5 hover:bg-white/15 transition"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-mono-tech accent-pill"
             >
               しおり区間リピート：オフ
             </button>
@@ -2444,9 +2444,7 @@
             </span>
           </div>
           <p id="saved-takes-warn" role="status"></p>
-          <div id="saved-takes-list" class="flex flex-col gap-1.5">
-            <p class="text-[11px] text-[var(--text-muted)] m-0">録音すると、テイクはここに残ります</p>
-          </div>
+          <div id="saved-takes-list" class="flex flex-col gap-1.5"></div>
           <div id="delete-all-confirm">
             <p>この端末に保存したテイクを全て消します。元に戻せません。</p>
             <div class="flex gap-2">
@@ -3437,7 +3435,7 @@
           </button>
         `
           )
-          .join('') : '<p class="text-[11px] text-[var(--text-muted)] m-0">しおりはまだありません</p>';
+          .join('') : '';
 
         document.querySelectorAll('.jump-marker-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
@@ -4773,7 +4771,7 @@
         btn.textContent = state.abRepeat ? 'しおり区間リピート：オン' : 'しおり区間リピート：オフ';
         btn.className = state.abRepeat
           ? 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech font-semibold border btn-on'
-          : 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech border border-white/15 bg-white/5 hover:bg-white/15 transition';
+          : 'px-2.5 py-1 rounded-lg text-[11px] font-mono-tech accent-pill';
         showToast(state.abRepeat ? 'しおり区間のA-Bリピートを有効にしました' : 'A-Bリピートを解除しました');
       });
 
@@ -6202,10 +6200,7 @@
         if (delAllBtn) delAllBtn.style.display = recs.length ? '' : 'none';
         list.innerHTML = '';
         if (!recs.length) {
-          const p = document.createElement('p');
-          p.className = 'text-[11px] text-[var(--text-muted)] m-0';
-          p.textContent = '録音すると、テイクはここに残ります';
-          list.appendChild(p);
+          // 空の時は文を足さない（空状態の案内はテイク見出しの1文に集約）
           return;
         }
         recs.forEach((r) => {
