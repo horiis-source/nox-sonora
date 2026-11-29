@@ -693,6 +693,25 @@
             楽譜表示中に中央ダブルタップ等でメニューを開き、「ブックに送る」を押すと共有シートからブックへ保存できます。
           </p>
         </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-slate-300 mb-1">共有についてのご注意</div>
+          <p class="text-slate-400 leading-relaxed">
+            楽譜の共有は、権利者の許諾のある楽譜のみで行ってください。
+          </p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-slate-300 mb-1">背景写真のクレジット</div>
+          <p class="text-[10px] text-slate-500 leading-relaxed">
+            背景に流れる名所の写真は、すべて Wikimedia Commons の実写真（PD / CCライセンス）です。
+            富士山: “Mount Fuji from Lake Sai” CC BY-SA 4.0 ／ 五重塔: “Horyu-ji Kondo and Five-story Pagoda 2022” CC0 ／
+            厳島: “Itsukushima-jinja torii at sunset” CC BY 4.0 ／ ロンドン: “Big Ben at sunset” CC BY-SA 4.0 ／
+            パリ: “Eiffel Tower and Pont Alexandre III at night” CC BY 2.0 ／ ローマ: “Colosseum in Rome, Italy - April 2007” CC BY-SA 2.5 ／
+            ニューヨーク: “Statue of Liberty, NY” CC BY 2.0 ／ シドニー: “Sydney Opera House - Dec 2008” CC BY-SA 3.0 ／
+            アーグラ: “Taj Mahal, Agra, India edit2” CC BY-SA 4.0 ／ ギザ: “All Gizah Pyramids” CC BY-SA 2.0
+          </p>
+        </div>
       </div>
 
       <button id="btnConfirmBooksGuide" type="button" class="mt-5 w-full min-h-[44px] py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-extrabold text-sm transition">
@@ -728,6 +747,7 @@
       </button>
 
       <p id="pairStatusText" class="text-xs text-lime-300/90 animate-pulse">向こう岸の到着を待っています</p>
+      <p class="text-[11px] leading-relaxed text-slate-500 mt-2">つながらない時は、4桁番号が合っているか、両方の端末が同じWi-Fiにつながっているか確かめてみてください。</p>
     </div>
   </div>
 
@@ -1083,7 +1103,19 @@
       reconnectTimer: null,
       incomingChunks: [],
       incomingTotalChunks: 0,
-      incomingFileName: ''
+      incomingFileName: '',
+      incomingScoreKey: null,
+      incomingLastProgressAt: 0,
+      incomingStallTimer: null,
+      lastDrawnPage: null,
+      wakeLockWanted: false,
+      hostConflictRetries: 0,
+      clientJoinAttempts: 0,
+      clientJoinExhausted: false,
+      notFoundToastShown: false,
+      everConnected: false,
+      lowBatteryToastLocalShown: false,
+      lowBatteryToastRemoteShown: false
     };
 
     // ==================== DOM要素キャッシュ ====================
@@ -1217,6 +1249,16 @@
     };
 
     // ==================== トースト通知 & ローディング制御 ====================
+    // ユーザー／相手端末由来の文字列をHTMLへ埋め込む際のエスケープ
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function showToast(message, type = 'info') {
       const colors = {
         info: 'bg-slate-900/95 border-slate-700 text-slate-100',
@@ -1277,11 +1319,14 @@
     }
 
     // ==================== コントロールオーバーレイ開閉 ====================
+    const EXIT_BTN_DEFAULT_CLASS = 'min-h-[42px] px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 text-xs font-bold transition';
+
     function resetExitConfirmation() {
       state.exitArmed = false;
       els.exitConfirmHint.classList.add('hidden');
       els.btnCancelExit.classList.add('hidden');
       els.btnBackToSetup.textContent = '終了して戻る';
+      els.btnBackToSetup.className = EXIT_BTN_DEFAULT_CLASS;
     }
 
     function setControlOverlayOpen(open) {
@@ -1507,7 +1552,7 @@
             : '';
           btn.innerHTML = `
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${item.fileName}</div>
+              <div class="text-xs font-bold text-white truncate">${escapeHtml(item.fileName)}</div>
               <div class="text-[10px] text-slate-400">${item.totalPages || '?'} ページ${dateStr ? ` · ${dateStr}` : ''}</div>
             </div>
             <span class="text-xs font-bold text-lime-300 shrink-0">開く</span>
@@ -1582,7 +1627,10 @@
           els.localBatteryText.textContent = `${battery.charging ? '⚡' : ''}${pct}%`;
           if (pct <= 20 && !battery.charging) {
             els.localBatteryText.className = 'text-rose-400 font-bold animate-pulse';
-            showToast(`この端末のバッテリー残量が低下しています (${pct}%)`, 'warn');
+            if (!state.lowBatteryToastLocalShown) {
+              state.lowBatteryToastLocalShown = true;
+              showToast(`この端末のバッテリー残量が低下しています (${pct}%)`, 'warn');
+            }
           } else {
             els.localBatteryText.className = 'text-slate-200';
           }
@@ -1604,13 +1652,32 @@
       els.remoteBatteryText.textContent = `${remoteBat.charging ? '⚡' : ''}${remoteBat.level}%`;
       if (remoteBat.level <= 20 && !remoteBat.charging) {
         els.remoteBatteryText.className = 'text-rose-400 font-bold animate-pulse';
-        showToast(`相手端末のバッテリー残量が低下しています (${remoteBat.level}%)`, 'warn');
+        if (!state.lowBatteryToastRemoteShown) {
+          state.lowBatteryToastRemoteShown = true;
+          showToast(`相手端末のバッテリー残量が低下しています (${remoteBat.level}%)`, 'warn');
+        }
       } else {
         els.remoteBatteryText.className = 'text-slate-200';
       }
     }
 
     // ==================== Screen Wake Lock API ====================
+    function attachWakeLock(lock) {
+      state.wakeLock = lock;
+      els.btnWakeLock.classList.add('bg-lime-500/20', 'border-lime-500/50', 'text-lime-300');
+      lock.addEventListener('release', () => {
+        if (state.wakeLock === lock) state.wakeLock = null;
+        els.btnWakeLock.classList.remove('bg-lime-500/20', 'border-lime-500/50', 'text-lime-300');
+      });
+    }
+
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator) || !state.wakeLockWanted || state.wakeLock) return;
+      try {
+        attachWakeLock(await navigator.wakeLock.request('screen'));
+      } catch (_) {}
+    }
+
     async function requestWakeLock(silent = false) {
       if (!('wakeLock' in navigator)) {
         if (!silent) showToast('このブラウザはスリープ防止APIに非対応です', 'warn');
@@ -1618,21 +1685,25 @@
       }
       try {
         if (state.wakeLock) {
+          state.wakeLockWanted = false;
           await state.wakeLock.release();
           state.wakeLock = null;
           els.btnWakeLock.classList.remove('bg-lime-500/20', 'border-lime-500/50', 'text-lime-300');
           if (!silent) showToast('画面スリープ防止を解除しました', 'info');
           return;
         }
-        state.wakeLock = await navigator.wakeLock.request('screen');
-        els.btnWakeLock.classList.add('bg-lime-500/20', 'border-lime-500/50', 'text-lime-300');
-        if (!silent) showToast('画面スリープ防止をONにしました', 'success');
-        state.wakeLock.addEventListener('release', () => {
-          state.wakeLock = null;
-          els.btnWakeLock.classList.remove('bg-lime-500/20', 'border-lime-500/50', 'text-lime-300');
-        });
+        state.wakeLockWanted = true;
+        await acquireWakeLock();
+        if (state.wakeLock && !silent) showToast('画面スリープ防止をONにしました', 'success');
       } catch (_) {}
     }
+
+    // 画面が一度消えてWakeLockが自動解除されても、復帰時に希望が残っていれば取り直す
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        acquireWakeLock();
+      }
+    });
 
     // ==================== サンプル吹奏楽フルスコア生成 ====================
     async function generateSampleWindBandPdf() {
@@ -2047,6 +2118,17 @@
       }
     }
 
+    // 表示中の書き込みレイヤーだけを描き直す（PDF全体の再描画を避ける）
+    function redrawVisibleAnnotations() {
+      if (state.role === 'demo') {
+        const { leftPage, rightPage } = getSpreadPages(state.spreadIndex);
+        redrawAnnotationsForPage(leftPage, els.drawCanvasSimLeft);
+        redrawAnnotationsForPage(rightPage, els.drawCanvasSimRight);
+      } else {
+        redrawAnnotationsForPage(getActivePageNumberForSingle(), els.drawCanvasSingle);
+      }
+    }
+
     function setDrawMode(enabled) {
       state.drawMode = enabled;
       if (enabled) {
@@ -2099,6 +2181,7 @@
           points: [pos]
         };
         state.annotations[pageNum].push(state.currentStroke);
+        state.lastDrawnPage = pageNum;
         redrawAnnotationsForPage(pageNum, drawCanvas);
       };
 
@@ -2147,9 +2230,11 @@
       state.bookmarks.forEach((bm, idx) => {
         const chip = document.createElement('div');
         chip.className = 'inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-lime-500/15 border border-lime-500/35 text-xs font-bold text-lime-300 shrink-0';
+        const safeLabel = escapeHtml(bm.label);
+        const safeDesc = escapeHtml(bm.pageDesc);
         chip.innerHTML = `
-          <button type="button" class="min-h-[28px] hover:text-white">${bm.label} <span class="text-[10px] font-normal text-lime-400/75">(${bm.pageDesc})</span></button>
-          <button type="button" aria-label="${bm.label}を削除" class="ml-0.5 w-6 h-6 flex items-center justify-center text-lime-400/60 hover:text-rose-400 text-xs">✕</button>
+          <button type="button" class="min-h-[28px] hover:text-white">${safeLabel} <span class="text-[10px] font-normal text-lime-400/75">(${safeDesc})</span></button>
+          <button type="button" aria-label="${safeLabel}を削除" class="ml-0.5 w-6 h-6 flex items-center justify-center text-lime-400/60 hover:text-rose-400 text-xs">✕</button>
         `;
         chip.children[0].addEventListener('click', () => {
           setControlOverlayOpen(false);
@@ -2166,12 +2251,42 @@
     }
 
     // ==================== 全ページサムネイル一覧モーダル ====================
+    let thumbObserver = null;
+
+    function renderThumbnailCanvas(canvas, pageNum) {
+      if (!state.pdfDoc || !pageNum) return;
+      state.pdfDoc.getPage(pageNum).then(async (page) => {
+        const vp = page.getViewport({ scale: 0.28 });
+        canvas.width = vp.width;
+        canvas.height = vp.height;
+        await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+        page.cleanup();
+      }).catch(() => {});
+    }
+
+    function ensureThumbObserver() {
+      if (!('IntersectionObserver' in window)) {
+        thumbObserver = null;
+        return;
+      }
+      if (thumbObserver) thumbObserver.disconnect();
+      thumbObserver = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const canvas = entry.target;
+          thumbObserver.unobserve(canvas);
+          renderThumbnailCanvas(canvas, parseInt(canvas.dataset.pageNum, 10));
+        });
+      }, { root: els.thumbnailGrid, rootMargin: '240px' });
+    }
+
     async function openThumbnailsModal() {
       if (!state.pdfDoc) return;
       setControlOverlayOpen(false);
       els.thumbnailModal.classList.remove('hidden');
       els.thumbTotalBadge.textContent = `全 ${state.totalPages} ページ`;
       els.thumbnailGrid.innerHTML = '';
+      ensureThumbObserver();
 
       const { leftPage, rightPage } = getSpreadPages(state.spreadIndex);
 
@@ -2200,13 +2315,13 @@
         });
         els.thumbnailGrid.appendChild(card);
 
-        state.pdfDoc.getPage(p).then(async (page) => {
-          const vp = page.getViewport({ scale: 0.28 });
-          canvas.width = vp.width;
-          canvas.height = vp.height;
-          await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
-          page.cleanup();
-        }).catch(() => {});
+        // サムネイルは画面に見えたものから順に描く（大きなスコアでも全ページ同時描画しない）
+        canvas.dataset.pageNum = String(p);
+        if (thumbObserver) {
+          thumbObserver.observe(canvas);
+        } else {
+          renderThumbnailCanvas(canvas, p);
+        }
       }
     }
 
@@ -2215,33 +2330,62 @@
       els.singlePageWrapper.style.transform = `translate(${state.offsetX}px, ${state.offsetY}px)`;
     }
 
+    // ベゼル調整値は端末に保存し、次回も同じ位置から始められるようにする
+    const BEZEL_STORAGE_KEY = 'scoresync_bezel_offset_v1';
+
+    function saveBezelOffset() {
+      try {
+        localStorage.setItem(BEZEL_STORAGE_KEY, JSON.stringify({ x: state.offsetX, y: state.offsetY }));
+      } catch (_) {}
+    }
+
+    function restoreBezelOffset() {
+      try {
+        const raw = localStorage.getItem(BEZEL_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        const clamp = (v) => Math.max(-60, Math.min(60, parseInt(v, 10) || 0));
+        state.offsetX = clamp(parsed && parsed.x);
+        state.offsetY = clamp(parsed && parsed.y);
+        els.sliderOffsetX.value = state.offsetX;
+        els.sliderOffsetY.value = state.offsetY;
+        els.offsetXVal.textContent = `${state.offsetX} px`;
+        els.offsetYVal.textContent = `${state.offsetY} px`;
+        applyBezelTransform();
+      } catch (_) {}
+    }
+
 
     // ==================== Score River（案11：世界の名所を巡る旅・実写真） ====================
     // 写真は全て Wikimedia Commons の実写真（PD / CC）。ファイル名とライセンスは title に明記。
     const JOURNEY_SCENES = [
-      { cap: '富士山', file: 'Mount%20Fuji%20from%20Lake%20Sai.jpg', credit: 'Mount Fuji from Lake Sai — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: '五重塔', file: 'Horyu-ji%20Kondo%20and%20Five-story%20Pagoda%202022.jpg', credit: 'Horyu-ji Kondo and Five-story Pagoda 2022 — CC0, Wikimedia Commons' },
-      { cap: '厳島', file: 'Itsukushima-jinja%20torii%20at%20sunset%2C%20Miyajima%2C%20Japan%2C%2020240816%201812%204144.jpg', credit: 'Itsukushima-jinja torii at sunset — CC BY 4.0, Wikimedia Commons' },
-      { cap: 'ロンドン', file: 'Big%20Ben%20at%20sunset%20-%202014-10-27%2017-30.jpg', credit: 'Big Ben at sunset — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: 'パリ', file: 'Eiffel%20Tower%20and%20Pont%20Alexandre%20III%20at%20night.jpg', credit: 'Eiffel Tower and Pont Alexandre III at night — CC BY 2.0, Wikimedia Commons' },
-      { cap: 'ローマ', file: 'Colosseum%20in%20Rome%2C%20Italy%20-%20April%202007.jpg', credit: 'Colosseum in Rome, April 2007 — CC BY-SA 2.5, Wikimedia Commons' },
-      { cap: 'ニューヨーク', file: 'Statue%20of%20Liberty%2C%20NY.jpg', credit: 'Statue of Liberty, NY — CC BY 2.0, Wikimedia Commons' },
-      { cap: 'シドニー', file: 'Sydney%20Opera%20House%20-%20Dec%202008.jpg', credit: 'Sydney Opera House, Dec 2008 — CC BY-SA 3.0, Wikimedia Commons' },
-      { cap: 'アーグラ', file: 'Taj%20Mahal%2C%20Agra%2C%20India%20edit2.jpg', credit: 'Taj Mahal, Agra, India — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: 'ギザ', file: 'All%20Gizah%20Pyramids.jpg', credit: 'All Gizah Pyramids — CC BY-SA 2.0, Wikimedia Commons' }
+      { cap: '富士山', file: 'Mount%20Fuji%20from%20Lake%20Sai.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Mount_Fuji_from_Lake_Sai.jpg/960px-Mount_Fuji_from_Lake_Sai.jpg', credit: 'Mount Fuji from Lake Sai — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: '五重塔', file: 'Horyu-ji%20Kondo%20and%20Five-story%20Pagoda%202022.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg/960px-Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg', credit: 'Horyu-ji Kondo and Five-story Pagoda 2022 — CC0, Wikimedia Commons' },
+      { cap: '厳島', file: 'Itsukushima-jinja%20torii%20at%20sunset%2C%20Miyajima%2C%20Japan%2C%2020240816%201812%204144.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg/960px-Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg', credit: 'Itsukushima-jinja torii at sunset — CC BY 4.0, Wikimedia Commons' },
+      { cap: 'ロンドン', file: 'Big%20Ben%20at%20sunset%20-%202014-10-27%2017-30.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg/960px-Big_Ben_at_sunset_-_2014-10-27_17-30.jpg', credit: 'Big Ben at sunset — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: 'パリ', file: 'Eiffel%20Tower%20and%20Pont%20Alexandre%20III%20at%20night.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg/960px-Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg', credit: 'Eiffel Tower and Pont Alexandre III at night — CC BY 2.0, Wikimedia Commons' },
+      { cap: 'ローマ', file: 'Colosseum%20in%20Rome%2C%20Italy%20-%20April%202007.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Colosseum_in_Rome,_Italy_-_April_2007.jpg/960px-Colosseum_in_Rome,_Italy_-_April_2007.jpg', credit: 'Colosseum in Rome, April 2007 — CC BY-SA 2.5, Wikimedia Commons' },
+      { cap: 'ニューヨーク', file: 'Statue%20of%20Liberty%2C%20NY.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Statue_of_Liberty,_NY.jpg/960px-Statue_of_Liberty,_NY.jpg', credit: 'Statue of Liberty, NY — CC BY 2.0, Wikimedia Commons' },
+      { cap: 'シドニー', file: 'Sydney%20Opera%20House%20-%20Dec%202008.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/960px-Sydney_Opera_House_-_Dec_2008.jpg', credit: 'Sydney Opera House, Dec 2008 — CC BY-SA 3.0, Wikimedia Commons' },
+      { cap: 'アーグラ', file: 'Taj%20Mahal%2C%20Agra%2C%20India%20edit2.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Taj_Mahal,_Agra,_India_edit2.jpg/960px-Taj_Mahal,_Agra,_India_edit2.jpg', credit: 'Taj Mahal, Agra, India — CC BY-SA 4.0, Wikimedia Commons' },
+      { cap: 'ギザ', file: 'All%20Gizah%20Pyramids.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg', credit: 'All Gizah Pyramids — CC BY-SA 2.0, Wikimedia Commons' }
     ];
 
-    function buildJourneySet() {
+    function buildJourneySet(loadingMode) {
       return JOURNEY_SCENES.map((scene) => {
-        const src = `https://commons.wikimedia.org/wiki/Special:FilePath/${scene.file}?width=640`;
-        return `<figure class="journey-frame"><img src="${src}" alt="${scene.cap}" title="${scene.credit}" loading="eager" decoding="async" onerror="this.closest('.journey-frame').style.display='none'"><figcaption class="journey-cap">${scene.cap}</figcaption></figure>`;
+        return `<figure class="journey-frame"><img src="${scene.thumb}" alt="${scene.cap}" title="${scene.credit}" loading="${loadingMode}" decoding="async" onerror="this.closest('.journey-frame').style.display='none'"><figcaption class="journey-cap">${scene.cap}</figcaption></figure>`;
       }).join('');
     }
 
     function buildScoreRivers() {
-      const set = buildJourneySet();
-      document.querySelectorAll('.score-river-track').forEach((track) => {
-        track.innerHTML = set + set;
+      // セットアップ側は先読み、ビューア側は遅延読み込みにして初期表示を軽くする
+      const setupSet = buildJourneySet('eager');
+      const viewerSet = buildJourneySet('lazy');
+      document.querySelectorAll('#setupRiver .score-river-track').forEach((track) => {
+        track.innerHTML = setupSet + setupSet;
+      });
+      document.querySelectorAll('#viewerRiver .score-river-track').forEach((track) => {
+        track.innerHTML = viewerSet + viewerSet;
       });
     }
 
@@ -2288,6 +2432,24 @@
     // ==================== WebRTC (PeerJS) P2P通信 ====================
     const PEER_PREFIX = 'scoresync-stage-v2-';
 
+    // 接続の土台は全て無料の公開インフラのみを使う
+    // （Googleの公開STUN + Open Relay Projectの公開TURNをフォールバックの中継に）
+    const PEER_OPTIONS = {
+      debug: 1,
+      config: {
+        iceServers: [
+          { urls: 'stun:stun.l.google.com:19302' },
+          { urls: 'stun:stun1.l.google.com:19302' },
+          { urls: 'stun:stun2.l.google.com:19302' },
+          { urls: 'stun:stun3.l.google.com:19302' },
+          { urls: 'stun:stun4.l.google.com:19302' },
+          { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+          { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+          { urls: 'turn:openrelay.metered.ca:443?transport=tcp', username: 'openrelayproject', credential: 'openrelayproject' }
+        ]
+      }
+    };
+
     function generateRoomCode() {
       return Math.floor(1000 + Math.random() * 9000).toString();
     }
@@ -2328,11 +2490,24 @@
         type: 'PDF_META',
         fileName,
         totalChunks,
-        totalBytes
+        totalBytes,
+        scoreKey: computeScoreKey(fileName, arrayBuffer),
+        totalPages: state.totalPages
       });
 
       const uint8 = new Uint8Array(arrayBuffer);
+      const dataChannel = conn.dataChannel;
       for (let i = 0; i < totalChunks; i++) {
+        if (!conn.open) throw new Error('転送中に接続が切れました');
+        // バックプレッシャ：送信バッファが溜まっていたら、空くまで待ってから次を送る
+        if (dataChannel && typeof dataChannel.bufferedAmount === 'number') {
+          let guard = 0;
+          while (dataChannel.bufferedAmount > 4 * 1024 * 1024) {
+            if (!conn.open) throw new Error('転送中に接続が切れました');
+            if (++guard > 200) throw new Error('転送が滞っています');
+            await new Promise((r) => setTimeout(r, 50));
+          }
+        }
         const start = i * CHUNK_SIZE;
         const end = Math.min(totalBytes, start + CHUNK_SIZE);
         const slice = uint8.slice(start, end).buffer;
@@ -2346,6 +2521,7 @@
         }
       }
 
+      if (!conn.open) throw new Error('転送中に接続が切れました');
       conn.send({
         type: 'PDF_COMPLETE',
         spreadIndex: state.spreadIndex,
@@ -2353,6 +2529,29 @@
         annotations: state.annotations,
         bookmarks: state.bookmarks
       });
+    }
+
+    // 受信の停滞検知：一定時間チャンクが進まなければ、無限ローディングにせず知らせる
+    function clearIncomingStallWatchdog() {
+      if (state.incomingStallTimer) {
+        clearInterval(state.incomingStallTimer);
+        state.incomingStallTimer = null;
+      }
+    }
+
+    function armIncomingStallWatchdog() {
+      clearIncomingStallWatchdog();
+      state.incomingLastProgressAt = Date.now();
+      state.incomingStallTimer = setInterval(() => {
+        if (Date.now() - state.incomingLastProgressAt > 15000) {
+          clearIncomingStallWatchdog();
+          state.incomingChunks = [];
+          state.incomingTotalChunks = 0;
+          setLoading(false);
+          updateConnectionUI(state.isConnected, '楽譜の受信が止まりました');
+          showToast('楽譜の受信が止まってしまいました。接続を確認して、つなぎ直してください', 'error');
+        }
+      }, 1000);
     }
 
     function buildShortRoomUrl(code) {
@@ -2368,7 +2567,7 @@
       // qrcode-generator: 同期生成で画像タグを直接作る（旧QRCode.jsの非同期受け渡しで白紙になる不具合の置換）
       if (typeof window.qrcode === 'function') {
         try {
-          const qr = window.qrcode(0, 'L');
+          const qr = window.qrcode(0, 'M');
           qr.addData(shortPayload);
           qr.make();
           const moduleCount = qr.getModuleCount();
@@ -2390,7 +2589,7 @@
       }
 
       // フォールバック: QRが作れない時は番号とURLを文字で出す（白紙にしない）
-      els.qrcodeContainer.innerHTML = `<div class="text-center px-3"><div class="text-xs font-bold text-slate-900 mb-1">番号: ${code}</div><div class="text-[10px] text-slate-600 break-all">${shortPayload}</div></div>`;
+      els.qrcodeContainer.innerHTML = `<div class="text-center px-3"><div class="text-xs font-bold text-slate-900 mb-1">番号: ${escapeHtml(code)}</div><div class="text-[10px] text-slate-600 break-all">${escapeHtml(shortPayload)}</div></div>`;
     }
 
     function initHostPeer() {
@@ -2404,9 +2603,10 @@
       updateConnectionUI(false, `ルーム ${state.roomCode} 待機中`);
       renderScannableQrCode(state.roomCode);
 
-      state.peer = new Peer(PEER_PREFIX + state.roomCode, { debug: 1 });
+      state.peer = new Peer(PEER_PREFIX + state.roomCode, PEER_OPTIONS);
 
       state.peer.on('open', () => {
+        state.hostConflictRetries = 0;
         els.pairStatusText.textContent = '向こう岸の到着を待っています';
       });
 
@@ -2423,7 +2623,16 @@
       state.peer.on('error', (err) => {
         console.warn('Host Peer エラー:', err);
         if (err && err.type === 'unavailable-id') {
-          initHostPeer();
+          // 番号が他の端末と重なった時だけ、新しい番号を発行して取り直す（上限あり）。
+          // 一度確保できた番号は、そのセッションの間は固定のまま。
+          if (state.hostConflictRetries < 5) {
+            state.hostConflictRetries++;
+            state.roomCode = generateRoomCode();
+            initHostPeer();
+          } else {
+            updateConnectionUI(false, '番号を発行できませんでした');
+            showToast('接続番号を発行できませんでした。少し待ってから開き直してください', 'error');
+          }
         } else {
           updateConnectionUI(false, '再接続を試行中...');
           scheduleReconnect('host');
@@ -2431,7 +2640,7 @@
       });
     }
 
-    function initClientPeer(code) {
+    function initClientPeer(code, isRetry = false) {
       if (!window.Peer) {
         setLoading(false);
         updateConnectionUI(false, 'P2P通信ライブラリの読み込みに失敗しました');
@@ -2440,11 +2649,17 @@
       }
       destroyPeer();
       state.roomCode = code;
+      if (!isRetry) {
+        state.clientJoinAttempts = 0;
+        state.clientJoinExhausted = false;
+        state.notFoundToastShown = false;
+        state.everConnected = false;
+      }
       updateConnectionUI(false, `ルーム ${code} に接続中...`);
       setLoading(true, `左ページ端末 (ルーム ${code}) に接続中...`);
 
       const clientId = `${PEER_PREFIX}client-${code}-${Math.floor(1000 + Math.random() * 9000)}`;
-      state.peer = new Peer(clientId, { debug: 1 });
+      state.peer = new Peer(clientId, PEER_OPTIONS);
 
       state.peer.on('open', () => {
         const conn = state.peer.connect(PEER_PREFIX + code, { reliable: true });
@@ -2459,9 +2674,28 @@
 
       state.peer.on('error', (err) => {
         console.warn('Client Peer エラー:', err);
+        // 親機の準備がまだ整っていない時も peer-unavailable になるため、
+        // 数回探し直してからでないと「見つからない」とは案内しない
+        if (err && err.type === 'peer-unavailable' && !state.everConnected) {
+          if (state.clientJoinAttempts < 3) {
+            state.clientJoinAttempts++;
+            updateConnectionUI(false, `ルーム ${code} を探しています...`);
+            setLoading(true, `左ページ端末 (ルーム ${code}) を探しています...`);
+            scheduleReconnect('client');
+            return;
+          }
+          state.clientJoinExhausted = true;
+          setLoading(false);
+          updateConnectionUI(false, `ルーム ${code} が見つからないか切断されました`);
+          if (!state.notFoundToastShown) {
+            state.notFoundToastShown = true;
+            showToast('その番号の川は見つかりませんでした。4桁番号を確認してください', 'error');
+          }
+          return;
+        }
         setLoading(false);
-        updateConnectionUI(false, `ルーム ${code} が見つからないか切断されました`);
-        showToast('その番号の川は見つかりませんでした。4桁番号を確認してください', 'error');
+        updateConnectionUI(false, '再接続を試行中...');
+        scheduleReconnect('client');
       });
     }
 
@@ -2472,7 +2706,10 @@
         if (role === 'host' && state.peer && state.peer.disconnected) {
           state.peer.reconnect();
         } else if (role === 'client' && state.roomCode && !state.isConnected) {
-          initClientPeer(state.roomCode);
+          // 一度もつながっていない参加試行は、「見つからない」確定後は自動で繰り返さない
+          if (state.everConnected || !state.clientJoinExhausted) {
+            initClientPeer(state.roomCode, true);
+          }
         }
       }, 2500);
     }
@@ -2480,6 +2717,10 @@
     function setupConnectionHandlers(conn, role) {
       conn.on('open', async () => {
         state.isConnected = true;
+        state.everConnected = true;
+        state.clientJoinAttempts = 0;
+        state.clientJoinExhausted = false;
+        state.notFoundToastShown = false;
         updateConnectionUI(true, role === 'host' ? '右ページと同期中' : '左ページと同期中');
         els.pairModal.classList.add('hidden');
         els.pairStatusText.textContent = '川がつながりました';
@@ -2495,11 +2736,36 @@
           sendPeerMessage({ type: 'BATTERY_STATUS', battery: state.localBattery });
         }
 
+        if (role === 'client') {
+          // 自分が既に持っている楽譜を申告し、同じ楽譜なら再送を省略してもらう
+          try {
+            conn.send({
+              type: 'CLIENT_HELLO',
+              scoreKey: state.scoreKey,
+              totalPages: state.totalPages,
+              hasPdf: !!state.pdfDoc
+            });
+          } catch (err) { console.warn('CLIENT_HELLO送信エラー:', err); }
+          if (!state.pdfDoc) {
+            setLoading(true, '左ページ端末から楽譜を受信中...', 5);
+          }
+        }
+
         if (role === 'host' && state.pdfBuffer) {
-          showToast('右ページ端末と接続しました。楽譜を送信中...', 'success');
-          await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
-        } else if (role === 'client') {
-          setLoading(true, '左ページ端末から楽譜を受信中...', 5);
+          // 子機の申告を少し待ってから送る（同じ楽譜を持っていれば全量再送しない）
+          conn.__pdfHandled = false;
+          conn.__pdfTimer = setTimeout(async () => {
+            if (conn.__pdfHandled || !conn.open) return;
+            conn.__pdfHandled = true;
+            showToast('右ページ端末と接続しました。楽譜を送信中...', 'success');
+            try {
+              await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
+            } catch (err) {
+              console.warn('PDF送信エラー:', err);
+              updateConnectionUI(state.isConnected, '楽譜の送信が途中で止まりました');
+              showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
+            }
+          }, 1000);
         }
       });
 
@@ -2526,15 +2792,60 @@
             if (typeof msg.startAt === 'number') scheduleRiverMerge(msg.startAt);
             break;
 
+          case 'CLIENT_HELLO': {
+            if (role !== 'host') break;
+            const sameScore = !!msg.hasPdf && !!msg.scoreKey && !!state.scoreKey && msg.scoreKey === state.scoreKey;
+            if (sameScore) {
+              // 再接続：子機が同じ楽譜を既に持っているので、全量再送を省略する
+              conn.__pdfHandled = true;
+              if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
+              try {
+                conn.send({ type: 'PDF_ALREADY_SYNCED', spreadIndex: state.spreadIndex, coverOffset: state.coverOffset });
+              } catch (err) { console.warn('PDF_ALREADY_SYNCED送信エラー:', err); }
+              showToast('右ページ端末とつながり直しました（楽譜の再送は省略）', 'success');
+            } else if (msg.hasPdf && state.pdfBuffer) {
+              // 別の楽譜を持っている場合は、現在の楽譜を送り直す
+              conn.__pdfHandled = true;
+              if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
+              try {
+                await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
+              } catch (err) {
+                console.warn('PDF送信エラー:', err);
+                showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
+              }
+            }
+            break;
+          }
+
+          case 'PDF_ALREADY_SYNCED': {
+            clearIncomingStallWatchdog();
+            setLoading(false);
+            if (typeof msg.coverOffset === 'boolean') {
+              state.coverOffset = msg.coverOffset;
+              els.offsetLabel.textContent = state.coverOffset ? '表紙あり (1 | 2-3)' : '表紙なし (1-2)';
+              updateSliderRange();
+            }
+            if (typeof msg.spreadIndex === 'number') {
+              goToSpread(msg.spreadIndex, false);
+            } else {
+              await renderCurrentView();
+            }
+            showToast('つながり直しました。楽譜と書き込みはそのままです', 'success');
+            break;
+          }
+
           case 'PDF_META':
             state.incomingChunks = new Array(msg.totalChunks);
             state.incomingTotalChunks = msg.totalChunks;
             state.incomingFileName = msg.fileName || 'SyncedScore.pdf';
+            state.incomingScoreKey = msg.scoreKey || null;
             setLoading(true, `楽譜を受信中 (${msg.fileName})...`, 5);
+            armIncomingStallWatchdog();
             break;
 
           case 'PDF_CHUNK': {
             state.incomingChunks[msg.index] = new Uint8Array(msg.data);
+            state.incomingLastProgressAt = Date.now();
             const receivedCount = state.incomingChunks.filter(Boolean).length;
             const pct = Math.round((receivedCount / Math.max(1, state.incomingTotalChunks)) * 95);
             setLoading(true, `楽譜データを転送中... ${pct}%`, pct);
@@ -2542,6 +2853,7 @@
           }
 
           case 'PDF_COMPLETE': {
+            clearIncomingStallWatchdog();
             setLoading(true, '楽譜を展開中...', 98);
             const totalLen = state.incomingChunks.reduce((acc, c) => acc + (c ? c.byteLength : 0), 0);
             const merged = new Uint8Array(totalLen);
@@ -2558,8 +2870,11 @@
               els.offsetLabel.textContent = state.coverOffset ? '表紙あり (1 | 2-3)' : '表紙なし (1-2)';
               updateSliderRange();
             }
-            if (msg.annotations) state.annotations = msg.annotations;
-            if (msg.bookmarks) {
+            // 自分の書き込みが端末内に残っている場合は、相手の状態で上書きしない
+            if (msg.annotations && Object.keys(state.annotations || {}).length === 0) {
+              state.annotations = msg.annotations;
+            }
+            if (msg.bookmarks && (!state.bookmarks || state.bookmarks.length === 0)) {
               state.bookmarks = msg.bookmarks;
               renderBookmarkChips();
             }
@@ -2589,7 +2904,8 @@
             if (msg.pageNum && msg.stroke) {
               if (!state.annotations[msg.pageNum]) state.annotations[msg.pageNum] = [];
               state.annotations[msg.pageNum].push(msg.stroke);
-              renderCurrentView();
+              state.lastDrawnPage = msg.pageNum;
+              redrawVisibleAnnotations();
               schedulePersistAnnotations();
             }
             break;
@@ -2597,7 +2913,7 @@
           case 'SYNC_ANNOTATIONS':
             if (msg.annotations) {
               state.annotations = msg.annotations;
-              renderCurrentView();
+              redrawVisibleAnnotations();
               schedulePersistAnnotations();
             }
             break;
@@ -2615,6 +2931,8 @@
       conn.on('close', () => {
         state.isConnected = false;
         stopPingMonitor();
+        clearIncomingStallWatchdog();
+        if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
         els.pingBadge.classList.add('hidden');
         updateConnectionUI(false, '川が一度途切れました。つなぎ直しています');
         scheduleReconnect(role);
@@ -2629,6 +2947,7 @@
 
     function destroyPeer() {
       stopPingMonitor();
+      clearIncomingStallWatchdog();
       if (state.reconnectTimer) {
         clearTimeout(state.reconnectTimer);
         state.reconnectTimer = null;
@@ -2658,7 +2977,7 @@
         els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-lime-400';
         els.connectionSubText.textContent = subText || `ルーム ${state.roomCode} 接続中`;
       } else {
-        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-lime-400 animate-pulse';
+        els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-500 animate-pulse';
         els.connectionSubText.textContent = subText || '待機中';
       }
     }
@@ -2684,6 +3003,10 @@
       state.pdfDoc = null;
       state.role = null;
       state.roomCode = '';
+      state.everConnected = false;
+      state.clientJoinAttempts = 0;
+      state.clientJoinExhausted = false;
+      state.notFoundToastShown = false;
       els.viewerScreen.classList.add('hidden');
       els.viewerScreen.classList.remove('flex');
       els.setupScreen.classList.remove('hidden');
@@ -2707,7 +3030,7 @@
         const buf = await generateSampleWindBandPdf();
         setLoading(false);
         enterViewerMode('host');
-        await loadPdfFromBuffer(buf, 'Sym唤醒_吹奏楽サンプルスコア.pdf'.replace('唤醒', '響'));
+        await loadPdfFromBuffer(buf, 'Sym響_吹奏楽サンプルスコア.pdf');
         initHostPeer();
         els.pairModal.classList.remove('hidden');
         showToast('サンプルスコアを開きました。右ページ端末と接続できます', 'success');
@@ -2737,6 +3060,9 @@
       enterViewerMode('host');
       if (file) {
         await loadPdfFromBuffer(await file.arrayBuffer(), file.name);
+      } else if (state.pdfBuffer) {
+        // 終了→再開始の経路：ファイル選択は消えているので、保持中のバッファから読み直す
+        await loadPdfFromBuffer(state.pdfBuffer.slice(0), state.fileName);
       }
       initHostPeer();
       els.pairModal.classList.remove('hidden');
@@ -2827,7 +3153,7 @@
 
     els.btnCancelExit.addEventListener('click', () => {
       resetExitConfirmation();
-      els.btnBackToSetup.className = 'min-h-[42px] px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 text-rose-300 border border-rose-500/35 text-xs font-bold transition';
+      els.btnBackToSetup.className = EXIT_BTN_DEFAULT_CLASS;
     });
 
     els.btnShareScore.addEventListener('click', () => {
@@ -2897,9 +3223,13 @@
     });
 
     els.btnUndoDraw.addEventListener('click', () => {
-      const pageNum = state.role === 'demo'
+      // 最後に描いたページを対象にする（デモの右ページに描いたものも消せるように）
+      const fallbackPage = state.role === 'demo'
         ? getSpreadPages(state.spreadIndex).leftPage
         : getActivePageNumberForSingle();
+      const pageNum = (state.lastDrawnPage && state.annotations[state.lastDrawnPage]?.length > 0)
+        ? state.lastDrawnPage
+        : fallbackPage;
       if (pageNum && state.annotations[pageNum]?.length > 0) {
         state.annotations[pageNum].pop();
         renderCurrentView();
@@ -2909,9 +3239,12 @@
     });
 
     els.btnClearDraw.addEventListener('click', () => {
-      const pageNum = state.role === 'demo'
+      const fallbackPage = state.role === 'demo'
         ? getSpreadPages(state.spreadIndex).leftPage
         : getActivePageNumberForSingle();
+      const pageNum = (state.lastDrawnPage && state.annotations[state.lastDrawnPage])
+        ? state.lastDrawnPage
+        : fallbackPage;
       if (pageNum && state.annotations[pageNum]) {
         delete state.annotations[pageNum];
         renderCurrentView();
@@ -2963,11 +3296,13 @@
       state.offsetX = parseInt(e.target.value, 10) || 0;
       els.offsetXVal.textContent = `${state.offsetX} px`;
       applyBezelTransform();
+      saveBezelOffset();
     });
     els.sliderOffsetY.addEventListener('input', (e) => {
       state.offsetY = parseInt(e.target.value, 10) || 0;
       els.offsetYVal.textContent = `${state.offsetY} px`;
       applyBezelTransform();
+      saveBezelOffset();
     });
     els.btnResetBezelOffset.addEventListener('click', () => {
       state.offsetX = 0;
@@ -2977,6 +3312,7 @@
       els.offsetXVal.textContent = '0 px';
       els.offsetYVal.textContent = '0 px';
       applyBezelTransform();
+      saveBezelOffset();
     });
 
     // ページ送り＆スライダー＆タッチ操作
@@ -3149,6 +3485,7 @@
     // ==================== 起動時初期化 ====================
     window.addEventListener('DOMContentLoaded', async () => {
       initBatteryMonitor();
+      restoreBezelOffset();
       renderRecentScoresList();
 
       bindDrawingEvents(els.drawCanvasSingle, getActivePageNumberForSingle);
