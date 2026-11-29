@@ -637,7 +637,7 @@
       <!-- 最近の楽譜（細い帯） -->
       <section id="recentScoresSection" class="spread-recent hidden">
         <div class="flex items-center justify-between mb-2">
-          <h3 class="text-[11px] font-bold tracking-wider text-slate-300">最近の楽譜（端末内に保存済み）</h3>
+          <h3 class="text-[11px] font-bold tracking-wider text-slate-300">最近の楽譜（端末内に保存済み） <span id="libraryCountText" class="ml-1 font-normal text-slate-500"></span></h3>
           <button id="btnClearHistory" type="button" class="min-h-[36px] px-2.5 py-1 text-[11px] text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition">
             履歴を削除
           </button>
@@ -1067,6 +1067,7 @@
       penWidth: 0.0045,
       annotations: {},
       currentStroke: null,
+      scoreKey: null,
 
       bookmarks: [],
 
@@ -1103,6 +1104,7 @@
 
       recentScoresSection: document.getElementById('recentScoresSection'),
       recentScoresList: document.getElementById('recentScoresList'),
+      libraryCountText: document.getElementById('libraryCountText'),
       btnClearHistory: document.getElementById('btnClearHistory'),
 
       btnOpenBooksGuide: document.getElementById('btnOpenBooksGuide'),
@@ -1297,7 +1299,10 @@
 
     // ==================== IndexedDB 最近の楽譜ライブラリ ====================
     const DB_NAME = 'ScoreSyncLibraryDB';
+    const DB_VERSION = 2;
     const STORE_NAME = 'scores';
+    const ANNOT_STORE_NAME = 'annotations';
+    const LIBRARY_MAX = 30;
 
     function openScoreDb() {
       return new Promise((resolve, reject) => {
@@ -1305,11 +1310,14 @@
           reject(new Error('IndexedDB unavailable'));
           return;
         }
-        const req = indexedDB.open(DB_NAME, 1);
+        const req = indexedDB.open(DB_NAME, DB_VERSION);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains(STORE_NAME)) {
             db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+          }
+          if (!db.objectStoreNames.contains(ANNOT_STORE_NAME)) {
+            db.createObjectStore(ANNOT_STORE_NAME, { keyPath: 'scoreKey' });
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -1317,25 +1325,128 @@
       });
     }
 
+    function idbRequest(req) {
+      return new Promise((resolve, reject) => {
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    // 楽譜の安定した識別子（ファイル名＋容量＋先頭バイトのハッシュ）
+    function computeScoreKey(fileName, arrayBuffer) {
+      const name = fileName || 'Score.pdf';
+      const len = arrayBuffer ? arrayBuffer.byteLength : 0;
+      let h = 0x811c9dc5;
+      if (arrayBuffer && len > 0) {
+        const bytes = new Uint8Array(arrayBuffer.slice(0, Math.min(len, 65536)));
+        for (let i = 0; i < bytes.length; i++) {
+          h ^= bytes[i];
+          h = Math.imul(h, 0x01000193) >>> 0;
+        }
+      }
+      return `${name}::${len}::${h.toString(16)}`;
+    }
+
+    async function listLibraryItems(db) {
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const items = await idbRequest(tx.objectStore(STORE_NAME).getAll());
+      return (items || []).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    }
+
+    async function deleteLibraryItem(db, id) {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      await idbRequest(tx.objectStore(STORE_NAME).delete(id));
+    }
+
+    async function putLibraryItem(db, record) {
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      await new Promise((resolve, reject) => {
+        const r = store.put(record);
+        r.onerror = () => reject(r.error);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error || new Error('保存が中断されました'));
+      });
+    }
+
     async function saveScoreToLibrary(fileName, arrayBuffer, totalPages) {
+      const record = {
+        id: fileName,
+        scoreKey: state.scoreKey || computeScoreKey(fileName, arrayBuffer),
+        fileName,
+        totalPages,
+        buffer: arrayBuffer.slice(0),
+        updatedAt: Date.now()
+      };
       try {
         const db = await openScoreDb();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
-        const store = tx.objectStore(STORE_NAME);
-        await new Promise((resolve, reject) => {
-          const r = store.put({
-            id: fileName,
-            fileName,
-            totalPages,
-            buffer: arrayBuffer.slice(0),
-            updatedAt: Date.now()
-          });
-          r.onsuccess = resolve;
-          r.onerror = () => reject(r.error);
-        });
+        try {
+          await putLibraryItem(db, record);
+        } catch (firstErr) {
+          // 容量不足など：最も古い「別の」楽譜を1冊退避して、1回だけ再試行する
+          console.warn('ライブラリ保存に失敗。最古の楽譜を退避して再試行します:', firstErr);
+          const items = await listLibraryItems(db);
+          const oldestOther = [...items].reverse().find((it) => it.id !== fileName);
+          if (!oldestOther) throw firstErr;
+          await deleteLibraryItem(db, oldestOther.id);
+          await putLibraryItem(db, record);
+        }
+        // 上限30冊を超えた分は、最終利用が古い順に退避する
+        const items = await listLibraryItems(db);
+        for (const extra of items.slice(LIBRARY_MAX)) {
+          await deleteLibraryItem(db, extra.id);
+        }
         renderRecentScoresList();
       } catch (err) {
         console.warn('ライブラリ保存スキップ:', err);
+        showToast('容量がいっぱいで、この楽譜は保存できませんでした', 'warn');
+      }
+    }
+
+    // ==================== 書き込み（赤ペン・練習番号）の保存 ====================
+    let persistAnnotationsTimer = null;
+
+    function schedulePersistAnnotations() {
+      if (!state.scoreKey) return;
+      if (persistAnnotationsTimer) clearTimeout(persistAnnotationsTimer);
+      persistAnnotationsTimer = setTimeout(() => { persistAnnotationsNow(); }, 500);
+    }
+
+    async function persistAnnotationsNow() {
+      if (!state.scoreKey) return;
+      const scoreKey = state.scoreKey;
+      const hasContent = Object.keys(state.annotations || {}).length > 0 || (state.bookmarks || []).length > 0;
+      try {
+        const db = await openScoreDb();
+        const tx = db.transaction(ANNOT_STORE_NAME, 'readwrite');
+        const store = tx.objectStore(ANNOT_STORE_NAME);
+        if (hasContent) {
+          await idbRequest(store.put({
+            scoreKey,
+            pages: JSON.parse(JSON.stringify(state.annotations || {})),
+            bookmarks: JSON.parse(JSON.stringify(state.bookmarks || [])),
+            updatedAt: Date.now()
+          }));
+        } else {
+          // 書き込みが空になったら、保存済みのコピーも消す
+          await idbRequest(store.delete(scoreKey));
+        }
+      } catch (err) {
+        console.warn('書き込みの保存スキップ:', err);
+      }
+    }
+
+    async function restoreAnnotationsForScore(scoreKey) {
+      if (!scoreKey) return null;
+      try {
+        const db = await openScoreDb();
+        const tx = db.transaction(ANNOT_STORE_NAME, 'readonly');
+        const rec = await idbRequest(tx.objectStore(ANNOT_STORE_NAME).get(scoreKey));
+        return rec || null;
+      } catch (err) {
+        console.warn('書き込みの復元スキップ:', err);
+        return null;
       }
     }
 
@@ -1351,7 +1462,10 @@
         });
 
         items.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-        const topItems = items.slice(0, 6);
+        const topItems = items.slice(0, LIBRARY_MAX);
+        if (els.libraryCountText) {
+          els.libraryCountText.textContent = items.length > 0 ? `保存 ${Math.min(items.length, LIBRARY_MAX)}/${LIBRARY_MAX}` : '';
+        }
 
         if (topItems.length === 0) {
           els.recentScoresSection.classList.add('hidden');
@@ -1666,8 +1780,15 @@
 
         state.pdfBuffer = bufferCopy;
         state.fileName = fileName || 'Score.pdf';
+        state.scoreKey = computeScoreKey(state.fileName, bufferCopy);
         state.annotations = {};
         state.bookmarks = [];
+        // 同じ楽譜の書き込みが端末内に残っていれば復元する
+        const savedAnnotations = await restoreAnnotationsForScore(state.scoreKey);
+        if (savedAnnotations) {
+          state.annotations = savedAnnotations.pages || {};
+          state.bookmarks = savedAnnotations.bookmarks || [];
+        }
         renderBookmarkChips();
 
         state.pdfDoc = doc;
@@ -1979,6 +2100,7 @@
             points: finished.points
           }
         });
+        schedulePersistAnnotations();
       };
 
       drawCanvas.addEventListener('mousedown', startStroke);
@@ -2014,6 +2136,7 @@
           state.bookmarks.splice(idx, 1);
           renderBookmarkChips();
           sendPeerMessage({ type: 'SYNC_BOOKMARKS', bookmarks: state.bookmarks });
+          schedulePersistAnnotations();
         });
         els.bookmarkChipsContainer.appendChild(chip);
       });
@@ -2417,6 +2540,7 @@
               state.bookmarks = msg.bookmarks;
               renderBookmarkChips();
             }
+            schedulePersistAnnotations();
             if (typeof msg.spreadIndex === 'number') {
               goToSpread(msg.spreadIndex, false);
             } else {
@@ -2443,6 +2567,7 @@
               if (!state.annotations[msg.pageNum]) state.annotations[msg.pageNum] = [];
               state.annotations[msg.pageNum].push(msg.stroke);
               renderCurrentView();
+              schedulePersistAnnotations();
             }
             break;
 
@@ -2450,6 +2575,7 @@
             if (msg.annotations) {
               state.annotations = msg.annotations;
               renderCurrentView();
+              schedulePersistAnnotations();
             }
             break;
 
@@ -2457,6 +2583,7 @@
             if (msg.bookmarks) {
               state.bookmarks = msg.bookmarks;
               renderBookmarkChips();
+              schedulePersistAnnotations();
             }
             break;
         }
@@ -2754,6 +2881,7 @@
         state.annotations[pageNum].pop();
         renderCurrentView();
         sendPeerMessage({ type: 'SYNC_ANNOTATIONS', annotations: state.annotations });
+        schedulePersistAnnotations();
       }
     });
 
@@ -2765,6 +2893,7 @@
         delete state.annotations[pageNum];
         renderCurrentView();
         sendPeerMessage({ type: 'SYNC_ANNOTATIONS', annotations: state.annotations });
+        schedulePersistAnnotations();
         showToast('このページの書き込みを消去しました', 'info');
       }
     });
@@ -2793,6 +2922,7 @@
       state.bookmarks.push({ spreadIndex: state.spreadIndex, label, pageDesc });
       renderBookmarkChips();
       sendPeerMessage({ type: 'SYNC_BOOKMARKS', bookmarks: state.bookmarks });
+      schedulePersistAnnotations();
       els.bookmarkModal.classList.add('hidden');
       showToast(`練習番号「${label}」を登録しました`, 'success');
     });
