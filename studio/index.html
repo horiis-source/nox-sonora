@@ -410,6 +410,7 @@
     input[type="range"].ig-slider::-moz-range-thumb{ background:#fff !important; border:2px solid rgba(62,198,255,.85) !important; box-shadow:0 0 14px rgba(62,198,255,.75) !important; width:20px; height:20px; }
     .ig-scale{ display:flex; justify-content:space-between; font-family:'JetBrains Mono',monospace; font-size:10px; color:rgba(160,200,240,.75); margin-top:1px; }
     .ig-note{ font-size:11px; line-height:1.5; color:var(--text-muted); margin:7px 0 0; }
+    #capture-format-line{ font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.03em; line-height:1.6; color:rgba(150,215,255,.8); margin:6px 0 0; }
     #input-clip-warn{ display:none; align-items:center; gap:7px; margin-top:9px; padding:8px 11px; border-radius:12px; font-size:12px; font-weight:600;
       background:rgba(255,93,93,.13); border:1px solid rgba(255,93,93,.45); color:#ffc4c4; }
     #input-clip-warn svg{ flex:0 0 auto; }
@@ -1674,7 +1675,8 @@
             <input type="range" id="input-gain-slider" class="sonora-slider ig-slider" min="-12" max="24" step="1" value="0" aria-label="入力の大きさ（デジタルゲイン、-12dBから+24dB）" />
             <div class="ig-scale"><span>-12 dB</span><span>0</span><span>+24 dB</span></div>
             <button type="button" id="btn-countin-toggle" class="countin-chip advanced-only">カウントイン：自動</button>
-            <p class="ig-note">大きすぎる音は自動で抑えます（−3dB付近から強く圧縮）。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。メーターは調整後の大きさを表示します。</p>
+            <p class="ig-note">大きすぎる音は、音割れの直前（−1dB）からだけ自動で抑えます。通常の音量には触りません。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。メーターは調整後の大きさを表示します。</p>
+            <p id="capture-format-line" hidden></p>
             <div id="input-clip-warn" role="alert">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>
               <span>大きすぎます — 入力を下げるか、マイクから離れてください</span>
@@ -2727,6 +2729,57 @@
       function saveClipGuard() {
         try { localStorage.setItem('sonora-studio-clipguard', JSON.stringify(clipGuard)); } catch (_) {}
       }
+      // =====================================================================
+      // 1c. 録音品質：マイク取得は「音楽用」に振り切る
+      // 通話用の音声処理（エコー除去・ノイズ抑制・自動ゲイン）は音楽を劣化させる
+      // 最大の要因なので全て切る。あわせてサンプルレートは端末が出せる上限級
+      // （48kHz）、ステレオで取れる端末では2chを要求する。どちらも ideal 指定：
+      // 取れない端末は可能な範囲で近づき、モノラルのまま録れる
+      // =====================================================================
+      function micAudioConstraints() {
+        return {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          sampleRate: { ideal: 48000 },
+          channelCount: { ideal: 2 }
+        };
+      }
+      // AudioContextも48kHzに合わせる（対応しない端末では既定レートで作り直す）
+      function newCaptureAudioContext() {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        try { return new AC({ sampleRate: 48000 }); } catch (_) { return new AC(); }
+      }
+      // 実際に使われた録音形式の実測表示（MediaStreamTrack.getSettings）。
+      // 測れた項目だけを出し、要求が通らなかった項目はそのことが分かる文にする。
+      // 測れない数字は並べない
+      function renderCaptureFormat(stream) {
+        const el = document.getElementById('capture-format-line');
+        if (!el) return;
+        let s = null;
+        try {
+          const tr = stream && stream.getAudioTracks ? stream.getAudioTracks()[0] : null;
+          if (tr && typeof tr.getSettings === 'function') s = tr.getSettings();
+        } catch (_) { s = null; }
+        if (!s) {
+          el.textContent = 'いまの録音形式（実測）：この端末では取得できませんでした';
+          el.hidden = false;
+          return;
+        }
+        const parts = [];
+        if (typeof s.sampleRate === 'number' && s.sampleRate > 0) {
+          parts.push(`${Math.round(s.sampleRate).toLocaleString('en-US')} Hz` + (s.sampleRate >= 48000 ? '' : '（48,000 Hzの要求には届きませんでした）'));
+        }
+        if (typeof s.channelCount === 'number' && s.channelCount > 0) {
+          parts.push(s.channelCount >= 2 ? 'ステレオ' : 'モノラル（ステレオの要求には届きませんでした）');
+        }
+        const procVals = [s.echoCancellation, s.noiseSuppression, s.autoGainControl];
+        if (procVals.some((v) => typeof v === 'boolean')) {
+          parts.push(procVals.every((v) => v !== true) ? '通話用の音声処理オフ' : '通話用の音声処理オフの要求が一部通りませんでした');
+        }
+        el.textContent = 'いまの録音形式（実測）：' + (parts.length ? parts.join(' · ') : '取得できませんでした');
+        el.hidden = false;
+      }
       function fmtPeakDb(db) {
         return (typeof db === 'number' && isFinite(db)) ? `${db.toFixed(1)} dB` : '—';
       }
@@ -2810,7 +2863,7 @@
           // 録音済みテイクがある場合は、テストトーンではなく実テイクをトーン適用で再生
           if (state.recordedBuffer && state.deviceCount === 1) {
             const AC = window.AudioContext || window.webkitAudioContext;
-            if (!audioCtx) audioCtx = new AC();
+            if (!audioCtx) audioCtx = newCaptureAudioContext();
             if (audioCtx.state === 'suspended') audioCtx.resume();
             stopWebAudioAudition();
             const t = audioCtx.currentTime;
@@ -2837,7 +2890,7 @@
           }
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
           if (!audioCtx) {
-            audioCtx = new AudioContextClass();
+            audioCtx = newCaptureAudioContext();
           }
           if (audioCtx.state === 'suspended') {
             audioCtx.resume();
@@ -3776,15 +3829,13 @@
           state.armStream = null;
         } else {
           stream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            audio: micAudioConstraints()
           });
         }
         state.realStream = stream;
+        renderCaptureFormat(stream);
         try { ['capture-audio', 'recorded-audio'].forEach((id) => { const e = document.getElementById(id); if (e && !e.paused) e.pause(); }); } catch (_) {}
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-        }
+        if (!audioCtx) audioCtx = newCaptureAudioContext();
         if (audioCtx.state === 'suspended') await audioCtx.resume();
         // AudioContextが running にならない環境では加工チェーンを通さず、生ストリームを直接録る
         // （チェーンが止まったまま「録音中」と表示して無音を録る経路を作らない）
@@ -3800,12 +3851,12 @@
           inGain.gain.value = Math.pow(10, (state.inputGainDb || 0) / 20);
           const analyser = audioCtx.createAnalyser();
           analyser.fftSize = 1024;
-          // リミッター（音割れ防止）：大きすぎる音を自動で抑える（-3dB付近から強く圧縮・高速アタック）
+          // リミッター（音割れ防止）：大きすぎる音を自動で抑える（0dBの直前・−1dBからだけ強く圧縮し、通常の音量には触らない）
           const limiter = audioCtx.createDynamicsCompressor();
-          limiter.threshold.value = -3;
+          limiter.threshold.value = -1;
           limiter.knee.value = 0;
           limiter.ratio.value = 20;
-          limiter.attack.value = 0.002;
+          limiter.attack.value = 0.001;
           limiter.release.value = 0.18;
           src.connect(inGain);
           // ピークメモリー／CLIP判定用：リミッター前（入力ゲイン後）の信号を別に測る
@@ -3839,7 +3890,15 @@
         state.recordedChunks = [];
         // 形式候補を順に落として再試行し、最終失敗時は未対応として開始しない
         let rec = null;
-        const recCandidates = [undefined, { mimeType: 'audio/mp4' }, { mimeType: 'audio/webm' }, { mimeType: 'audio/aac' }];
+        // 音声ビットレートは形式ごとの上限級（256kbps）を要求する。出せない形式は次の候補へ落とす
+        const recCandidates = [
+          { audioBitsPerSecond: 256000 },
+          { mimeType: 'audio/mp4', audioBitsPerSecond: 256000 },
+          { mimeType: 'audio/webm;codecs=opus', audioBitsPerSecond: 256000 },
+          { mimeType: 'audio/webm', audioBitsPerSecond: 256000 },
+          { mimeType: 'audio/aac', audioBitsPerSecond: 256000 },
+          undefined
+        ];
         for (const opt of recCandidates) {
           try { rec = new MediaRecorder(dest ? dest.stream : stream, opt); break; } catch (_) { rec = null; }
         }
@@ -4075,7 +4134,7 @@
         try {
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) {
-            if (!audioCtx) audioCtx = new AC();
+            if (!audioCtx) audioCtx = newCaptureAudioContext();
             if (audioCtx.state === 'suspended') audioCtx.resume();
           }
         } catch (_) {}
@@ -4270,7 +4329,7 @@
         try {
           const stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 } },
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            audio: micAudioConstraints()
           });
           // 取得を待つ間にモードが変わっていたら、カメラはすぐ止める
           if (!isVideoMode() || state.isVideoRecording) {
@@ -4279,6 +4338,7 @@
           }
           state.videoStream = stream;
           attachLivePreview();
+          renderCaptureFormat(stream);
         } catch (err) {
           const pvNote = document.getElementById('video-preview-note');
           if (pvNote) pvNote.textContent = 'カメラ・マイクが使えません。設定 → Safari → カメラとマイクをオンにして、この画面に戻ってください';
@@ -4321,7 +4381,7 @@
           try {
             stream = await navigator.mediaDevices.getUserMedia({
               video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280, max: 1280 }, height: { ideal: 720, max: 720 } },
-              audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+              audio: micAudioConstraints()
             });
           } catch (err) {
             showToast('カメラ・マイクが使えません。設定 → Safari → カメラとマイクをオンにして、この画面に戻ってください', 6000);
@@ -4329,13 +4389,11 @@
           }
           state.videoStream = stream;
         }
+        renderCaptureFormat(stream);
         try { ['capture-audio', 'recorded-audio'].forEach((id) => { const e = document.getElementById(id); if (e && !e.paused) e.pause(); }); } catch (_) {}
         // 音声は音声録音と同じ経路（入力ゲイン→リミッター→メーター）を通し、
         // 処理後の音声トラックと映像トラックを1つのストリームにして録る
-        if (!audioCtx) {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          audioCtx = new AC();
-        }
+        if (!audioCtx) audioCtx = newCaptureAudioContext();
         if (audioCtx.state === 'suspended') await audioCtx.resume();
         // AudioContextが running でなければ、音声はカメラのストリームからそのまま録る
         const ctxRunningV = audioCtx.state === 'running';
@@ -4350,10 +4408,10 @@
           const analyser = audioCtx.createAnalyser();
           analyser.fftSize = 1024;
           const limiter = audioCtx.createDynamicsCompressor();
-          limiter.threshold.value = -3;
+          limiter.threshold.value = -1;
           limiter.knee.value = 0;
           limiter.ratio.value = 20;
-          limiter.attack.value = 0.002;
+          limiter.attack.value = 0.001;
           limiter.release.value = 0.18;
           src.connect(inGain);
           // ピークメモリー／CLIP判定用：リミッター前（入力ゲイン後）の信号を別に測る
@@ -4393,9 +4451,9 @@
         // 解像度は720p目安、ビットレート上限を指定してファイルサイズを抑える
         let rec = null;
         const recOptsList = [
-          mime ? { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 } : null,
+          mime ? { mimeType: mime, videoBitsPerSecond: 2500000, audioBitsPerSecond: 256000 } : null,
           mime ? { mimeType: mime } : null,
-          { videoBitsPerSecond: 2500000, audioBitsPerSecond: 128000 },
+          { videoBitsPerSecond: 2500000, audioBitsPerSecond: 256000 },
           undefined
         ];
         for (const opt of recOptsList) {
@@ -5788,7 +5846,7 @@
         const note = document.querySelector('#input-gain-panel .ig-note');
         if (note) {
           note.textContent = clipGuard.limiterOn
-            ? '大きすぎる音は自動で抑えます（−3dB付近から強く圧縮）。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。メーターは調整後の大きさを表示します。'
+            ? '大きすぎる音は、音割れの直前（−1dB）からだけ自動で抑えます。通常の音量には触りません。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。メーターは調整後の大きさを表示します。'
             : 'リミッターはオフです（設定でオンに戻せます）。大きすぎる音は抑えられず、そのまま録音されて音割れします。これはアプリ内のデジタル調整で、マイク自体の感度は変わりません。';
         }
         const limInd = document.getElementById('limiter-ind');
@@ -6824,9 +6882,10 @@
         if (state.armStream || state.isRecording || state.realStream) return;
         try {
           state.armStream = await navigator.mediaDevices.getUserMedia({
-            audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+            audio: micAudioConstraints()
           });
           watchStreamTracks(state.armStream);
+          renderCaptureFormat(state.armStream);
           linkBroadcastPeers();
           linkRenderPanel();
         } catch (_) {}
@@ -6842,10 +6901,11 @@
           } else {
             if (!state.armStream) {
               state.armStream = await navigator.mediaDevices.getUserMedia({
-                audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false }
+                audio: micAudioConstraints()
               });
             }
             watchStreamTracks(state.armStream);
+            renderCaptureFormat(state.armStream);
           }
           const env = await getEnvInfo();
           if (linkState.hostConn && linkState.hostConn.open) {
