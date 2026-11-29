@@ -9,21 +9,21 @@
   <meta name="theme-color" content="#050810" />
   <title>ScoreSync Stage Pro - 2台見開き楽譜ビューアー</title>
 
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP -->
+  <!-- Tailwind CSS（ライブラリは全て vendor/ に同梱し、CDNが遮断されても壊れない構成にする） -->
+  <script src="vendor/tailwind.min.js"></script>
+  <!-- Google Fonts: Inter & Noto Sans JP（フォントだけは取得できない環境ではシステムフォントへ自動で落ちる） -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
 
   <!-- PDF.js -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="vendor/pdf.min.js"></script>
   <!-- pdf-lib (サンプル吹奏楽スコア自動生成用) -->
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="vendor/pdf-lib.min.js"></script>
   <!-- PeerJS (WebRTC P2P通信) -->
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+  <script src="vendor/peerjs.min.js"></script>
   <!-- qrcode-generator (ペアリング用QRコード生成・同期生成で確実に描画) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="vendor/qrcode.min.js"></script>
 
   <style>
     :root {
@@ -65,6 +65,12 @@
     .fullscreen-score-canvas {
       max-width: 100%;
       max-height: 100%;
+    }
+
+    /* ピンチズーム用トランスフォーム（PDFと書き込みレイヤーを一緒に拡大する） */
+    .zoom-target {
+      transform-origin: center center;
+      will-change: transform;
     }
 
     /* ページめくりトランジション */
@@ -844,7 +850,14 @@
         <button id="penColorCyan" type="button" aria-label="シアンペン" class="w-8 h-8 rounded-full bg-cyan-400 border border-slate-600 transition"></button>
       </div>
       <div class="h-5 w-px bg-slate-700 shrink-0"></div>
+      <div class="flex items-center gap-1 shrink-0" role="group" aria-label="ペンの太さ">
+        <button id="penWidthThin" type="button" class="min-h-[36px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">細</button>
+        <button id="penWidthMedium" type="button" class="min-h-[36px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">中</button>
+        <button id="penWidthThick" type="button" class="min-h-[36px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">太</button>
+      </div>
+      <div class="h-5 w-px bg-slate-700 shrink-0"></div>
       <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btnEraser" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition">消しゴム</button>
         <button id="btnUndoDraw" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200">1手戻す</button>
         <button id="btnClearDraw" type="button" class="min-h-[36px] px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-xs font-semibold text-rose-300 border border-rose-500/30">全消し</button>
         <button id="btnExitDrawMode" type="button" class="min-h-[36px] px-3 py-1 rounded-lg bg-lime-500 hover:bg-lime-400 text-slate-950 font-extrabold text-xs">完了</button>
@@ -1009,7 +1022,7 @@
       </div>
       <!-- 1画面モード用 キャンバス＋書き込みレイヤー -->
       <div id="singlePageWrapper" class="relative flex items-center justify-center w-full h-full">
-        <div id="singleCanvasContainer" class="relative flex items-center justify-center">
+        <div id="singleCanvasContainer" class="zoom-target relative flex items-center justify-center">
           <canvas id="pdfCanvasSingle" class="block bg-white fullscreen-score-canvas"></canvas>
           <canvas id="drawCanvasSingle" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <div id="blankPageNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-600 pointer-events-none bg-[#04060d]">
@@ -1021,7 +1034,7 @@
       </div>
 
       <!-- 1台見開きシミュレーションモード用 左右2画面コンテナ -->
-      <div id="splitSimWrapper" class="hidden w-full h-full flex items-center justify-center gap-0.5 bg-[#04060d]">
+      <div id="splitSimWrapper" class="zoom-target hidden w-full h-full flex items-center justify-center gap-0.5 bg-[#04060d]">
         <div class="relative flex-1 h-full flex items-center justify-end overflow-hidden">
           <div class="relative inline-flex items-center justify-center">
             <canvas id="pdfCanvasSimLeft" class="block bg-white fullscreen-score-canvas"></canvas>
@@ -1053,6 +1066,18 @@
     </main>
   </div>
 
+  <!-- 右ページ接続の承認プロンプト（親機のみ・ペアリング画面が閉じていても出す） -->
+  <div id="joinApprovalPrompt" class="fixed left-1/2 -translate-x-1/2 z-[70] hidden w-full max-w-sm px-4" style="top: calc(0.75rem + var(--safe-top));">
+    <div class="bg-[#0a0f1e]/95 border border-lime-500/40 rounded-2xl shadow-2xl p-4 backdrop-blur-md">
+      <p class="text-sm font-bold text-white mb-1">右ページが接続を求めています</p>
+      <p class="text-[11px] leading-relaxed text-slate-400 mb-3">許可すると、この端末の楽譜が相手に送られます。心当たりのない接続は断ってください。</p>
+      <div class="flex gap-2">
+        <button id="btnApproveJoin" type="button" class="btn-gloss flex-1 min-h-[44px] px-3 py-2 rounded-full bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold transition">許可する</button>
+        <button id="btnDenyJoin" type="button" class="flex-1 min-h-[44px] px-3 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">断る</button>
+      </div>
+    </div>
+  </div>
+
   <!-- トースト通知コンテナ -->
   <div id="toastContainer" aria-live="polite" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"
     style="margin-top: var(--safe-top);"></div>
@@ -1060,7 +1085,7 @@
   <script>
     // PDF.js Worker設定（読み込み失敗時のフォールバックも用意）
     if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
-      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'vendor/pdf.worker.min.js';
     }
 
     // ==================== アプリケーション状態管理 ====================
@@ -1115,7 +1140,19 @@
       notFoundToastShown: false,
       everConnected: false,
       lowBatteryToastLocalShown: false,
-      lowBatteryToastRemoteShown: false
+      lowBatteryToastRemoteShown: false,
+
+      approvedPeers: new Set(),
+      pendingApproval: null,
+      clientToken: null,
+      joinDenied: false,
+
+      penWidthLevel: 'medium',
+      eraserMode: false,
+
+      zoom: { scale: 1, x: 0, y: 0 },
+      pinchActive: false,
+      suppressTapUntil: 0
     };
 
     // ==================== DOM要素キャッシュ ====================
@@ -1152,6 +1189,9 @@
       displayRoomCode: document.getElementById('displayRoomCode'),
       btnCopyRoomUrl: document.getElementById('btnCopyRoomUrl'),
       pairStatusText: document.getElementById('pairStatusText'),
+      joinApprovalPrompt: document.getElementById('joinApprovalPrompt'),
+      btnApproveJoin: document.getElementById('btnApproveJoin'),
+      btnDenyJoin: document.getElementById('btnDenyJoin'),
 
       thumbnailModal: document.getElementById('thumbnailModal'),
       btnCloseThumbModal: document.getElementById('btnCloseThumbModal'),
@@ -1198,6 +1238,10 @@
       penColorRed: document.getElementById('penColorRed'),
       penColorYellow: document.getElementById('penColorYellow'),
       penColorCyan: document.getElementById('penColorCyan'),
+      penWidthThin: document.getElementById('penWidthThin'),
+      penWidthMedium: document.getElementById('penWidthMedium'),
+      penWidthThick: document.getElementById('penWidthThick'),
+      btnEraser: document.getElementById('btnEraser'),
       btnUndoDraw: document.getElementById('btnUndoDraw'),
       btnClearDraw: document.getElementById('btnClearDraw'),
       btnExitDrawMode: document.getElementById('btnExitDrawMode'),
@@ -2023,6 +2067,49 @@
       els.pageSlider.value = state.spreadIndex + 1;
     }
 
+    // ==================== ピンチズーム＆パン ====================
+    // ズームはこの端末だけの表示状態で、相手とは同期しない（各自が自分の半ページを見るため）。
+    // PDFキャンバスと書き込みレイヤーを包む要素ごと変形するので、線はずれない。
+    const ZOOM_MIN = 1;
+    const ZOOM_MAX = 3;
+
+    function clampZoomTranslation() {
+      const z = state.zoom;
+      const vw = els.canvasViewport.clientWidth || window.innerWidth;
+      const vh = els.canvasViewport.clientHeight || window.innerHeight;
+      const maxX = ((z.scale - 1) / 2) * vw + 90;
+      const maxY = ((z.scale - 1) / 2) * vh + 90;
+      z.x = Math.max(-maxX, Math.min(maxX, z.x));
+      z.y = Math.max(-maxY, Math.min(maxY, z.y));
+    }
+
+    function applyZoomTransform() {
+      clampZoomTranslation();
+      const z = state.zoom;
+      const t = `translate(${z.x}px, ${z.y}px) scale(${z.scale})`;
+      els.singleCanvasContainer.style.transform = t;
+      els.splitSimWrapper.style.transform = t;
+    }
+
+    function setZoom(scale, x, y) {
+      const clamped = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, scale));
+      if (clamped <= 1.001) {
+        state.zoom = { scale: 1, x: 0, y: 0 };
+      } else {
+        state.zoom = { scale: clamped, x, y };
+      }
+      applyZoomTransform();
+    }
+
+    function resetZoom() {
+      state.zoom = { scale: 1, x: 0, y: 0 };
+      applyZoomTransform();
+    }
+
+    function isZoomed() {
+      return state.zoom.scale > 1.01;
+    }
+
     // ==================== ページ送り & 同期制御 ====================
     function goToSpread(newIndex, broadcast = true) {
       if (!state.pdfDoc) return;
@@ -2031,6 +2118,12 @@
       if (clamped === state.spreadIndex && broadcast) return;
 
       state.spreadIndex = clamped;
+      // ページをめくったら拡大位置だけ中心に戻す（拡大率は保つ）
+      if (state.zoom.x !== 0 || state.zoom.y !== 0) {
+        state.zoom.x = 0;
+        state.zoom.y = 0;
+        applyZoomTransform();
+      }
       els.canvasViewport.classList.remove('page-turn-anim');
       void els.canvasViewport.offsetWidth;
       els.canvasViewport.classList.add('page-turn-anim');
@@ -2079,6 +2172,27 @@
     }
 
     // ==================== 赤ペン＆蛍光マーカー書き込み同期 ====================
+    // ペンの太さ（細・中・太）。ストロークには実効の width と widthLevel の両方を持たせ、
+    // 相手端末でも同じ太さで描き、保存した書き込みも太さを保つ。width を持たない旧データは「中」扱い。
+    const PEN_WIDTH_MULTIPLIERS = { thin: 0.55, medium: 1, thick: 1.9 };
+    const PEN_WIDTH_STORAGE_KEY = 'scoresync_pen_width_v1';
+    let strokeSeq = 0;
+
+    function nextStrokeId() {
+      strokeSeq++;
+      return `s${Date.now().toString(36)}${strokeSeq.toString(36)}${Math.floor(Math.random() * 1296).toString(36)}`;
+    }
+
+    function baseWidthForColor(color) {
+      return color && color.startsWith('rgba') ? 0.018 : 0.0045;
+    }
+
+    function widthForStroke(stroke) {
+      const base = baseWidthForColor(stroke.color);
+      const level = stroke.widthLevel && PEN_WIDTH_MULTIPLIERS[stroke.widthLevel] ? stroke.widthLevel : 'medium';
+      return base * PEN_WIDTH_MULTIPLIERS[level];
+    }
+
     function syncDrawCanvasSize(pdfCanvas, drawCanvas) {
       drawCanvas.width = pdfCanvas.width;
       drawCanvas.height = pdfCanvas.height;
@@ -2101,7 +2215,7 @@
         if (!stroke.points || stroke.points.length === 0) continue;
         ctx.save();
         ctx.strokeStyle = stroke.color;
-        ctx.lineWidth = Math.max(2, stroke.width * drawCanvas.width);
+        ctx.lineWidth = Math.max(2, (typeof stroke.width === 'number' ? stroke.width : widthForStroke(stroke)) * drawCanvas.width);
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         if (stroke.color === 'rgba(252, 211, 77, 0.45)') {
@@ -2129,6 +2243,40 @@
       }
     }
 
+    // 消しゴム：なぞった位置に最も近いストロークを1本ずつ消す（ストローク単位）
+    function findStrokeIndexAtPoint(pageNum, pos) {
+      const strokes = state.annotations[pageNum];
+      if (!strokes || strokes.length === 0) return -1;
+      const THRESHOLD = 0.03;
+      for (let i = strokes.length - 1; i >= 0; i--) {
+        const pts = strokes[i].points || [];
+        for (const pt of pts) {
+          const dx = pt.x - pos.x;
+          const dy = pt.y - pos.y;
+          if (dx * dx + dy * dy <= THRESHOLD * THRESHOLD) return i;
+        }
+      }
+      return -1;
+    }
+
+    function eraseStrokeAtPoint(pageNum, pos, drawCanvas) {
+      const idx = findStrokeIndexAtPoint(pageNum, pos);
+      if (idx < 0) return false;
+      const removed = state.annotations[pageNum][idx];
+      state.annotations[pageNum].splice(idx, 1);
+      if (state.annotations[pageNum].length === 0) delete state.annotations[pageNum];
+      state.lastDrawnPage = pageNum;
+      redrawAnnotationsForPage(pageNum, drawCanvas);
+      sendPeerMessage({
+        type: 'REMOVE_STROKE',
+        pageNum,
+        strokeId: removed && removed.id ? removed.id : null,
+        strokeIndex: idx
+      });
+      schedulePersistAnnotations();
+      return true;
+    }
+
     function setDrawMode(enabled) {
       state.drawMode = enabled;
       if (enabled) {
@@ -2143,6 +2291,7 @@
         els.tapZoneNext.classList.add('pointer-events-none');
         showToast('赤ペン書き込みモードON（完了で楽譜画面に戻ります）', 'info');
       } else {
+        if (state.eraserMode) setEraserMode(false, true);
         els.drawToolbar.classList.add('hidden');
         els.btnToggleDrawMode.classList.remove('bg-rose-500/20', 'border-rose-500/50', 'text-rose-300');
         els.drawCanvasSingle.classList.add('pointer-events-none');
@@ -2155,6 +2304,8 @@
     }
 
     function bindDrawingEvents(drawCanvas, getPageNumFn) {
+      let erasing = false;
+
       const getNormPos = (e) => {
         const rect = drawCanvas.getBoundingClientRect();
         const clientX = e.touches ? e.touches[0].clientX : e.clientX;
@@ -2167,17 +2318,42 @@
         };
       };
 
+      // 2本目の指が触れたら、書きかけを破棄してピンチズームに譲る
+      const abortCurrentStroke = () => {
+        if (!state.currentStroke) return;
+        const arr = state.annotations[state.currentStroke.pageNum];
+        if (arr) {
+          const i = arr.indexOf(state.currentStroke);
+          if (i >= 0) arr.splice(i, 1);
+        }
+        const pg = state.currentStroke.pageNum;
+        state.currentStroke = null;
+        redrawAnnotationsForPage(pg, drawCanvas);
+      };
+
       const startStroke = (e) => {
         if (!state.drawMode) return;
+        if (e.touches && e.touches.length >= 2) {
+          abortCurrentStroke();
+          erasing = false;
+          return;
+        }
         const pageNum = getPageNumFn();
         if (!pageNum) return;
         e.preventDefault();
         const pos = getNormPos(e);
+        if (state.eraserMode) {
+          erasing = true;
+          eraseStrokeAtPoint(pageNum, pos, drawCanvas);
+          return;
+        }
         if (!state.annotations[pageNum]) state.annotations[pageNum] = [];
         state.currentStroke = {
+          id: nextStrokeId(),
           pageNum,
           color: state.penColor,
-          width: state.penColor.startsWith('rgba') ? 0.018 : 0.0045,
+          width: baseWidthForColor(state.penColor) * PEN_WIDTH_MULTIPLIERS[state.penWidthLevel],
+          widthLevel: state.penWidthLevel,
           points: [pos]
         };
         state.annotations[pageNum].push(state.currentStroke);
@@ -2186,7 +2362,14 @@
       };
 
       const moveStroke = (e) => {
-        if (!state.drawMode || !state.currentStroke) return;
+        if (!state.drawMode) return;
+        if (erasing) {
+          e.preventDefault();
+          const pageNum = getPageNumFn();
+          if (pageNum) eraseStrokeAtPoint(pageNum, getNormPos(e), drawCanvas);
+          return;
+        }
+        if (!state.currentStroke) return;
         e.preventDefault();
         const pos = getNormPos(e);
         state.currentStroke.points.push(pos);
@@ -2194,6 +2377,7 @@
       };
 
       const endStroke = () => {
+        erasing = false;
         if (!state.currentStroke) return;
         const finished = state.currentStroke;
         state.currentStroke = null;
@@ -2201,8 +2385,10 @@
           type: 'ADD_STROKE',
           pageNum: finished.pageNum,
           stroke: {
+            id: finished.id,
             color: finished.color,
             width: finished.width,
+            widthLevel: finished.widthLevel,
             points: finished.points
           }
         });
@@ -2654,6 +2840,7 @@
         state.clientJoinExhausted = false;
         state.notFoundToastShown = false;
         state.everConnected = false;
+        state.joinDenied = false;
       }
       updateConnectionUI(false, `ルーム ${code} に接続中...`);
       setLoading(true, `左ページ端末 (ルーム ${code}) に接続中...`);
@@ -2700,6 +2887,7 @@
     }
 
     function scheduleReconnect(role) {
+      if (role === 'client' && state.joinDenied) return;
       if (state.reconnectTimer) clearTimeout(state.reconnectTimer);
       state.reconnectTimer = setTimeout(() => {
         if (state.role !== role) return;
@@ -2714,6 +2902,124 @@
       }, 2500);
     }
 
+    // ==================== 接続の承認制 ====================
+    // 4桁番号を知っているだけでは楽譜は送られない。親機が許可した相手にだけ送る。
+    // 承認は端末トークン単位でセッション中だけ覚え、再接続では聞き直さない。
+    const JOIN_APPROVAL_TIMEOUT_MS = 30000;
+
+    function getClientToken() {
+      if (state.clientToken) return state.clientToken;
+      let token = null;
+      try { token = sessionStorage.getItem('scoresync_client_token_v1'); } catch (_) {}
+      if (!token) {
+        token = `tok-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+        try { sessionStorage.setItem('scoresync_client_token_v1', token); } catch (_) {}
+      }
+      state.clientToken = token;
+      return token;
+    }
+
+    function hideJoinApprovalPrompt() {
+      els.joinApprovalPrompt.classList.add('hidden');
+    }
+
+    function clearPendingApproval() {
+      if (state.pendingApproval && state.pendingApproval.timer) {
+        clearTimeout(state.pendingApproval.timer);
+      }
+      state.pendingApproval = null;
+      hideJoinApprovalPrompt();
+    }
+
+    function denyJoinRequest(conn, withToast = true) {
+      try { conn.send({ type: 'JOIN_DENIED' }); } catch (_) {}
+      setTimeout(() => { try { conn.close(); } catch (_) {} }, 450);
+      if (withToast) showToast('接続リクエストを断りました', 'info');
+      if (!els.pairModal.classList.contains('hidden')) {
+        els.pairStatusText.textContent = '向こう岸の到着を待っています';
+      }
+    }
+
+    // 承認が済んだ後に行う、従来どおりの接続後処理（同じ楽譜なら再送省略／違えば全量送信）
+    async function proceedWithClientAfterApproval(conn, hello) {
+      if (hello) {
+        const sameScore = !!hello.hasPdf && !!hello.scoreKey && !!state.scoreKey && hello.scoreKey === state.scoreKey;
+        if (sameScore) {
+          conn.__pdfHandled = true;
+          try {
+            conn.send({ type: 'PDF_ALREADY_SYNCED', spreadIndex: state.spreadIndex, coverOffset: state.coverOffset });
+          } catch (err) { console.warn('PDF_ALREADY_SYNCED送信エラー:', err); }
+          showToast('右ページ端末とつながり直しました（楽譜の再送は省略）', 'success');
+          return;
+        }
+        if (!state.pdfBuffer) return;
+        conn.__pdfHandled = true;
+        try {
+          await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
+        } catch (err) {
+          console.warn('PDF送信エラー:', err);
+          showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
+        }
+        return;
+      }
+      if (!state.pdfBuffer) return;
+      conn.__pdfHandled = true;
+      showToast('右ページ端末と接続しました。楽譜を送信中...', 'success');
+      try {
+        await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
+      } catch (err) {
+        console.warn('PDF送信エラー:', err);
+        updateConnectionUI(state.isConnected, '楽譜の送信が途中で止まりました');
+        showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
+      }
+    }
+
+    function settleJoinApproval(approved) {
+      const pending = state.pendingApproval;
+      if (!pending) return;
+      const { conn, hello } = pending;
+      clearPendingApproval();
+      if (!conn.open) return;
+      if (approved) {
+        if (conn.__approvalToken) state.approvedPeers.add(conn.__approvalToken);
+        updateConnectionUI(true, '右ページと同期中');
+        els.pairModal.classList.add('hidden');
+        els.pairStatusText.textContent = '川がつながりました';
+        proceedWithClientAfterApproval(conn, hello);
+      } else {
+        denyJoinRequest(conn);
+      }
+    }
+
+    function requestJoinApproval(conn, hello) {
+      if (conn.__pdfHandled) return;
+      const token = (hello && hello.clientToken) ? hello.clientToken : `peer:${conn.peer}`;
+      conn.__approvalToken = token;
+      if (state.approvedPeers.has(token)) {
+        proceedWithClientAfterApproval(conn, hello);
+        return;
+      }
+      // 別の相手の承認待ちが残っていたら、先の相手を静かに断って新しい方を優先する
+      if (state.pendingApproval && state.pendingApproval.conn !== conn) {
+        const old = state.pendingApproval;
+        clearPendingApproval();
+        if (old.conn && old.conn.open) denyJoinRequest(old.conn, false);
+      }
+      try { conn.send({ type: 'JOIN_PENDING' }); } catch (_) {}
+      updateConnectionUI(true, '右ページが接続を求めています');
+      els.joinApprovalPrompt.classList.remove('hidden');
+      if (!els.pairModal.classList.contains('hidden')) {
+        els.pairStatusText.textContent = '右ページが接続を求めています';
+      }
+      const timer = setTimeout(() => {
+        if (state.pendingApproval && state.pendingApproval.conn === conn) {
+          clearPendingApproval();
+          if (conn.open) denyJoinRequest(conn);
+        }
+      }, JOIN_APPROVAL_TIMEOUT_MS);
+      state.pendingApproval = { conn, hello, timer };
+    }
+
     function setupConnectionHandlers(conn, role) {
       conn.on('open', async () => {
         state.isConnected = true;
@@ -2721,9 +3027,13 @@
         state.clientJoinAttempts = 0;
         state.clientJoinExhausted = false;
         state.notFoundToastShown = false;
-        updateConnectionUI(true, role === 'host' ? '右ページと同期中' : '左ページと同期中');
-        els.pairModal.classList.add('hidden');
-        els.pairStatusText.textContent = '川がつながりました';
+        if (role === 'host') {
+          // 承認が済むまでは「つながった」とは案内せず、ペアリング画面も閉じない
+          updateConnectionUI(true, '右ページが接続を求めています');
+        } else {
+          updateConnectionUI(true, '左ページと同期中');
+          els.pairStatusText.textContent = '川がつながりました';
+        }
         startPingMonitor();
 
         if (role === 'host') {
@@ -2743,29 +3053,22 @@
               type: 'CLIENT_HELLO',
               scoreKey: state.scoreKey,
               totalPages: state.totalPages,
-              hasPdf: !!state.pdfDoc
+              hasPdf: !!state.pdfDoc,
+              clientToken: getClientToken()
             });
           } catch (err) { console.warn('CLIENT_HELLO送信エラー:', err); }
           if (!state.pdfDoc) {
-            setLoading(true, '左ページ端末から楽譜を受信中...', 5);
+            setLoading(true, '親機の承認を待っています', 5);
           }
         }
 
         if (role === 'host' && state.pdfBuffer) {
-          // 子機の申告を少し待ってから送る（同じ楽譜を持っていれば全量再送しない）
+          // 子機の申告（CLIENT_HELLO）を少し待ち、承認を通してから送る
           conn.__pdfHandled = false;
-          conn.__pdfTimer = setTimeout(async () => {
+          conn.__pdfTimer = setTimeout(() => {
             if (conn.__pdfHandled || !conn.open) return;
-            conn.__pdfHandled = true;
-            showToast('右ページ端末と接続しました。楽譜を送信中...', 'success');
-            try {
-              await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
-            } catch (err) {
-              console.warn('PDF送信エラー:', err);
-              updateConnectionUI(state.isConnected, '楽譜の送信が途中で止まりました');
-              showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
-            }
-          }, 1000);
+            requestJoinApproval(conn, null);
+          }, 1200);
         }
       });
 
@@ -2794,26 +3097,9 @@
 
           case 'CLIENT_HELLO': {
             if (role !== 'host') break;
-            const sameScore = !!msg.hasPdf && !!msg.scoreKey && !!state.scoreKey && msg.scoreKey === state.scoreKey;
-            if (sameScore) {
-              // 再接続：子機が同じ楽譜を既に持っているので、全量再送を省略する
-              conn.__pdfHandled = true;
-              if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
-              try {
-                conn.send({ type: 'PDF_ALREADY_SYNCED', spreadIndex: state.spreadIndex, coverOffset: state.coverOffset });
-              } catch (err) { console.warn('PDF_ALREADY_SYNCED送信エラー:', err); }
-              showToast('右ページ端末とつながり直しました（楽譜の再送は省略）', 'success');
-            } else if (msg.hasPdf && state.pdfBuffer) {
-              // 別の楽譜を持っている場合は、現在の楽譜を送り直す
-              conn.__pdfHandled = true;
-              if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
-              try {
-                await sendPdfInChunks(conn, state.pdfBuffer, state.fileName);
-              } catch (err) {
-                console.warn('PDF送信エラー:', err);
-                showToast('楽譜の送信が途中で止まりました。接続を確認してください', 'error');
-              }
-            }
+            if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
+            if (conn.__pdfHandled) break;
+            requestJoinApproval(conn, msg);
             break;
           }
 
@@ -2918,6 +3204,45 @@
             }
             break;
 
+          case 'JOIN_PENDING':
+            if (role === 'client') {
+              if (!state.pdfDoc) {
+                setLoading(true, '親機の承認を待っています', 5);
+              } else {
+                showToast('親機の承認を待っています', 'info');
+              }
+            }
+            break;
+
+          case 'JOIN_DENIED':
+            if (role === 'client') {
+              state.joinDenied = true;
+              state.clientJoinExhausted = true;
+              clearIncomingStallWatchdog();
+              setLoading(false);
+              updateConnectionUI(false, '接続が許可されませんでした');
+              showToast('接続が許可されませんでした。親機側で許可してもらってから、つなぎ直してください', 'error');
+            }
+            break;
+
+          case 'REMOVE_STROKE': {
+            if (!msg.pageNum) break;
+            const arr = state.annotations[msg.pageNum];
+            if (arr && arr.length) {
+              let idx = -1;
+              if (msg.strokeId) idx = arr.findIndex((st) => st && st.id === msg.strokeId);
+              if (idx < 0 && typeof msg.strokeIndex === 'number' && msg.strokeIndex < arr.length) idx = msg.strokeIndex;
+              if (idx >= 0) {
+                arr.splice(idx, 1);
+                if (arr.length === 0) delete state.annotations[msg.pageNum];
+                state.lastDrawnPage = msg.pageNum;
+                redrawVisibleAnnotations();
+                schedulePersistAnnotations();
+              }
+            }
+            break;
+          }
+
           case 'SYNC_BOOKMARKS':
             if (msg.bookmarks) {
               state.bookmarks = msg.bookmarks;
@@ -2933,7 +3258,18 @@
         stopPingMonitor();
         clearIncomingStallWatchdog();
         if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
+        if (state.pendingApproval && state.pendingApproval.conn === conn) {
+          clearPendingApproval();
+          if (!els.pairModal.classList.contains('hidden')) {
+            els.pairStatusText.textContent = '向こう岸の到着を待っています';
+          }
+        }
         els.pingBadge.classList.add('hidden');
+        if (role === 'client' && state.joinDenied) {
+          // 許可されなかった接続は、自動ではつなぎ直さない
+          updateConnectionUI(false, '接続が許可されませんでした');
+          return;
+        }
         updateConnectionUI(false, '川が一度途切れました。つなぎ直しています');
         scheduleReconnect(role);
       });
@@ -2946,6 +3282,7 @@
     }
 
     function destroyPeer() {
+      clearPendingApproval();
       stopPingMonitor();
       clearIncomingStallWatchdog();
       if (state.reconnectTimer) {
@@ -2997,6 +3334,8 @@
 
     function performExitToSetup() {
       destroyPeer();
+      state.approvedPeers.clear();
+      resetZoom();
       setDrawMode(false);
       setControlOverlayOpen(false);
       setLoading(false);
@@ -3119,6 +3458,9 @@
       }
     });
 
+    els.btnApproveJoin.addEventListener('click', () => settleJoinApproval(true));
+    els.btnDenyJoin.addEventListener('click', () => settleJoinApproval(false));
+
     els.btnCopyRoomUrl.addEventListener('click', () => {
       const url = buildShortRoomUrl(state.roomCode);
       const temp = document.createElement('textarea');
@@ -3199,28 +3541,70 @@
       requestWakeLock(false);
     });
 
+    // ペンの太さ＆消しゴムのUI制御
+    function setPenWidthLevel(level, silent = false) {
+      if (!PEN_WIDTH_MULTIPLIERS[level]) level = 'medium';
+      state.penWidthLevel = level;
+      try { localStorage.setItem(PEN_WIDTH_STORAGE_KEY, level); } catch (_) {}
+      const map = { thin: els.penWidthThin, medium: els.penWidthMedium, thick: els.penWidthThick };
+      Object.entries(map).forEach(([key, btn]) => {
+        if (!btn) return;
+        const active = key === level;
+        btn.classList.toggle('bg-lime-500/25', active);
+        btn.classList.toggle('text-lime-200', active);
+        btn.classList.toggle('text-slate-200', !active);
+      });
+      if (!silent) {
+        showToast(`ペンの太さ: ${level === 'thin' ? '細' : level === 'thick' ? '太' : '中'}`, 'info');
+      }
+    }
+
+    function restorePenWidthLevel() {
+      let level = 'medium';
+      try { level = localStorage.getItem(PEN_WIDTH_STORAGE_KEY) || 'medium'; } catch (_) {}
+      setPenWidthLevel(level, true);
+    }
+
+    function setEraserMode(on, silent = false) {
+      state.eraserMode = !!on;
+      els.btnEraser.classList.toggle('ring-2', state.eraserMode);
+      els.btnEraser.classList.toggle('ring-white', state.eraserMode);
+      els.btnEraser.classList.toggle('bg-rose-500/25', state.eraserMode);
+      if (!silent) {
+        showToast(state.eraserMode ? '消しゴム：なぞった書き込みを消します' : 'ペンに戻りました', 'info');
+      }
+    }
+
     // 赤ペン書き込みモード操作
     els.btnToggleDrawMode.addEventListener('click', () => setDrawMode(!state.drawMode));
     els.btnExitDrawMode.addEventListener('click', () => setDrawMode(false));
 
     els.penColorRed.addEventListener('click', () => {
+      if (state.eraserMode) setEraserMode(false, true);
       state.penColor = '#f43f5e';
       els.penColorRed.classList.add('ring-2', 'ring-white');
       els.penColorYellow.classList.remove('ring-2', 'ring-white');
       els.penColorCyan.classList.remove('ring-2', 'ring-white');
     });
     els.penColorYellow.addEventListener('click', () => {
+      if (state.eraserMode) setEraserMode(false, true);
       state.penColor = 'rgba(252, 211, 77, 0.45)';
       els.penColorYellow.classList.add('ring-2', 'ring-white');
       els.penColorRed.classList.remove('ring-2', 'ring-white');
       els.penColorCyan.classList.remove('ring-2', 'ring-white');
     });
     els.penColorCyan.addEventListener('click', () => {
+      if (state.eraserMode) setEraserMode(false, true);
       state.penColor = '#22d3ee';
       els.penColorCyan.classList.add('ring-2', 'ring-white');
       els.penColorRed.classList.remove('ring-2', 'ring-white');
       els.penColorYellow.classList.remove('ring-2', 'ring-white');
     });
+
+    els.penWidthThin.addEventListener('click', () => setPenWidthLevel('thin'));
+    els.penWidthMedium.addEventListener('click', () => setPenWidthLevel('medium'));
+    els.penWidthThick.addEventListener('click', () => setPenWidthLevel('thick'));
+    els.btnEraser.addEventListener('click', () => setEraserMode(!state.eraserMode));
 
     els.btnUndoDraw.addEventListener('click', () => {
       // 最後に描いたページを対象にする（デモの右ページに描いたものも消せるように）
@@ -3319,18 +3703,27 @@
     els.btnPrevSpread.addEventListener('click', () => prevSpread());
     els.btnNextSpread.addEventListener('click', () => nextSpread());
     els.tapZonePrev.addEventListener('click', () => {
+      if (Date.now() < state.suppressTapUntil) return;
       if (!state.overlayOpen) prevSpread();
     });
     els.tapZoneNext.addEventListener('click', () => {
+      if (Date.now() < state.suppressTapUntil) return;
       if (!state.overlayOpen) nextSpread();
     });
 
     // 中央エリアのダブルタップでコントロールオーバーレイを開閉
     let lastCenterTapTime = 0;
     els.tapZoneCenter.addEventListener('click', () => {
+      if (Date.now() < state.suppressTapUntil) return;
       const now = Date.now();
       if (now - lastCenterTapTime < 360) {
-        setControlOverlayOpen(!state.overlayOpen);
+        if (isZoomed()) {
+          // 拡大中の中央ダブルタップはズームリセット（メニューは2本指タップで開ける）
+          resetZoom();
+          showToast('ズームをリセットしました', 'info');
+        } else {
+          setControlOverlayOpen(!state.overlayOpen);
+        }
         lastCenterTapTime = 0;
       } else {
         lastCenterTapTime = now;
@@ -3342,24 +3735,99 @@
       goToSpread(idx, true);
     });
 
-    // スワイプ＆2本指タップでコントロールオーバーレイ開閉
+    // スワイプ（ページめくり）＆ピンチズーム＆パン＆2本指タップ（メニュー開閉）
     let touchStartX = 0;
     let touchStartY = 0;
-    let twoFingerTapTriggered = false;
+    let pinchGesture = null;
+    let panGesture = null;
+
+    function getTouchPair(e) {
+      const t0 = e.touches[0];
+      const t1 = e.touches[1];
+      return {
+        dist: Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY),
+        cx: (t0.clientX + t1.clientX) / 2,
+        cy: (t0.clientY + t1.clientY) / 2
+      };
+    }
+
     els.canvasViewport.addEventListener('touchstart', (e) => {
-      if (e.touches.length >= 2 && !state.drawMode) {
-        twoFingerTapTriggered = true;
-        setControlOverlayOpen(!state.overlayOpen);
+      if (e.touches.length >= 2) {
+        const pair = getTouchPair(e);
+        pinchGesture = {
+          startDist: pair.dist,
+          startScale: state.zoom.scale,
+          startX: state.zoom.x,
+          startY: state.zoom.y,
+          focalX: pair.cx - window.innerWidth / 2,
+          focalY: pair.cy - window.innerHeight / 2,
+          startTime: Date.now(),
+          moved: false
+        };
+        panGesture = null;
+        state.pinchActive = true;
         return;
       }
-      twoFingerTapTriggered = false;
-      if (state.drawMode || state.overlayOpen || e.touches.length !== 1) return;
+      pinchGesture = null;
+      if (state.drawMode || state.overlayOpen || e.touches.length !== 1) {
+        panGesture = null;
+        return;
+      }
       touchStartX = e.touches[0].clientX;
       touchStartY = e.touches[0].clientY;
+      panGesture = { startX: touchStartX, startY: touchStartY, zoomX: state.zoom.x, zoomY: state.zoom.y, moved: false };
     }, { passive: true });
 
+    els.canvasViewport.addEventListener('touchmove', (e) => {
+      if (pinchGesture && e.touches.length >= 2) {
+        const pair = getTouchPair(e);
+        if (Math.abs(pair.dist - pinchGesture.startDist) > 6) pinchGesture.moved = true;
+        if (pinchGesture.moved) {
+          e.preventDefault();
+          const ratio = pinchGesture.startDist > 0 ? pair.dist / pinchGesture.startDist : 1;
+          const newScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, pinchGesture.startScale * ratio));
+          const k = pinchGesture.startScale > 0 ? newScale / pinchGesture.startScale : 1;
+          const nx = pinchGesture.focalX - (pinchGesture.focalX - pinchGesture.startX) * k;
+          const ny = pinchGesture.focalY - (pinchGesture.focalY - pinchGesture.startY) * k;
+          setZoom(newScale, nx, ny);
+        }
+        return;
+      }
+      if (panGesture && isZoomed() && e.touches.length === 1) {
+        const dx = e.touches[0].clientX - panGesture.startX;
+        const dy = e.touches[0].clientY - panGesture.startY;
+        if (Math.abs(dx) > 4 || Math.abs(dy) > 4) panGesture.moved = true;
+        if (panGesture.moved) {
+          e.preventDefault();
+          setZoom(state.zoom.scale, panGesture.zoomX + dx, panGesture.zoomY + dy);
+        }
+      }
+    }, { passive: false });
+
     els.canvasViewport.addEventListener('touchend', (e) => {
-      if (twoFingerTapTriggered || state.drawMode || state.overlayOpen || e.changedTouches.length !== 1) return;
+      if (pinchGesture) {
+        const finishedPinch = pinchGesture;
+        pinchGesture = null;
+        state.pinchActive = false;
+        state.suppressTapUntil = Date.now() + 400;
+        if (!finishedPinch.moved && Date.now() - finishedPinch.startTime < 350) {
+          // 動かさなかった2本指タップは、従来どおりメニュー開閉として扱う
+          setZoom(finishedPinch.startScale, finishedPinch.startX, finishedPinch.startY);
+          if (!state.drawMode) setControlOverlayOpen(!state.overlayOpen);
+        }
+        panGesture = null;
+        return;
+      }
+      if (e.touches.length !== 0) return;
+      if (panGesture && panGesture.moved) {
+        state.suppressTapUntil = Date.now() + 400;
+        panGesture = null;
+        return;
+      }
+      panGesture = null;
+      if (Date.now() < state.suppressTapUntil) return;
+      if (state.drawMode || state.overlayOpen || e.changedTouches.length !== 1) return;
+      if (isZoomed()) return; // 拡大中はドラッグ＝パン専用にして、誤ってページをめくらない
       const dx = e.changedTouches[0].clientX - touchStartX;
       const dy = e.changedTouches[0].clientY - touchStartY;
       if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
@@ -3486,6 +3954,8 @@
     window.addEventListener('DOMContentLoaded', async () => {
       initBatteryMonitor();
       restoreBezelOffset();
+      restorePenWidthLevel();
+      els.canvasViewport.style.touchAction = 'none';
       renderRecentScoresList();
 
       bindDrawingEvents(els.drawCanvasSingle, getActivePageNumberForSingle);
