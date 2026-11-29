@@ -1982,25 +1982,89 @@
     }
 
 
-    // ==================== Score River（案11：自作SVGの譜面の川） ====================
+    // ==================== Score River（案11：世界の名所を巡る旅の川） ====================
     function buildRiverTileSvg() {
-      const staff = [-16, -8, 0, 8, 16].map((o) => `<path d="M0 ${56 + o} C50 ${56 + o} 75 ${40 + o} 125 ${46 + o} C170 ${51 + o} 195 ${66 + o} 245 ${64 + o} C295 ${62 + o} 330 ${56 + o} 390 ${56 + o}"/>`).join('');
-      const group1 = [[35, 49, 88], [75, 34, 84], [115, 26, 82], [155, 41, 90]];
-      const group2 = [[205, 40, 98], [245, 44, 100], [285, 49, 102], [325, 49, 98]];
-      const notesFor = (group) => group.map(([cx, cy]) => `<ellipse cx="${cx}" cy="${cy}" rx="6.5" ry="4.4" transform="rotate(-16 ${cx} ${cy})"/>`).join('');
-      const stemsFor = (group) => group.map(([cx, cy, endY]) => `<line x1="${cx - 6}" y1="${cy + 1}" x2="${cx - 6}" y2="${endY}"/>`).join('');
-      const beamFor = (group) => {
-        const top = group.map(([cx, , endY]) => `${cx - 6},${endY}`).join(' ');
-        const bottom = group.slice().reverse().map(([cx, , endY]) => `${cx - 6},${endY + 6}`).join(' ');
-        return `<polygon points="${top} ${bottom}"/>`;
-      };
+      const ink = 'rgba(245,240,223,.45)';
+      const inkSoft = 'rgba(245,240,223,.32)';
+      const inkLine = 'rgba(245,240,223,.55)';
+
+      // 富士山（対称の稜線＋雪線＋桜の枝）— 旅の出発点
+      const fuji = `<path d="M4 85 L26 41 Q32 34 38 41 L60 85 Z" fill="${ink}"/>`
+        + `<path d="M24.5 43.5 Q28 38.5 32 41.5 Q36 38.5 39.5 43.5" fill="none" stroke="rgba(245,240,223,.85)" stroke-width="1.7"/>`
+        + `<path d="M1 15 Q9 18 15 26" fill="none" stroke="${inkLine}" stroke-width="1.4"/>`
+        + `<g fill="rgba(245,240,223,.65)"><circle cx="5.5" cy="16" r="2"/><circle cx="11.5" cy="20" r="2.3"/><circle cx="15.5" cy="26" r="1.8"/></g>`;
+
+      // 五重塔（屋根を5段重ねる）
+      let pagoda = `<line x1="79" y1="85" x2="79" y2="29" stroke="${inkLine}" stroke-width="1.3"/>`;
+      for (let i = 0; i < 5; i++) {
+        const w = 27 - i * 3.6, y = 85 - i * 11, cx = 79;
+        pagoda += `<polygon points="${cx - w / 2},${y} ${cx + w / 2},${y} ${cx + w / 2 - 3},${y - 3.6} ${cx - w / 2 + 3},${y - 3.6}" fill="${ink}"/>`;
+        if (i < 4) pagoda += `<rect x="${cx - 3}" y="${y - 10.8}" width="6" height="7.2" fill="${inkSoft}"/>`;
+      }
+      pagoda += `<circle cx="79" cy="26.5" r="1.6" fill="${inkLine}"/>`;
+
+      // 鳥居
+      const torii = `<path d="M96.5 49.5 Q109 45 121.5 49.5 L120.5 54 Q109 50 97.5 54 Z" fill="${ink}"/>`
+        + `<rect x="98.5" y="63" width="21" height="2.8" fill="${ink}"/>`
+        + `<rect x="101" y="53" width="3.2" height="32" fill="${ink}"/>`
+        + `<rect x="113.8" y="53" width="3.2" height="32" fill="${ink}"/>`
+        + `<rect x="107.8" y="53" width="2.4" height="10" fill="${inkSoft}"/>`;
+
+      // ビッグベン（時計の四角＋尖塔）
+      const bigben = `<rect x="124.5" y="64" width="7" height="21" fill="${inkSoft}"/>`
+        + `<rect x="131" y="34" width="12" height="51" fill="${ink}"/>`
+        + `<polygon points="129.5,34 137,19 144.5,34" fill="${ink}"/>`
+        + `<line x1="137" y1="19" x2="137" y2="14.5" stroke="${inkLine}" stroke-width="1.3"/>`
+        + `<circle cx="137" cy="45" r="4.7" fill="rgba(5,8,16,.6)" stroke="${inkLine}" stroke-width="1.5"/>`
+        + `<path d="M137 45 L137 41.6 M137 45 L140 46.4" stroke="${inkLine}" stroke-width="1.1" fill="none"/>`
+        + `<rect x="134.2" y="58" width="5.6" height="9" fill="rgba(5,8,16,.35)"/>`;
+
+      // エッフェル塔（A型の脚＋横桁）
+      const eiffel = `<g fill="none" stroke="${inkLine}" stroke-width="2"><path d="M156 85 Q163 55 167.5 31"/><path d="M184 85 Q177 55 172.5 31"/></g>`
+        + `<path d="M159 85 Q170 66 181 85" fill="none" stroke="${inkLine}" stroke-width="1.5"/>`
+        + `<g stroke="${inkLine}" stroke-width="1.6"><line x1="161.5" y1="62" x2="178.5" y2="62"/><line x1="165" y1="44" x2="175" y2="44"/></g>`
+        + `<line x1="170" y1="31" x2="170" y2="23" stroke="${inkLine}" stroke-width="1.6"/>`
+        + `<path d="M165.5 31 Q170 26.5 174.5 31" fill="none" stroke="${inkLine}" stroke-width="1.4"/>`;
+
+      // コロッセオ（アーチの列）
+      let arches = '';
+      [196, 206, 216, 225].forEach((x) => { arches += `<path d="M${x} 71 v-5.4 a2.4 2.8 0 0 1 4.8 0 V71" fill="none" stroke="rgba(5,8,16,.5)" stroke-width="1.3"/>`; });
+      [199, 209, 219].forEach((x) => { arches += `<path d="M${x} 82.5 v-5 a2.2 2.6 0 0 1 4.4 0 v5" fill="none" stroke="rgba(5,8,16,.45)" stroke-width="1.2"/>`; });
+      const colosseum = `<path d="M190 85 L190 59 Q209 49 228 57 L230 63 L230 85 Z" fill="${ink}"/>` + arches;
+
+      // 自由の女神（王冠の棘＋掲げた松明の腕）
+      let crown = '';
+      [-2, -1, 0, 1, 2].forEach((k) => { const a = k * 0.42; crown += `<line x1="248" y1="43.5" x2="${(248 + Math.sin(a) * 6.2).toFixed(1)}" y2="${(43.5 - Math.cos(a) * 6.2).toFixed(1)}" stroke="${inkLine}" stroke-width="1.2"/>`; });
+      const liberty = `<polygon points="242,85 245.5,53 250.5,53 254,85" fill="${ink}"/>`
+        + `<line x1="251.5" y1="55" x2="258" y2="38.5" stroke="${inkLine}" stroke-width="2.2"/>`
+        + `<circle cx="258.6" cy="35" r="2.1" fill="rgba(245,240,223,.8)"/>`
+        + `<circle cx="248" cy="48" r="3.4" fill="${ink}"/>` + crown
+        + `<rect x="239.3" y="57" width="4" height="6" fill="${inkSoft}" transform="rotate(18 241.3 60)"/>`;
+
+      // オペラハウス（貝殻の帆）
+      const opera = `<rect x="263" y="82.4" width="44" height="3" fill="${inkSoft}"/>`
+        + `<path d="M265 83 Q266 58 280 49 Q278 68 283 83 Z" fill="${ink}"/>`
+        + `<path d="M279 83 Q283 50 299 41 Q295 66 301 83 Z" fill="${ink}"/>`
+        + `<path d="M295 83 Q299 61 307 56 Q304 70 306.5 83 Z" fill="${ink}"/>`;
+
+      // タージ・マハル（大ドーム＋4本のミナレット）
+      const taj = [311, 346.4].map((x) => `<rect x="${x}" y="54" width="2.6" height="31" fill="${ink}"/><path d="M${x - 0.7} 54 a2 2.4 0 0 1 4 0 Z" fill="${ink}"/>`).join('')
+        + `<rect x="315" y="82" width="30" height="3.4" fill="${inkSoft}"/>`
+        + `<rect x="316" y="68" width="5" height="14" fill="${inkSoft}"/><rect x="339" y="68" width="5" height="14" fill="${inkSoft}"/>`
+        + `<path d="M321 82 L321 63 Q330 45 339 63 L339 82 Z" fill="${ink}"/>`
+        + `<line x1="330" y1="45" x2="330" y2="39" stroke="${inkLine}" stroke-width="1.3"/><circle cx="330" cy="37.4" r="1.4" fill="${inkLine}"/>`;
+
+      // ピラミッド（大＋小）
+      const pyramids = `<polygon points="353,85 367,55 381,85" fill="${ink}"/>`
+        + `<polygon points="375,85 384,67 389.5,85" fill="${inkSoft}"/>`
+        + `<path d="M367 55 L360.5 85" stroke="rgba(5,8,16,.35)" stroke-width="1.2"/>`;
+
+      // 地平線（両端は同じ高さ・水平で継ぎ目ゼロ）と水面の反射
+      const horizon = `<path d="M0 85 C60 82 120 88 195 85 C270 82 330 88 390 85" fill="none" stroke="rgba(245,240,223,.30)" stroke-width="1"/>`;
+      const reflections = `<g fill="none" stroke="rgba(245,240,223,.07)" stroke-width="1"><path d="M12 110 C70 106 110 106 160 110"/><path d="M205 113 C250 110 290 110 335 113"/></g>`;
+
       return `<svg class="score-river-tile" viewBox="0 0 390 120" preserveAspectRatio="none" aria-hidden="true" focusable="false">`
-        + `<g fill="none" stroke="rgba(245,240,223,.32)" stroke-width="1">${staff}</g>`
-        + `<g fill="none" stroke="rgba(245,240,223,.15)" stroke-width="1"><path d="M184 46 C182 56 182 66 185 78"/><path d="M370 41 C368 52 368 63 371 73"/></g>`
-        + `<g fill="none" stroke="rgba(245,240,223,.07)" stroke-width="1"><path d="M12 110 C70 106 110 106 160 110"/><path d="M205 113 C250 110 290 110 335 113"/></g>`
-        + `<g stroke="rgba(245,240,223,.55)" stroke-width="1.6">${stemsFor(group1)}${stemsFor(group2)}</g>`
-        + `<g fill="rgba(245,240,223,.55)">${beamFor(group1)}${beamFor(group2)}</g>`
-        + `<g fill="rgba(245,240,223,.62)">${notesFor(group1)}${notesFor(group2)}</g>`
+        + horizon + fuji + pagoda + torii + bigben + eiffel + colosseum + liberty + opera + taj + pyramids + reflections
         + `</svg>`;
     }
 
