@@ -1623,7 +1623,7 @@
           <p id="video-preview-note">背面カメラの映像です。タップで大きく見られます。RECで映像と音を一緒に撮ります</p>
           <div id="video-unsupported-note" role="alert">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4"/><circle cx="12" cy="17" r="0.5" fill="currentColor"/></svg>
-            <span>この端末・ブラウザでは動画録画に未対応です。音声の録音は使えます。役割を左・右・正面に切り替えるか、くわしく表示の「録り方」を「音声」に戻してください</span>
+            <span>この端末・ブラウザでは動画録画に未対応です。音声の録音は使えます。役割を左・右に切り替えるか、くわしく表示の「録り方」を「音声」に戻してください</span>
           </div>
           <div id="video-take-bar">
             <span id="video-take-info" class="font-mono-tech"></span>
@@ -1733,7 +1733,7 @@
               data-devices="3"
               class="device-mode-btn px-3.5 py-2 rounded-xl text-[13px] font-medium border transition"
             >
-              <span class="seg-num">3台</span><span class="seg-mode">XY＋正面</span>
+              <span class="seg-num">3台</span><span class="seg-mode">XY＋動画</span>
             </button>
             <button
               type="button"
@@ -2311,7 +2311,7 @@
           <div>
             <h3 class="text-sm font-semibold tracking-wide">SONORA ブレンダー / ミキサー</h3>
             <p class="text-xs text-[var(--text-muted)] mt-0.5">
-              XYステレオを土台にし、正面（3台目のiPhone）の量感やソロ／消音を調整します。
+              XYステレオを土台にし、正面の台（4台構成）の量感やソロ／消音を調整します。
             </p>
           </div>
 
@@ -3074,7 +3074,7 @@
         3: [
           { key: 'L', label: '左（L）', guide: '楽器の左に置いて、中心へ向けてください' },
           { key: 'R', label: '右（R）', guide: '楽器の右に置いて、中心へ向けてください' },
-          { key: 'FRONT', label: '正面', guide: '楽器の正面に置いて、真っすぐ向けてください' }
+          { key: 'VIDEO', label: '動画', guide: '後方に置いて、舞台全体が入るように構えてください。RECで映像と音を一緒に撮ります' }
         ],
         4: [
           { key: 'L', label: '左（L）', guide: '楽器の左に置いて、中心へ向けてください' },
@@ -3265,10 +3265,10 @@
 
           if (state.deviceCount === 3) {
             roles.push({
-              name: 'iPhone #3 · 正面',
-              role: '正面（3台目のiPhone）',
+              name: 'iPhone #3 · 動画',
+              role: '後ろから全体を撮影（映像＋音）',
               status: 'READY',
-              color: '#d7e6c8'
+              color: '#e6f2da'
             });
           }
 
@@ -3310,13 +3310,16 @@
             stageTitle.textContent = 'ACOUSTIC STAGE · 2-DEVICE XY STEREO';
             stageSubtitle.textContent = '2台のiPhoneの先端（マイク）を近づけ、本体を左右へ開いて、自然なステレオ空間と定位を収録します。';
           } else if (state.deviceCount === 3) {
-            stageTitle.textContent = 'ACOUSTIC STAGE · 3-DEVICE (XY + FRONT)';
-            stageSubtitle.textContent = 'XYステレオをベースに、正面の1台で芯を補います。';
+            stageTitle.textContent = 'ACOUSTIC STAGE · 3-DEVICE (XY + VIDEO)';
+            stageSubtitle.textContent = 'XY 2台で音を録り、3台目が後ろから全体を撮影する3台構成です。';
           } else if (state.deviceCount === 4) {
             stageTitle.textContent = 'ACOUSTIC STAGE · 4-DEVICE (XY + FRONT + VIDEO)';
             stageSubtitle.textContent = 'XY 2台＋正面1台＋動画1台の4台構成です。';
           }
-          auxCard.classList.toggle('opacity-40', state.deviceCount < 3);
+          auxCard.classList.toggle('opacity-40', state.deviceCount < 4);
+          // 3台構成（XY＋動画）には正面チャンネルが無いので、ミキサーの正面フェーダーは出さない
+          const faderAuxCard = document.getElementById('fader-aux-card');
+          if (faderAuxCard) faderAuxCard.style.display = state.deviceCount === 3 ? 'none' : '';
         }
 
         // VIDEOモード表示の反映（VIDEOモード切替／役割「動画」のどちらでも）
@@ -3490,7 +3493,7 @@
           document.getElementById('sculpt-subheading').textContent =
             '複数台の音は、下の「音を合わせる」で1つにまとめます。';
           const auxLegendHtml =
-            state.deviceCount >= 3
+            state.deviceCount >= 4
               ? `<span class="flex items-center gap-1.5">
                   <span class="w-3 h-1.5 rounded-full" style="background-color:#d7e6c8;"></span>
                   <span class="text-white/80">正面</span>
@@ -3652,7 +3655,7 @@
           drawRibbon(0, state.accentHex, 0.95, Math.max(0.35, Math.min(1.35, trimScale)), state.soloPresenceDb);
         } else {
           const xyActive = !(state.muteXy || state.soloTrack === 'aux');
-          const auxActive = state.deviceCount >= 3 && !(state.muteAux || state.soloTrack === 'xy');
+          const auxActive = state.deviceCount >= 4 && !(state.muteAux || state.soloTrack === 'xy');
 
           if (xyActive) {
             const g = state.xyGain / 100;
@@ -4849,7 +4852,7 @@
             if (state.videoBlob) {
               saveVideoTake();
             } else {
-              showToast('まだ動画がありません。録る画面で動画の役割（4台構成の第4役、またはVIDEOモード）を選んで撮影してください', 5200);
+              showToast('まだ動画がありません。録る画面で動画の役割（3台・4台構成、またはVIDEOモード）を選んで撮影してください', 5200);
             }
             return;
           }
@@ -5485,13 +5488,13 @@
             + ffPhoneSVG(P({ key: 'R', x: 254, y: 76, rot: -45, scale: 1.9 }), uid)
             + ffLabelSVG(140, 188, 'L') + ffLabelSVG(340, 188, 'R');
         } else if (n === 3) {
-          vbH = 208;
-          body = sight(240, 58) + sight(224, 112) + sight(256, 112)
-            + ffPhoneSVG(P({ key: 'FRONT', x: 240, y: 58, rot: 0, scale: 1.3 }), uid)
+          vbH = 252;
+          body = sight(224, 112) + sight(256, 112)
             + ffPhoneSVG(P({ key: 'L', x: 224, y: 112, rot: 45, scale: 1.6 }), uid)
             + ffPhoneSVG(P({ key: 'R', x: 256, y: 112, rot: -45, scale: 1.6 }), uid)
-            + ffLabelSVG(240, 152, '正面')
-            + ffLabelSVG(146, 200, 'L') + ffLabelSVG(334, 200, 'R');
+            + ffPhoneSVG(P({ key: 'VIDEO', x: 240, y: 168, rot: 0, scale: 1.05, kind: 'blue' }), uid)
+            + ffLabelSVG(146, 200, 'L') + ffLabelSVG(334, 200, 'R')
+            + ffLabelSVG(240, 244, '動画');
         } else {
           vbH = 252;
           body = sight(240, 58) + sight(224, 112) + sight(256, 112)
@@ -5511,7 +5514,7 @@
         if (isVideoMode()) return '演奏全体が入る場所に置いてください';
         if (state.deviceCount === 1) return '合奏は2〜4m、指揮者の後ろ・頭より上';
         if (state.deviceCount === 2) return 'XYは数cmまで近づけて約90°に開く';
-        if (state.deviceCount === 3) return 'XY＋正面は音源のほうへ向け気味に';
+        if (state.deviceCount === 3) return 'XYで録り、動画は全体が入る場所に';
         return 'XY＋正面で録り、動画は全体が入る場所に';
       }
 
@@ -5524,7 +5527,7 @@
             : '合奏全体は2〜4m・指揮者の後ろ・頭より上が目安です。蛍の光は下側のマイクの位置。下の孔を塞がないでください';
         }
         if (state.deviceCount === 2) return 'マイクどうしを数cmまで近づけて約90°に開きます。蛍の光は下側のマイクの位置。下の孔を塞がないでください';
-        if (state.deviceCount === 3) return 'XYは数cmまで近づけて約90°に開き、正面は音源のほうへ向け気味に。蛍の光は下側のマイクの位置。下の孔を塞がないでください';
+        if (state.deviceCount === 3) return 'XYは数cmまで近づけて約90°に開きます。動画の台は後方で、舞台全体が入る位置・高さに置きます。蛍の光は下側のマイクの位置。下の孔を塞がないでください';
         return 'XY＋正面で音を録り、動画は演奏全体が入る場所に。蛍の光は下側のマイクの位置。下の孔を塞がないでください';
       }
 
@@ -5533,7 +5536,7 @@
         if (isVideoMode()) return '動画';
         if (state.deviceCount === 1) return '近くの楽器用 0.5〜1.0m';
         if (state.deviceCount === 2) return 'XY 約90°';
-        if (state.deviceCount === 3) return 'XY＋正面';
+        if (state.deviceCount === 3) return 'XY＋動画';
         return 'XY＋正面＋動画';
       }
 
@@ -5573,7 +5576,7 @@
               : state.deviceCount === 2
                 ? '左の台は指揮者から見て左へ、右の台は右へ離します。先端どうしは数cmまで近づけてください'
                 : state.deviceCount === 3
-                  ? '左・右の台は指揮者から見た左右へ離し、正面の台は指揮者の正面・少し後ろに置きます'
+                  ? '左・右の台は指揮者から見た左右へ離し、動画の台は後方で舞台全体が入る位置・高さに置きます'
                   : '左・右の台は指揮者から見た左右へ離し、正面は指揮者の正面、動画の台は後方で全体が入る場所に置きます';
         }
       }
