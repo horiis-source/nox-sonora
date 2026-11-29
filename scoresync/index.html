@@ -1382,6 +1382,11 @@
             }
             enterViewerMode('host');
             await loadPdfFromBuffer(item.buffer.slice(0), item.fileName);
+            if (state.pdfDoc) {
+              // 最近の楽譜から開いた場合も、QRコードと番号を自動で出す
+              initHostPeer();
+              els.pairModal.classList.remove('hidden');
+            }
             showToast(`「${item.fileName}」を開きました`, 'success');
           });
           els.recentScoresList.appendChild(btn);
@@ -1701,6 +1706,9 @@
         enterViewerMode('host');
         await loadPdfFromBuffer(buf, file.name || 'Score.pdf');
         if (state.pdfDoc) {
+          // PDFを読み込んだら、開始ボタンを押さなくてもQRコードと番号を自動で出す
+          initHostPeer();
+          els.pairModal.classList.remove('hidden');
           showToast(`「${state.fileName}」を開きました`, 'success');
         }
       } catch (err) {
@@ -2565,6 +2573,15 @@
       const file = els.pdfFileInput.files && els.pdfFileInput.files[0];
       if (!file && !state.pdfBuffer) {
         showToast('先にPDFファイルを選択してください', 'warn');
+        return;
+      }
+      // 既に左ページのセッションが生きている場合は、同じ番号のペアリング画面を出し直すだけにする
+      // （initHostPeerを再実行すると、接続中の右ページ側が切れてしまうため）
+      if (state.pdfDoc && state.roomCode && state.peer && !state.peer.destroyed) {
+        enterViewerMode('host');
+        els.displayRoomCode.textContent = state.roomCode;
+        renderScannableQrCode(state.roomCode);
+        els.pairModal.classList.remove('hidden');
         return;
       }
       enterViewerMode('host');
