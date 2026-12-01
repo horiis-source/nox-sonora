@@ -144,20 +144,21 @@
       position:absolute;inset:0;width:100%;height:100%;overflow:visible;
       pointer-events:none;z-index:6;opacity:0;
     }
-    .rim-light.is-playing{opacity:1;}
-    .rim-path{
-      fill:none;stroke-linecap:round;
-      stroke-dasharray:30 70;stroke-dashoffset:30;
-    }
-    .rim-path--glow{stroke:rgba(182,255,46,.32);stroke-width:7;}
-    .rim-path--core{stroke:#c9ff5e;stroke-width:2;}
-    .rim-light.is-playing .rim-path{animation:rimTravel .85s linear forwards;}
-    @keyframes rimTravel{from{stroke-dashoffset:30}to{stroke-dashoffset:-70}}
+    /* リムライトの描画は妖精の粉へ置き換え済み（上記JS参照）。このSVGは互換のため残置し、常に不可視。 */
+    .rim-path{fill:none;stroke:none;}
     #canvasViewport > #singlePageWrapper,
     #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}
     #splitSimWrapper{background:transparent !important;}
     @media (prefers-reduced-motion: reduce){
       .rim-light{display:none;}
+    }
+    /* === 接続時の妖精の粉（フェアリーダスト）：楽譜の縁を覆う粒子レイヤー === */
+    .fairy-dust{
+      position:absolute;left:-36px;top:-36px;width:calc(100% + 72px);height:calc(100% + 72px);
+      pointer-events:none;z-index:7;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .fairy-dust{display:none;}
     }
 
     /* === 見開きそのものがメニュー（抜本UI） === */
@@ -950,6 +951,7 @@
           <canvas id="pdfCanvasSingle" class="block bg-white fullscreen-score-canvas"></canvas>
           <canvas id="drawCanvasSingle" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
           <svg id="rimLight" class="rim-light" aria-hidden="true"><path id="rimPathGlow" class="rim-path rim-path--glow" pathLength="100" d=""/><path id="rimPathCore" class="rim-path rim-path--core" pathLength="100" d=""/></svg>
+          <canvas id="fairyDust" class="fairy-dust" aria-hidden="true"></canvas>
           <div id="blankPageNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-600 pointer-events-none bg-[#04060d]">
             <span class="text-sm font-semibold tracking-widest uppercase">Blank / Cover Reverse</span>
             <span class="text-xs mt-1">表紙の裏（白紙ページ）</span>
@@ -1185,6 +1187,7 @@
       canvasViewport: document.getElementById('canvasViewport'),
       singlePageWrapper: document.getElementById('singlePageWrapper'),
       singleCanvasContainer: document.getElementById('singleCanvasContainer'),
+      fairyDust: document.getElementById('fairyDust'),
       pdfCanvasSingle: document.getElementById('pdfCanvasSingle'),
       drawCanvasSingle: document.getElementById('drawCanvasSingle'),
       blankPageNotice: document.getElementById('blankPageNotice'),
@@ -2466,18 +2469,230 @@
     }
 
 
-    // ==================== 接続時の縁の光（リムライト） ====================
-    // つながった瞬間に一度だけ、ライムの光が左ページの縁をなぞり、継ぎ目を渡って右ページの縁をなぞる。
+    // ==================== 接続時の妖精の粉（フェアリーダスト） ====================
+    // つながった瞬間に一度だけ、妖精の粉が楽譜の縁をすべて覆いながら、左ページから右ページへ連結していく。
     // 親機が startAt を子機へ送って両端末のタイミングを揃える（親機＝左ページが先、子機＝右ページが続く）。
-    let rimTimer = null;
+    // 発火条件・遅延・保持といったスケジューリングは従来のリムライトと同一で、見た目を粉に替えた。
+    // リムライトのSVGは実描画で粉と競合して見えたため描画をやめた（要素は互換のため残置し、二度と再生しない）。
+    const DUST_DURATION = 2500;    // 粉の波全体の長さ（ms）
+    const DUST_SPREAD_MS = 1500;   // 2つの前線が継ぎ目から全周へ広がりきるまで（ms）
+    const DUST_HANDOVER_MS = 800;  // 親機が継ぎ目で受け渡しのきらめきを放つ時刻（子機の点火と一致）
+    const DUST_MAX_PARTICLES = 220;
+    const DUST_MARGIN = 36;        // キャンバスをページの外へ広げる余白（px）
     let rimTimeout = null;
+    let dustAnim = null;
+
+    // 楽譜の縁（外周）を継ぎ目中央からたどる区間列。
+    // 親機は右辺中央（継ぎ目）から上へ、子機は左辺中央（継ぎ目）から下へ進む（従来のリムと同じ向き）。
+    function dustPerimeterSegments(w, h, role) {
+      if (role === 'host') {
+        return [
+          [w, h / 2, w, 0], [w, 0, 0, 0], [0, 0, 0, h], [0, h, w, h], [w, h, w, h / 2]
+        ];
+      }
+      return [
+        [0, h / 2, 0, h], [0, h, w, h], [w, h, w, 0], [w, 0, 0, 0], [0, 0, 0, h / 2]
+      ];
+    }
+
+    // u∈[0,1)：0＝継ぎ目中央。縁上の点と、その外向き法線を返す。
+    function dustPointAt(segs, lens, total, u) {
+      let d = (((u % 1) + 1) % 1) * total;
+      for (let i = 0; i < segs.length; i++) {
+        const s = segs[i];
+        if (d <= lens[i] || i === segs.length - 1) {
+          const t = lens[i] > 0 ? Math.min(1, d / lens[i]) : 0;
+          const dx = s[2] - s[0];
+          const dy = s[3] - s[1];
+          const len = Math.hypot(dx, dy) || 1;
+          return { x: s[0] + dx * t, y: s[1] + dy * t, nx: -dy / len, ny: dx / len };
+        }
+        d -= lens[i];
+      }
+      const s = segs[segs.length - 1];
+      return { x: s[2], y: s[3], nx: 0, ny: 1 };
+    }
+
+    function makeGlowSprite(rgb) {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const g = c.getContext('2d');
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, `rgba(${rgb},0.85)`);
+      grad.addColorStop(0.35, `rgba(${rgb},0.28)`);
+      grad.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      return c;
+    }
+
+    // 色はライムと温かいアイボリーだけ（新しい色相は足さない）
+    const DUST_COLORS = [
+      { rgb: '182,255,46', weight: 0.34 },
+      { rgb: '201,255,94', weight: 0.20 },
+      { rgb: '164,230,34', weight: 0.14 },
+      { rgb: '255,246,207', weight: 0.20 },
+      { rgb: '255,253,244', weight: 0.12 }
+    ];
+
+    function dustPickColor() {
+      let r = Math.random();
+      for (const c of DUST_COLORS) { if (r < c.weight) return c.rgb; r -= c.weight; }
+      return DUST_COLORS[0].rgb;
+    }
+
+    function dustGauss() {
+      return (Math.random() + Math.random() + Math.random()) / 1.5 - 1; // -1..1 の三角分布
+    }
+
+    function stopFairyDust() {
+      if (!dustAnim) return;
+      if (dustAnim.raf) cancelAnimationFrame(dustAnim.raf);
+      if (dustAnim.ctx) dustAnim.ctx.clearRect(0, 0, dustAnim.cw, dustAnim.ch);
+      dustAnim = null;
+    }
+
+    function startFairyDust(role, w, h, timeOffset) {
+      const canvas = els.fairyDust;
+      if (!canvas || !w || !h) return;
+      stopFairyDust();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = w + DUST_MARGIN * 2;
+      const ch = h + DUST_MARGIN * 2;
+      canvas.width = Math.max(2, Math.round(cw * dpr));
+      canvas.height = Math.max(2, Math.round(ch * dpr));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const segs = dustPerimeterSegments(w, h, role);
+      const lens = segs.map((s) => Math.hypot(s[2] - s[0], s[3] - s[1]));
+      const total = lens.reduce((a, b) => a + b, 0);
+      const anim = {
+        ctx, canvas, cw, ch, segs, lens, total, role,
+        particles: [],
+        startPerf: performance.now() - Math.max(0, timeOffset || 0),
+        handoverDone: (timeOffset || 0) >= DUST_HANDOVER_MS,
+        igniteDone: (timeOffset || 0) > 60,
+        sprites: { lime: makeGlowSprite('182,255,46'), ivory: makeGlowSprite('255,246,207') },
+        lastTs: performance.now(),
+        spawnAcc: 0,
+        seamAcc: 0,
+        raf: null
+      };
+      dustAnim = anim;
+      const frame = (ts) => {
+        if (dustAnim !== anim) return;
+        const t = ts - anim.startPerf;
+        const dt = Math.min(50, ts - anim.lastTs);
+        anim.lastTs = ts;
+        stepFairyDust(anim, t, dt / 1000);
+        if (t < DUST_DURATION + 450 || anim.particles.length > 0) {
+          anim.raf = requestAnimationFrame(frame);
+        } else {
+          anim.ctx.clearRect(0, 0, anim.cw, anim.ch);
+          if (dustAnim === anim) dustAnim = null;
+        }
+      };
+      anim.raf = requestAnimationFrame(frame);
+    }
+
+    function stepFairyDust(anim, t, dt) {
+      const { ctx, particles, segs, lens, total } = anim;
+
+      const spawn = (u, opts = {}) => {
+        if (particles.length >= DUST_MAX_PARTICLES) return;
+        const base = dustPointAt(segs, lens, total, u);
+        const off = opts.band !== undefined ? opts.band : dustGauss() * 12;
+        const glow = opts.glow !== undefined ? opts.glow : Math.random() < 0.16;
+        const lifeRaw = glow ? 0.9 + Math.random() * 0.7 : 0.7 + Math.random() * 0.9;
+        particles.push({
+          x: base.x + base.nx * off + DUST_MARGIN,
+          y: base.y + base.ny * off + DUST_MARGIN,
+          vx: (opts.vx || 0) + (Math.random() - 0.5) * 22,
+          vy: (opts.vy || 0) + (Math.random() - 0.5) * 22,
+          r: glow ? 5 + Math.random() * 5 : 0.8 + Math.random() * 1.9,
+          rgb: opts.rgb || dustPickColor(),
+          glow,
+          born: t,
+          life: Math.min(lifeRaw, Math.max(0.25, (DUST_DURATION + 400 - t) / 1000)),
+          twPhase: Math.random() * Math.PI * 2,
+          twSpeed: 5 + Math.random() * 7
+        });
+      };
+
+      // ---- 発生 ----
+      if (t < DUST_DURATION) {
+        if (t < DUST_SPREAD_MS) {
+          // 点火：継ぎ目に火がつき、2つの前線が両方向へ広がっていく
+          if (!anim.igniteDone) {
+            anim.igniteDone = true;
+            for (let i = 0; i < 16; i++) spawn(0, { band: dustGauss() * 8, glow: i < 6 });
+          }
+          const p = 0.5 * (1 - Math.pow(1 - Math.min(1, t / DUST_SPREAD_MS), 3));
+          anim.spawnAcc += 105 * dt;
+          while (anim.spawnAcc >= 1) {
+            anim.spawnAcc -= 1;
+            const front = Math.random() < 0.5 ? p : 1 - p;
+            spawn(front + dustGauss() * 0.012);
+          }
+          // 点火直後は継ぎ目そのものも厚く光る
+          if (t < 420) {
+            anim.seamAcc += 55 * dt;
+            while (anim.seamAcc >= 1) { anim.seamAcc -= 1; spawn(dustGauss() * 0.006, { band: dustGauss() * 9 }); }
+          }
+        } else if (t < 2000) {
+          // 全周が覆われたあとは、全体が静かにきらめき続ける
+          anim.spawnAcc += 26 * dt;
+          while (anim.spawnAcc >= 1) { anim.spawnAcc -= 1; spawn(Math.random()); }
+        }
+        // 受け渡し：親機は継ぎ目で大きめの粉を放ち、子機の点火と重ねる
+        if (anim.role === 'host' && !anim.handoverDone && t >= DUST_HANDOVER_MS) {
+          anim.handoverDone = true;
+          for (let i = 0; i < 24; i++) {
+            const a = Math.random() * Math.PI * 2;
+            const sp = 12 + Math.random() * 42;
+            spawn(0, { band: dustGauss() * 6, glow: i < 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+          }
+        }
+      }
+
+      // ---- 更新と描画 ----
+      const fade = t < 2050 ? 1 : Math.max(0, 1 - (t - 2050) / 450);
+      ctx.clearRect(0, 0, anim.cw, anim.ch);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        const age = (t - pt.born) / 1000;
+        if (age >= pt.life) { particles.splice(i, 1); continue; }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vx *= 0.985;
+        pt.vy *= 0.985;
+        const lifeT = age / pt.life;
+        const env = Math.min(1, lifeT / 0.15) * (1 - Math.max(0, (lifeT - 0.6) / 0.4));
+        const tw = 0.55 + 0.45 * Math.sin(pt.twPhase + (t / 1000) * pt.twSpeed);
+        const alpha = Math.max(0, Math.min(1, env * tw)) * fade;
+        if (alpha <= 0.01) continue;
+        if (pt.glow) {
+          const sprite = (pt.rgb === '255,246,207' || pt.rgb === '255,253,244') ? anim.sprites.ivory : anim.sprites.lime;
+          const size = pt.r * 4;
+          ctx.globalAlpha = alpha * 0.8;
+          ctx.drawImage(sprite, pt.x - size / 2, pt.y - size / 2, size, size);
+        } else {
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = `rgb(${pt.rgb})`;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
 
     function scheduleRimLight(startAt, immediate = false) {
       if (state.role !== 'host' && state.role !== 'client') return;
       if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const svg = document.getElementById('rimLight');
       const container = els.singleCanvasContainer;
-      if (!svg || !container) return;
+      if (!container) return;
       const parsed = Number(startAt);
       if (!Number.isFinite(parsed)) return;
       if (rimTimeout) clearTimeout(rimTimeout);
@@ -2488,23 +2703,9 @@
         if (!w || !h) return;
         const elapsed = Math.max(0, Date.now() - parsed);
         const localElapsed = immediate ? 0 : elapsed - baseDelay;
-        if (localElapsed >= 850) return; // 自分の番が過ぎていたら出さない
-        const o = 5;
-        const d = state.role === 'host'
-          ? `M ${w + o} ${h / 2} L ${w + o} ${-o} L ${-o} ${-o} L ${-o} ${h + o} L ${w + o} ${h + o} L ${w + o} ${h / 2}`
-          : `M ${-o} ${h / 2} L ${-o} ${h + o} L ${w + o} ${h + o} L ${w + o} ${-o} L ${-o} ${-o} L ${-o} ${h / 2}`;
-        svg.querySelectorAll('.rim-path').forEach((p) => {
-          p.setAttribute('d', d);
-          p.style.animationDelay = localElapsed > 0 ? `${-(localElapsed / 1000)}s` : '0s';
-        });
-        svg.classList.remove('is-playing');
-        void svg.getBoundingClientRect();
-        svg.classList.add('is-playing');
-        if (rimTimer) clearTimeout(rimTimer);
-        rimTimer = setTimeout(() => {
-          svg.classList.remove('is-playing');
-          svg.querySelectorAll('.rim-path').forEach((p) => { p.style.animationDelay = '0s'; });
-        }, Math.max(60, 900 - localElapsed));
+        if (localElapsed >= DUST_DURATION) return; // 自分の番が過ぎていたら出さない
+        // 妖精の粉：共有タイムライン上の現在位置から、自分のページの波を始める
+        startFairyDust(state.role, w, h, Math.max(0, localElapsed));
       };
       const delay = parsed + baseDelay - Date.now();
       if (!immediate && delay > 0) rimTimeout = setTimeout(run, delay);
@@ -2838,7 +3039,7 @@
 
     // 承認が済んだ後に行う、従来どおりの接続後処理（同じ楽譜なら再送省略／違えば全量送信）
     async function proceedWithClientAfterApproval(conn, hello) {
-      // 接続が成立した瞬間：縁の光を両端末で同期して一度だけ流す（左ページ→継ぎ目→右ページ）
+      // 接続が成立した瞬間：妖精の粉を両端末で同期して一度だけ流す（左ページ→継ぎ目→右ページ）
       const rimStartAt = Date.now() + 150;
       try { conn.send({ type: 'SYNC_RIVER', startAt: rimStartAt }); } catch (err) { console.warn('縁の光の同期送信エラー:', err); }
       scheduleRimLight(rimStartAt);
