@@ -467,10 +467,10 @@
     /* === DUAL SPREAD（参考デザイン）トップ画面 === */
     .ds-screen{
       background:
-        radial-gradient(120% 60% at 12% -6%,rgba(37,99,235,.24),rgba(37,99,235,0) 55%),
-        radial-gradient(120% 60% at 88% -6%,rgba(147,51,234,.22),rgba(147,51,234,0) 55%),
-        radial-gradient(100% 46% at 50% 112%,rgba(76,29,149,.18),rgba(76,29,149,0) 60%),
-        #020208;
+        radial-gradient(120% 60% at 12% -6%,rgba(37,99,235,.05),rgba(37,99,235,0) 55%),
+        radial-gradient(120% 60% at 88% -6%,rgba(147,51,234,.045),rgba(147,51,234,0) 55%),
+        radial-gradient(100% 46% at 50% 112%,rgba(76,29,149,.12),rgba(76,29,149,0) 60%),
+        #010102;
       color:#f4f6ff;
     }
     .ds-header{
@@ -480,13 +480,13 @@
     }
     .ds-brand{display:flex;align-items:center;gap:.7rem;min-width:0;}
     .ds-app-icon{
-      width:52px;height:52px;border-radius:15px;flex-shrink:0;
+      width:44px;height:44px;border-radius:13px;flex-shrink:0;
       display:flex;align-items:center;justify-content:center;
       background:linear-gradient(#0b0e1a,#0b0e1a) padding-box,linear-gradient(135deg,#22d3ee,#2563eb,#a855f7) border-box;
       border:1.5px solid transparent;
-      box-shadow:0 0 24px rgba(59,130,246,.5),inset 0 1px 0 rgba(255,255,255,.10);
+      box-shadow:0 0 14px rgba(59,130,246,.32),inset 0 1px 0 rgba(255,255,255,.10);
     }
-    .ds-app-icon svg{width:30px;height:30px;}
+    .ds-app-icon svg{width:25px;height:25px;}
     .ds-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;}
     .ds-title{
       font-family:'Inter','Noto Sans JP',-apple-system,sans-serif !important;
@@ -496,7 +496,7 @@
     }
     .ds-subtitle{font-size:9px;font-weight:600;letter-spacing:.52em;color:rgba(226,232,255,.62);white-space:nowrap;}
     .ds-hamburger{
-      position:relative;width:52px;height:52px;border-radius:50%;flex-shrink:0;
+      position:relative;width:40px;height:40px;border-radius:50%;flex-shrink:0;
       display:flex;align-items:center;justify-content:center;color:#eef1ff;
       background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.10),rgba(255,255,255,.02) 62%);
       border:1px solid rgba(226,232,255,.20);
@@ -504,7 +504,7 @@
       transition:transform .12s ease,filter .15s ease;
     }
     .ds-hamburger:active{transform:scale(.94);filter:brightness(1.3);}
-    .ds-hamburger svg{width:22px;height:22px;}
+    .ds-hamburger svg{width:19px;height:19px;}
     .ds-badge-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#b6ff2e;box-shadow:0 0 8px rgba(182,255,46,.85);}
     .ds-lead{
       position:relative;z-index:10;width:100%;max-width:64rem;margin:.55rem auto 0;
@@ -516,58 +516,37 @@
       padding:0.4rem 0 0;
     }
     .ds-domes{
-      position:relative;display:flex;width:100%;overflow:hidden;
-      height:min(56vh,540px);min-height:400px;
+      position:relative;display:flex;width:100%;overflow:visible;
+      height:min(47vh,470px);min-height:380px;margin-top:5.2rem;
       animation:dsDomesIn .7s cubic-bezier(.16,1,.3,1) both;
     }
+    /* 本家実測に基づくドーム描画（SVG）：内部はほぼ黒、光は縁のリムと継ぎ目中央だけ */
+    .ds-bg{position:absolute;left:0;top:0;width:100%;height:calc(100% + 64px);z-index:0;pointer-events:none;overflow:visible;}
     @keyframes dsDomesIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
     .ds-domes::after{
+      display:none;
       content:"";position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);
       width:135%;height:96px;border-radius:50%;pointer-events:none;z-index:0;
-      border-top:1.5px solid rgba(165,180,252,.35);
-      background:radial-gradient(ellipse at 50% 0%,rgba(99,102,241,.15),rgba(99,102,241,0) 62%);
+      border-top:1.5px solid rgba(140,160,230,.45);
+      background:radial-gradient(ellipse at 50% 0%,rgba(90,110,200,.16),rgba(90,110,200,0) 62%);
     }
     .ds-dome{position:relative;flex:1 1 0;min-width:0;}
-    .ds-dome::before,.ds-dome::after{
-      content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;
-    }
-    .ds-dome--left::before{
-      inset:-16% 3% -16% -68%;
-      background:
-        radial-gradient(ellipse at 28% 82%,rgba(56,189,248,.40),rgba(56,189,248,0) 56%),
-        radial-gradient(ellipse at 82% 42%,rgba(59,130,246,.82),rgba(29,78,216,.42) 46%,rgba(29,78,216,0) 70%);
-    }
-    .ds-dome--left::after{
-      inset:-16% 3% -16% -68%;
-      box-shadow:inset -22px 0 38px -14px rgba(125,211,252,1),inset 0 0 90px rgba(37,99,235,.40);
-    }
-    .ds-dome--right::before{
-      inset:-16% -68% -16% 3%;
-      background:
-        radial-gradient(ellipse at 78% 12%,rgba(217,70,239,.32),rgba(217,70,239,0) 56%),
-        radial-gradient(ellipse at 18% 42%,rgba(168,85,247,.74),rgba(147,51,234,.38) 46%,rgba(147,51,234,0) 70%);
-    }
-    .ds-dome--right::after{
-      inset:-16% -68% -16% 3%;
-      box-shadow:inset 22px 0 38px -14px rgba(240,171,252,.95),inset 0 0 90px rgba(168,85,247,.34);
-    }
-    /* 起点の合図：左ページ未選択の間だけ、左ドームの光が静かに明滅する */
-    .ds-dome--left:has(#btnLaunchHost:disabled)::before{animation:dsGlowPulse 2.8s ease-in-out infinite;}
-    @keyframes dsGlowPulse{0%,100%{opacity:.7}50%{opacity:1}}
+    /* ドームの光は .ds-bg（SVG）が担う。旧・楕円グロー疑似要素は廃止 */
+    .ds-dome::before,.ds-dome::after{display:none;}
+    /* 起点の合図：左ページ未選択の間だけ、左ドームの継ぎ目グローが静かに明滅する */
+    .ds-domes:has(#btnLaunchHost:disabled) .ds-pulse{animation:dsGlowPulse 2.8s ease-in-out infinite;}
+    @keyframes dsGlowPulse{0%,100%{opacity:.55}50%{opacity:1}}
     .ds-seam{
-      position:absolute;left:50%;top:2%;bottom:2%;width:2px;transform:translateX(-50%);z-index:1;pointer-events:none;
-      background:linear-gradient(180deg,rgba(191,219,255,0),rgba(147,197,253,.95) 26%,rgba(255,255,255,1) 50%,rgba(240,171,252,.95) 74%,rgba(221,180,255,0));
-      box-shadow:0 0 20px 3px rgba(147,197,253,.55),0 0 52px 10px rgba(129,140,248,.30);
+      position:absolute;left:50%;top:-6px;bottom:-58px;width:3px;transform:translateX(-50%);z-index:1;pointer-events:none;
+      background:linear-gradient(180deg,rgba(170,205,255,0) 0%,rgba(170,205,255,.01) 12%,rgba(170,205,255,.04) 23%,rgba(170,205,255,.07) 28%,rgba(170,205,255,.20) 33%,rgba(190,220,255,.85) 40%,rgba(255,255,255,1) 47%,rgba(235,245,255,.98) 50%,rgba(200,222,255,.78) 56%,rgba(185,200,250,.62) 63%,rgba(175,195,248,.52) 70%,rgba(170,185,245,.40) 77%,rgba(165,180,240,.28) 84%,rgba(162,185,242,.20) 92%,rgba(160,200,255,.16) 100%);
+      box-shadow:0 0 8px 1px rgba(147,197,253,.30),0 0 20px 4px rgba(129,140,248,.11);
       border-radius:9999px;
     }
-    .ds-seam::after{
-      content:"";position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%);
-      background:radial-gradient(circle,rgba(224,231,255,.42),rgba(129,140,248,.16) 42%,rgba(129,140,248,0) 68%);
-    }
+    .ds-seam::after{display:none;}
     .ds-dome-hit{
       position:absolute;inset:0;z-index:2;
       display:flex;flex-direction:column;align-items:center;justify-content:center;
-      padding:0 10px 118px;cursor:pointer;text-align:center;
+      padding:0 10px 88px;cursor:pointer;text-align:center;
       background:none;border:none;color:#fff;
       transition:filter .15s ease;
       -webkit-tap-highlight-color:transparent;
@@ -586,9 +565,10 @@
       box-shadow:0 0 10px rgba(165,205,255,.55);
     }
     .ds-dome--left .ds-step{left:12px;}
+    .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);}
     .ds-dome--right .ds-step{right:12px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);box-shadow:0 0 10px rgba(221,180,255,.5);}
     .ds-launch{
-      position:absolute;z-index:3;left:50%;bottom:100px;transform:translateX(-50%);
+      position:absolute;z-index:3;left:50%;bottom:112px;transform:translateX(-50%);
       min-height:40px;padding:.5rem .95rem;border-radius:9999px;white-space:nowrap;
       font-size:12px;font-weight:800;letter-spacing:.04em;color:#06121f;
       background:linear-gradient(135deg,#7dd3fc,#a5b4fc);
@@ -599,7 +579,7 @@
     .ds-launch:active{transform:translateX(-50%) scale(.96);}
     .ds-launch:disabled{opacity:.38;filter:grayscale(.35);box-shadow:none;}
     .ds-arrow{
-      position:absolute;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);
+      position:absolute;z-index:3;left:50%;bottom:40px;transform:translateX(-50%);
       width:64px;height:64px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;color:#fff;
       background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.13),rgba(255,255,255,.03) 64%);
@@ -613,7 +593,7 @@
       margin-top:2px;min-height:56px;padding:.7rem 1.4rem;border-radius:9999px;
       display:flex;align-items:center;gap:.7rem;
       font-size:15px;font-weight:600;letter-spacing:.05em;color:#f1f4ff;
-      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+      background:linear-gradient(180deg,#11141f,#0a0c14);
       border:1px solid rgba(226,232,255,.26);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 26px rgba(0,0,0,.45);
       transition:transform .12s ease,filter .15s ease;
@@ -621,7 +601,7 @@
     .ds-demo-pill:active{transform:scale(.98);filter:brightness(1.25);}
     .ds-bottom-row{
       display:flex;gap:.55rem;width:100%;max-width:36rem;box-sizing:border-box;
-      padding:0 .9rem;margin-top:2px;
+      padding:0 .9rem;margin-top:34px;
     }
     .ds-bottom-row .ds-demo-pill{
       flex:1 1 0;min-width:0;justify-content:center;margin-top:0;
@@ -637,14 +617,15 @@
       font-size:10px;font-weight:600;letter-spacing:.5em;color:rgba(203,213,245,.55);text-align:center;white-space:nowrap;
     }
     @media (max-height:740px){
-      .ds-domes{height:52vh;min-height:348px;}
-      .ds-dome-hit{padding-bottom:104px;}
-      .ds-launch{bottom:92px;}
-      .ds-arrow{bottom:18px;width:56px;height:56px;}
+      .ds-domes{height:46vh;min-height:336px;margin-top:.5rem;}
+      .ds-dome-hit{padding-bottom:80px;}
+      .ds-launch{bottom:100px;}
+      .ds-arrow{bottom:30px;width:56px;height:56px;}
+      .ds-bottom-row{margin-top:20px;}
     }
     @media (prefers-reduced-motion: reduce){
       .ds-domes{animation:none;}
-      .ds-dome--left:has(#btnLaunchHost:disabled)::before{animation:none;}
+      .ds-domes:has(#btnLaunchHost:disabled) .ds-pulse{animation:none;}
     }
 
     /* === DUAL SPREAD：接続シート／メニューパネル === */
@@ -828,6 +809,138 @@
     <!-- ドームステージ：左ドーム＝親機（起点） / 右ドーム＝子機 -->
     <main id="spreadStage" class="ds-stage">
       <div id="spreadBook" class="ds-domes">
+
+        <!-- ドーム描画（本家実測：内部はほぼ黒、光は縁のリムと継ぎ目中央のみ） -->
+        <svg class="ds-bg" viewBox="0 0 390 444" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <defs>
+            <radialGradient id="dsWashLTop" gradientUnits="userSpaceOnUse" cx="6" cy="4" r="205">
+              <stop offset="0" stop-color="#386aa7" stop-opacity=".5"/>
+              <stop offset=".55" stop-color="#1d3a6e" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#1d3a6e" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsWashLSeam" gradientUnits="userSpaceOnUse" cx="195" cy="190" r="185" gradientTransform="translate(195,190) scale(1,0.78) translate(-195,-190)">
+              <stop offset="0" stop-color="#2e54b4" stop-opacity=".55"/>
+              <stop offset=".45" stop-color="#1e3267" stop-opacity=".20"/>
+              <stop offset=".78" stop-color="#1e3267" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsWashRTop" gradientUnits="userSpaceOnUse" cx="372" cy="48" r="265">
+              <stop offset="0" stop-color="#967cc6" stop-opacity=".50"/>
+              <stop offset=".42" stop-color="#413867" stop-opacity=".40"/>
+              <stop offset=".78" stop-color="#413867" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsWashRSeam" gradientUnits="userSpaceOnUse" cx="195" cy="190" r="165" gradientTransform="translate(195,190) scale(1,0.78) translate(-195,-190)">
+              <stop offset="0" stop-color="#182c60" stop-opacity=".40"/>
+              <stop offset=".5" stop-color="#122244" stop-opacity=".15"/>
+              <stop offset=".8" stop-color="#122244" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsSeamGlow" gradientUnits="objectBoundingBox" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#aacdfb" stop-opacity=".26"/>
+              <stop offset=".55" stop-color="#7d9fe8" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#7d9fe8" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsWashLBot" gradientUnits="userSpaceOnUse" cx="88" cy="380" r="190">
+              <stop offset="0" stop-color="#182c56" stop-opacity=".24"/>
+              <stop offset=".75" stop-color="#182c56" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsWashRBot" gradientUnits="userSpaceOnUse" cx="302" cy="380" r="190">
+              <stop offset="0" stop-color="#221a46" stop-opacity=".22"/>
+              <stop offset=".75" stop-color="#221a46" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsFlareBL" gradientUnits="userSpaceOnUse" cx="-4" cy="380" r="150">
+              <stop offset="0" stop-color="#3896ff" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#3896ff" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsFlareBR" gradientUnits="userSpaceOnUse" cx="394" cy="380" r="150">
+              <stop offset="0" stop-color="#a855f7" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#a855f7" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="dsFloorGlow" gradientUnits="userSpaceOnUse" cx="195" cy="392" r="240">
+              <stop offset="0" stop-color="#2c3c74" stop-opacity=".20"/>
+              <stop offset=".6" stop-color="#1a2450" stop-opacity=".08"/>
+              <stop offset="1" stop-color="#1a2450" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="dsEdgeL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="85" y2="0">
+              <stop offset="0" stop-color="#4678c8" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#4678c8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="dsEdgeR" gradientUnits="userSpaceOnUse" x1="390" y1="0" x2="305" y2="0">
+              <stop offset="0" stop-color="#8b6fd8" stop-opacity=".20"/>
+              <stop offset="1" stop-color="#8b6fd8" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="dsRimL" gradientUnits="userSpaceOnUse" x1="-4" y1="0" x2="195" y2="0">
+              <stop offset="0" stop-color="#7fb8f2"/>
+              <stop offset=".45" stop-color="#4a7fc9"/>
+              <stop offset=".82" stop-color="#2f5cb8"/>
+              <stop offset="1" stop-color="#7fb2ff" stop-opacity=".25"/>
+            </linearGradient>
+            <linearGradient id="dsRimR" gradientUnits="userSpaceOnUse" x1="195" y1="0" x2="394" y2="0">
+              <stop offset="0" stop-color="#7d9fe8" stop-opacity=".3"/>
+              <stop offset=".18" stop-color="#8b7fd8"/>
+              <stop offset=".45" stop-color="#a78bda"/>
+              <stop offset="1" stop-color="#d9c8f5"/>
+            </linearGradient>
+            <linearGradient id="dsSideL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="380">
+              <stop offset="0" stop-color="#6096e6" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#6096e6" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#6096e6" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="dsSideR" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="380">
+              <stop offset="0" stop-color="#a78bfa" stop-opacity="0"/>
+              <stop offset=".5" stop-color="#a78bfa" stop-opacity=".52"/>
+              <stop offset="1" stop-color="#a78bfa" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="dsBandL" gradientUnits="userSpaceOnUse" x1="-4" y1="0" x2="195" y2="0">
+              <stop offset="0" stop-color="#3d7bd6" stop-opacity=".9"/>
+              <stop offset=".7" stop-color="#3d7bd6" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#3d7bd6" stop-opacity=".12"/>
+            </linearGradient>
+            <linearGradient id="dsBandR" gradientUnits="userSpaceOnUse" x1="195" y1="0" x2="394" y2="0">
+              <stop offset="0" stop-color="#8b6fd8" stop-opacity=".12"/>
+              <stop offset=".3" stop-color="#8b6fd8" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#8b6fd8" stop-opacity=".9"/>
+            </linearGradient>
+            <linearGradient id="dsFloorArc" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="390" y2="0">
+              <stop offset="0" stop-color="#3b82f6" stop-opacity=".55"/>
+              <stop offset=".5" stop-color="#7d9fe8" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#a855f7" stop-opacity=".55"/>
+            </linearGradient>
+            <clipPath id="dsBelowDip"><rect x="140" y="99" width="110" height="345"/></clipPath>
+            <filter id="dsBlur3" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+            <filter id="dsBlur6" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+            <filter id="dsBlur10" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="10"/></filter>
+          </defs>
+          <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="#040812"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="#05040e"/>
+          <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="url(#dsWashLTop)"/>
+          <path class="ds-pulse" d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="url(#dsWashLSeam)"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="url(#dsWashRTop)"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="url(#dsWashRSeam)"/>
+          <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="url(#dsWashLBot)"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="url(#dsWashRBot)"/>
+          <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="url(#dsFlareBL)"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="url(#dsFlareBR)"/>
+          <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110 L195,360 C140,366 70,372 -4,376 Z" fill="url(#dsEdgeL)"/>
+          <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0 L394,376 C320,372 250,366 195,360 Z" fill="url(#dsEdgeR)"/>
+          <ellipse cx="195" cy="225" rx="16" ry="170" fill="url(#dsSeamGlow)"/>
+          <path d="M-10,420 C110,395 280,395 400,420 L400,444 L-10,444 Z" fill="url(#dsFloorGlow)"/>
+          <g fill="none" stroke-linecap="round">
+            <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 164.7,95.7 171,99 C177.3,102.3 181.8,103.2 184,104" stroke="url(#dsBandL)" stroke-width="13" opacity=".10" filter="url(#dsBlur10)"/>
+            <path d="M206,104 C208.2,103.2 212.7,102.3 219,99 C225.3,95.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0" stroke="url(#dsBandR)" stroke-width="13" opacity=".10" filter="url(#dsBlur10)"/>
+            <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 164.7,95.7 171,99 C177.3,102.3 181.8,103.2 184,104" stroke="url(#dsRimL)" stroke-width="5" opacity=".6" filter="url(#dsBlur6)"/>
+            <path d="M206,104 C208.2,103.2 212.7,102.3 219,99 C225.3,95.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0" stroke="url(#dsRimR)" stroke-width="5" opacity=".6" filter="url(#dsBlur6)"/>
+            <path d="M0,60 L0,320" stroke="url(#dsSideL)" stroke-width="9" opacity=".55" filter="url(#dsBlur6)"/>
+            <path d="M390,60 L390,320" stroke="url(#dsSideR)" stroke-width="9" opacity=".55" filter="url(#dsBlur6)"/>
+            <path d="M-4,0 C1.5,1.2 20.2,2.7 29,7 C37.8,11.3 41.7,19.7 49,26 C56.3,32.3 64.8,38.8 73,45 C81.2,51.2 89.8,58.2 98,63 C106.2,67.8 114.0,70.5 122,74 C130.0,77.5 137.8,79.8 146,84 C154.2,88.2 162.8,94.7 171,99 C179.2,103.3 191.0,108.2 195,110" stroke="url(#dsRimL)" stroke-width="2.2"/>
+            <path d="M195,110 C199.0,108.2 210.8,103.3 219,99 C227.2,94.7 235.8,88.2 244,84 C252.2,79.8 260.0,77.5 268,74 C276.0,70.5 283.8,67.8 292,63 C300.2,58.2 308.8,51.2 317,45 C325.2,38.8 333.7,32.3 341,26 C348.3,19.7 352.2,11.3 361,7 C369.8,2.7 388.5,1.2 394,0" stroke="url(#dsRimR)" stroke-width="2.2"/>
+            <path d="M195,360 C140,366 70,372 -4,376" stroke="#466ebf" stroke-width="4" opacity=".30" filter="url(#dsBlur3)"/>
+            <path d="M195,360 C250,366 320,372 394,376" stroke="#8264c8" stroke-width="4" opacity=".30" filter="url(#dsBlur3)"/>
+            <path d="M195,360 C140,366 70,372 -4,376" stroke="#466ebf" stroke-width="1.8" opacity=".55"/>
+            <path d="M195,360 C250,366 320,372 394,376" stroke="#8264c8" stroke-width="1.8" opacity=".55"/>
+            <path d="M-10,420 C110,395 280,395 400,420" stroke="url(#dsFloorArc)" stroke-width="4.5" opacity=".32" filter="url(#dsBlur3)"/>
+            <path d="M-10,420 C110,395 280,395 400,420" stroke="url(#dsFloorArc)" stroke-width="1.8" opacity=".6"/>
+          </g>
+          <ellipse cx="195" cy="400" rx="6" ry="6" fill="#dceeff" opacity=".3" filter="url(#dsBlur3)"/>
+        </svg>
 
         <!-- 左ドーム（親機・ホスト） -->
         <section class="ds-dome ds-dome--left" aria-label="左ページで始める（親機）">
