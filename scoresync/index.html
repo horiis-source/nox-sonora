@@ -558,8 +558,11 @@
     .ds-step{
       position:absolute;top:12px;z-index:3;width:22px;height:22px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;
-      font-size:11px;font-weight:800;color:#0b1020;background:linear-gradient(135deg,#e0f2fe,#c7d2fe);
-      box-shadow:0 0 10px rgba(165,205,255,.55);
+      font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);
+      background:rgba(150,190,255,.16);
+      border:1px solid rgba(205,228,255,.38);
+      backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35);
+      box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(165,205,255,.22);
     }
     .ds-dome--left .ds-step{left:12px;top:37px;}
     /* 積み重ねはドームの質量の下半分へ（主ブロック中心＝約0.565H）。開始ピルを廃した分、
@@ -568,7 +571,7 @@
     .ds-dome--left .ds-file-name{margin-top:5px;}
     .ds-dome--right .ds-dome-hit{padding-top:64px;padding-bottom:12px;}
     .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}
-    .ds-dome--right .ds-step{right:12px;top:37px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);box-shadow:0 0 10px rgba(221,180,255,.5);}
+    .ds-dome--right .ds-step{right:12px;top:37px;background:rgba(208,165,255,.16);border-color:rgba(233,208,255,.38);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(221,180,255,.22);}
     /* 説明文ブロックを、薄い磨りガラスの「押せる面」として見せるパネル（実際のタップはドーム全面） */
     .ds-note-panel{
       margin-top:8px;display:flex;flex-direction:column;align-items:center;max-width:100%;
@@ -985,7 +988,7 @@
           <svg class="ds-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
           </svg>
-          <span>1台で見開きテスト</span>
+          <span>1台で見開きを試す</span>
           <span class="ds-chevron" aria-hidden="true">›</span>
         </button>
       </div>
@@ -3646,7 +3649,7 @@
       state.isConnected = connected;
       if (state.role === 'demo') {
         els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
-        els.roleBadgeText.textContent = '1台見開きテスト';
+        els.roleBadgeText.textContent = '1台で見開きを試す';
         els.connectionSubText.textContent = '左右2画面プレビュー';
         return;
       }
@@ -3763,17 +3766,17 @@
     // 1台で見開きシミュレーション
     els.btnDemoSplit.addEventListener('click', async () => {
       try {
-        setLoading(true, '見開きテスト用スコアを準備中...');
+        setLoading(true, '見開きを試すためのスコアを準備中...');
         const buf = state.pdfBuffer ? state.pdfBuffer.slice(0) : await generateSampleWindBandPdf();
         const name = state.pdfBuffer ? state.fileName : 'Sym響_吹奏楽サンプルスコア.pdf';
         setLoading(false);
         enterViewerMode('demo');
         await loadPdfFromBuffer(buf, name);
-        showToast('1台で見開きテストを開始しました', 'info');
+        showToast('1台で見開きを試すモードを開始しました', 'info');
       } catch (err) {
         console.error('デモ起動エラー:', err);
         setLoading(false);
-        showToast('見開きテストの起動に失敗しました', 'error');
+        showToast('見開きを試すモードの起動に失敗しました', 'error');
       }
     });
 
