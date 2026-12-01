@@ -209,9 +209,6 @@
       border-color:rgba(182,255,46,.8);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 5px 16px rgba(10,15,30,.4),0 0 16px rgba(182,255,46,.22);
     }
-    #btnLaunchHost.spread-action:disabled{
-      opacity:.42;box-shadow:none;border-color:rgba(38,51,84,.35);cursor:default;filter:none;
-    }
     .spread-room-label{
       display:block;text-align:center;font-size:10px;font-weight:700;
       letter-spacing:.18em;color:#5b6a8c;margin-top:2px;
@@ -357,11 +354,7 @@
     }
     .spread-sample-link:hover{border-color:rgba(61,90,143,.6);background:rgba(255,255,255,.42);}
     .spread-sample-link:active{background:rgba(255,255,255,.52);}
-    /* 7) コントラスト：無効ピルを「壊れ」ではなく「無効」と読める色に／紙面の小文字を濃く */
-    #btnLaunchHost.spread-action:disabled{
-      opacity:1;background:linear-gradient(180deg,#39415a,#262e44);color:#c6cede;
-      border-color:rgba(38,51,84,.35);box-shadow:inset 0 1px 0 rgba(255,255,255,.12);cursor:default;filter:none;
-    }
+    /* 7) 紙面の小文字を濃く */
     .spread-drop-hint{color:#4d5d7d;}
     .spread-room-label{color:#4d5d7d;}
     .spread-page-note{color:#4a5a78;}
@@ -456,12 +449,8 @@
     /* 本の接地影が静かに呼吸する（生きている譜面台の気配） */
     .spread-book::after{animation:bookShadowBreath 7s ease-in-out infinite alternate;}
     @keyframes bookShadowBreath{from{opacity:.8;transform:scaleX(.985)}to{opacity:1;transform:scaleX(1.015)}}
-    /* わかりやすさ：楽譜が未選択の間だけ、ドロップ枠が「まずここ」を静かに示す */
-    .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:dropInvitePulse 2.6s ease-in-out infinite;}
-    @keyframes dropInvitePulse{0%,100%{border-color:rgba(38,51,84,.38)}50%{border-color:rgba(101,163,13,.8)}}
     @media (prefers-reduced-motion: reduce){
-      #setupScreen header,.spread-book::after,
-      .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:none !important;}
+      #setupScreen header,.spread-book::after{animation:none !important;}
     }
 
     /* === DUAL SPREAD（参考デザイン）トップ画面 === */
@@ -538,7 +527,7 @@
     /* ドームの光は .ds-bg（SVG）が担う。旧・楕円グロー疑似要素は廃止 */
     .ds-dome::before,.ds-dome::after{display:none;}
     /* 起点の合図：左ページ未選択の間だけ、左ドームの継ぎ目グローが静かに明滅する */
-    .ds-domes:has(#btnLaunchHost:disabled) .ds-pulse{animation:dsGlowPulse 2.8s ease-in-out infinite;}
+    .ds-domes:not(.ds-has-score) .ds-pulse{animation:dsGlowPulse 2.8s ease-in-out infinite;}
     @keyframes dsGlowPulse{0%,100%{opacity:.55}50%{opacity:1}}
     .ds-seam{
       position:absolute;left:50%;top:-6px;bottom:-58px;width:3px;transform:translateX(-50%);z-index:1;pointer-events:none;
@@ -569,24 +558,23 @@
       box-shadow:0 0 10px rgba(165,205,255,.55);
     }
     .ds-dome--left .ds-step{left:12px;top:37px;}
-    /* 積み重ねはドームの質量の中心へ下げる（主ブロック中心＝0.472H、アイコンはリム線から十分内側）。
-       左右とも hit の上下パディングを等量ずつ振り替えて中心だけを +36px 下へ（内容ボックス高は不変） */
-    .ds-dome--left .ds-dome-hit{padding-top:52px;padding-bottom:56px;}
+    /* 積み重ねはドームの質量の下半分へ（主ブロック中心＝約0.565H）。開始ピルを廃した分、
+       空いた下の空間を使って全体をさらに下げ、左右とも中心が一致するよう上下パディングで調整 */
+    .ds-dome--left .ds-dome-hit{padding-top:80px;padding-bottom:28px;}
     .ds-dome--left .ds-file-name{margin-top:5px;}
-    .ds-dome--right .ds-dome-hit{padding-top:36px;padding-bottom:38px;}
+    .ds-dome--right .ds-dome-hit{padding-top:64px;padding-bottom:12px;}
     .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}
     .ds-dome--right .ds-step{right:12px;top:37px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);box-shadow:0 0 10px rgba(221,180,255,.5);}
-    .ds-launch{
-      position:absolute;z-index:3;left:50%;bottom:36px;transform:translateX(-50%);
-      min-height:40px;padding:.5rem .95rem;border-radius:9999px;white-space:nowrap;
-      font-size:12px;font-weight:800;letter-spacing:.04em;color:#06121f;
-      background:linear-gradient(135deg,#7dd3fc,#a5b4fc);
-      border:1px solid rgba(255,255,255,.5);
-      box-shadow:0 6px 18px rgba(56,130,246,.35),inset 0 1px 0 rgba(255,255,255,.5);
-      transition:transform .12s ease,filter .15s ease,opacity .2s ease;
+    /* 説明文ブロックを、薄い磨りガラスの「押せる面」として見せるパネル（実際のタップはドーム全面） */
+    .ds-note-panel{
+      margin-top:8px;display:flex;flex-direction:column;align-items:center;max-width:100%;
+      padding:9px 15px 10px;border-radius:18px;pointer-events:none;
+      backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
     }
-    .ds-launch:active{transform:translateX(-50%) scale(.96);}
-    .ds-launch:disabled{opacity:.38;filter:grayscale(.35);box-shadow:none;}
+    .ds-note-panel--left{background:rgba(96,150,255,.07);border:1px solid rgba(165,205,255,.16);}
+    .ds-note-panel--right{background:rgba(190,130,255,.07);border:1px solid rgba(221,180,255,.16);}
+    .ds-note-panel .ds-start-note,.ds-note-panel .ds-invite-note{margin-top:0;}
     .ds-demo-pill{
       margin-top:2px;min-height:56px;padding:.7rem 1.4rem;border-radius:9999px;
       display:flex;align-items:center;gap:.7rem;
@@ -618,14 +606,13 @@
     @media (max-height:740px){
       .ds-domes{height:46vh;min-height:336px;margin-top:.5rem;}
       .ds-dome-hit{padding-bottom:59px;}
-      .ds-dome--left .ds-dome-hit{padding-top:53px;padding-bottom:40px;}
-      .ds-dome--right .ds-dome-hit{padding-top:37px;padding-bottom:22px;}
-      .ds-launch{bottom:18px;}
+      .ds-dome--left .ds-dome-hit{padding-top:72px;padding-bottom:28px;}
+      .ds-dome--right .ds-dome-hit{padding-top:58px;padding-bottom:14px;}
       .ds-bottom-row{margin-top:20px;}
     }
     @media (prefers-reduced-motion: reduce){
       .ds-domes{animation:none;}
-      .ds-domes:has(#btnLaunchHost:disabled) .ds-pulse{animation:none;}
+      .ds-domes:not(.ds-has-score) .ds-pulse{animation:none;}
     }
 
     /* === DUAL SPREAD：接続シート／メニューパネル === */
@@ -954,12 +941,13 @@
               <text x="12" y="17.6" text-anchor="middle" font-size="4.4" font-weight="700" fill="currentColor" stroke="none" letter-spacing=".06em">PDF</text>
             </svg>
             <span class="ds-dome-head">左ページではじめる</span>
-            <span class="ds-start-note">基本はここからスタート</span>
-            <span id="selectedFileName" class="ds-file-name">PDFファイルを選択</span>
-            <span class="ds-dome-hint">タップして楽譜PDFを選ぶ</span>
+            <span class="ds-note-panel ds-note-panel--left">
+              <span class="ds-start-note">基本はここからスタート</span>
+              <span id="selectedFileName" class="ds-file-name">PDFファイルを選択</span>
+              <span class="ds-dome-hint">タップして楽譜PDFを選ぶ</span>
+            </span>
             <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="spread-drop-input" aria-label="楽譜PDFファイルを選択" />
           </label>
-          <button id="btnLaunchHost" type="button" disabled class="ds-launch">左ページとして開始</button>
         </section>
 
         <div class="ds-seam" aria-hidden="true"></div>
@@ -973,8 +961,10 @@
               <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
             </svg>
             <span class="ds-dome-head">右ページでつなぐ</span>
-            <span class="ds-invite-note">招待された人専用です</span>
-            <span class="ds-dome-hint">番号またはQRで接続します</span>
+            <span class="ds-note-panel ds-note-panel--right">
+              <span class="ds-invite-note">招待された人専用です</span>
+              <span class="ds-dome-hint">番号またはQRで接続します</span>
+            </span>
           </button>
         </section>
       </div>
@@ -1589,7 +1579,7 @@
       pdfFileInput: document.getElementById('pdfFileInput'),
       selectedFileName: document.getElementById('selectedFileName'),
       btnStartSampleHost: document.getElementById('btnStartSampleHost'),
-      btnLaunchHost: document.getElementById('btnLaunchHost'),
+      spreadBook: document.getElementById('spreadBook'),
       roomIdInput: document.getElementById('roomIdInput'),
       btnJoinClient: document.getElementById('btnJoinClient'),
       btnDemoSplit: document.getElementById('btnDemoSplit'),
@@ -2387,7 +2377,7 @@
       }
 
       els.selectedFileName.textContent = file.name || 'Score.pdf';
-      els.btnLaunchHost.disabled = false;
+      els.spreadBook.classList.add('ds-has-score');
 
       try {
         const buf = await file.arrayBuffer();
@@ -3730,8 +3720,8 @@
       }
     });
 
-    // 選択済みPDFで左ページ開始
-    els.btnLaunchHost.addEventListener('click', async () => {
+    // 選択済みPDFで左ページ開始（旧「左ページとして開始」ピルの役割を、左ドームのタップが引き継ぐ）
+    async function relaunchHostSession() {
       const file = els.pdfFileInput.files && els.pdfFileInput.files[0];
       if (!file && !state.pdfBuffer) {
         showToast('先にPDFファイルを選択してください', 'warn');
@@ -3755,6 +3745,15 @@
       }
       initHostPeer();
       els.pairModal.classList.remove('hidden');
+    }
+
+    // 左ドームのタップ：楽譜が選択済みならファイル選択を開かず、ペアリング画面を出し直す。
+    // 未選択なら何もせず、ラベル本来の動作（ファイル選択）に任せる
+    els.pdfDropLabel.addEventListener('click', (e) => {
+      if (state.pdfDoc || state.pdfBuffer) {
+        e.preventDefault();
+        relaunchHostSession();
+      }
     });
 
     // 1台で見開きシミュレーション
