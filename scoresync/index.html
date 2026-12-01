@@ -139,27 +139,9 @@
       text-align:center;
       white-space:nowrap;
     }
-    /* === 接続時の縁の光（リムライト：左ページ→継ぎ目→右ページ） === */
-    .rim-light{
-      position:absolute;inset:0;width:100%;height:100%;overflow:visible;
-      pointer-events:none;z-index:6;opacity:0;
-    }
-    /* リムライトの描画は妖精の粉へ置き換え済み（上記JS参照）。このSVGは互換のため残置し、常に不可視。 */
-    .rim-path{fill:none;stroke:none;}
     #canvasViewport > #singlePageWrapper,
     #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}
     #splitSimWrapper{background:transparent !important;}
-    @media (prefers-reduced-motion: reduce){
-      .rim-light{display:none;}
-    }
-    /* === 接続時の妖精の粉（フェアリーダスト）：楽譜の縁を覆う粒子レイヤー === */
-    .fairy-dust{
-      position:absolute;left:-36px;top:-36px;width:calc(100% + 72px);height:calc(100% + 72px);
-      pointer-events:none;z-index:7;
-    }
-    @media (prefers-reduced-motion: reduce){
-      .fairy-dust{display:none;}
-    }
 
     /* === 見開きそのものがメニュー（抜本UI） === */
     .spread-book,.spread-page,.spread-drop,.spread-action,.spread-room-input,.spread-subbtn,.spread-recent,.spread-labels{box-sizing:border-box;}
@@ -481,6 +463,304 @@
       #setupScreen header,.spread-book::after,
       .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:none !important;}
     }
+
+    /* === DUAL SPREAD（参考デザイン）トップ画面 === */
+    .ds-screen{
+      background:
+        radial-gradient(120% 60% at 12% -6%,rgba(37,99,235,.16),rgba(37,99,235,0) 55%),
+        radial-gradient(120% 60% at 88% -6%,rgba(147,51,234,.14),rgba(147,51,234,0) 55%),
+        radial-gradient(100% 46% at 50% 112%,rgba(76,29,149,.12),rgba(76,29,149,0) 60%),
+        #020208;
+      color:#f4f6ff;
+    }
+    .ds-header{
+      position:relative;z-index:10;width:100%;max-width:64rem;margin:0 auto;
+      display:flex;align-items:flex-start;justify-content:space-between;
+      padding:0.35rem 1rem 0;
+    }
+    .ds-brand{display:flex;align-items:center;gap:.7rem;min-width:0;}
+    .ds-app-icon{
+      width:52px;height:52px;border-radius:15px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(#0b0e1a,#0b0e1a) padding-box,linear-gradient(135deg,#22d3ee,#818cf8,#c084fc) border-box;
+      border:1.5px solid transparent;
+      box-shadow:0 0 22px rgba(99,102,241,.35),inset 0 1px 0 rgba(255,255,255,.10);
+    }
+    .ds-app-icon svg{width:30px;height:30px;}
+    .ds-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;}
+    .ds-title{
+      font-family:'Inter','Noto Sans JP',-apple-system,sans-serif !important;
+      color:#ffffff !important;-webkit-text-fill-color:#ffffff;
+      letter-spacing:.34em;font-weight:500;font-size:clamp(1.05rem,5vw,1.3rem);
+      text-align:left;white-space:nowrap;line-height:1.15;margin:0;
+    }
+    .ds-subtitle{font-size:9px;font-weight:600;letter-spacing:.52em;color:rgba(226,232,255,.62);white-space:nowrap;}
+    .ds-hamburger{
+      position:relative;width:52px;height:52px;border-radius:50%;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;color:#eef1ff;
+      background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.10),rgba(255,255,255,.02) 62%);
+      border:1px solid rgba(226,232,255,.20);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45);
+      transition:transform .12s ease,filter .15s ease;
+    }
+    .ds-hamburger:active{transform:scale(.94);filter:brightness(1.3);}
+    .ds-hamburger svg{width:22px;height:22px;}
+    .ds-badge-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#b6ff2e;box-shadow:0 0 8px rgba(182,255,46,.85);}
+    .ds-lead{
+      position:relative;z-index:10;width:100%;max-width:64rem;margin:.55rem auto 0;
+      padding:0 1.1rem;font-size:11px;color:rgba(203,213,245,.66);line-height:1.6;
+    }
+    .ds-stage{
+      position:relative;z-index:10;width:100%;max-width:64rem;margin:0 auto;flex:1;
+      display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+      padding:0.4rem 0 0;
+    }
+    .ds-domes{
+      position:relative;display:flex;width:100%;overflow:hidden;
+      height:min(56vh,540px);min-height:400px;
+      animation:dsDomesIn .7s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes dsDomesIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+    .ds-domes::after{
+      content:"";position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);
+      width:135%;height:96px;border-radius:50%;pointer-events:none;z-index:0;
+      border-top:1.5px solid rgba(165,180,252,.35);
+      background:radial-gradient(ellipse at 50% 0%,rgba(99,102,241,.15),rgba(99,102,241,0) 62%);
+    }
+    .ds-dome{position:relative;flex:1 1 0;min-width:0;}
+    .ds-dome::before,.ds-dome::after{
+      content:"";position:absolute;pointer-events:none;border-radius:50%;z-index:0;
+    }
+    .ds-dome--left::before{
+      inset:-16% 3% -16% -68%;
+      background:radial-gradient(ellipse at 82% 42%,rgba(96,165,250,.55),rgba(37,99,235,.22) 46%,rgba(37,99,235,0) 70%);
+    }
+    .ds-dome--left::after{
+      inset:-16% 3% -16% -68%;
+      box-shadow:inset -22px 0 38px -14px rgba(165,205,255,.95),inset 0 0 90px rgba(59,130,246,.22);
+    }
+    .ds-dome--right::before{
+      inset:-16% -68% -16% 3%;
+      background:radial-gradient(ellipse at 18% 42%,rgba(192,132,252,.46),rgba(147,51,234,.18) 46%,rgba(147,51,234,0) 70%);
+    }
+    .ds-dome--right::after{
+      inset:-16% -68% -16% 3%;
+      box-shadow:inset 22px 0 38px -14px rgba(221,180,255,.85),inset 0 0 90px rgba(168,85,247,.18);
+    }
+    /* 起点の合図：左ページ未選択の間だけ、左ドームの光が静かに明滅する */
+    .ds-dome--left:has(#btnLaunchHost:disabled)::before{animation:dsGlowPulse 2.8s ease-in-out infinite;}
+    @keyframes dsGlowPulse{0%,100%{opacity:.7}50%{opacity:1}}
+    .ds-seam{
+      position:absolute;left:50%;top:2%;bottom:2%;width:2px;transform:translateX(-50%);z-index:1;pointer-events:none;
+      background:linear-gradient(180deg,rgba(191,219,255,0),rgba(199,210,254,.85) 30%,rgba(255,255,255,.98) 50%,rgba(221,180,255,.85) 70%,rgba(221,180,255,0));
+      box-shadow:0 0 16px 2px rgba(129,140,248,.45),0 0 42px 6px rgba(99,102,241,.20);
+      border-radius:9999px;
+    }
+    .ds-seam::after{
+      content:"";position:absolute;left:50%;top:50%;width:96px;height:96px;transform:translate(-50%,-50%);
+      background:radial-gradient(circle,rgba(224,231,255,.42),rgba(129,140,248,.16) 42%,rgba(129,140,248,0) 68%);
+    }
+    .ds-dome-hit{
+      position:absolute;inset:0;z-index:2;
+      display:flex;flex-direction:column;align-items:center;justify-content:center;
+      padding:0 10px 118px;cursor:pointer;text-align:center;
+      background:none;border:none;color:#fff;
+      transition:filter .15s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .ds-dome-hit:active{filter:brightness(1.35);}
+    .ds-dome-icon{width:52px;height:52px;color:#ffffff;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));}
+    .ds-dome-head{margin-top:14px;font-size:17px;font-weight:700;letter-spacing:.06em;line-height:1.45;text-shadow:0 2px 12px rgba(0,0,0,.5);}
+    .ds-start-note{margin-top:7px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#bef264;text-shadow:0 1px 8px rgba(0,0,0,.55);}
+    .ds-invite-note{margin-top:7px;font-size:12px;font-weight:700;letter-spacing:.05em;color:#f3e8ff;text-shadow:0 1px 8px rgba(0,0,0,.55);}
+    .ds-file-name{margin-top:12px;max-width:100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+    .ds-dome-hint{margin-top:3px;font-size:10px;color:rgba(226,232,255,.68);}
+    .ds-step{
+      position:absolute;top:12px;z-index:3;width:22px;height:22px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      font-size:11px;font-weight:800;color:#0b1020;background:linear-gradient(135deg,#e0f2fe,#c7d2fe);
+      box-shadow:0 0 10px rgba(165,205,255,.55);
+    }
+    .ds-dome--left .ds-step{left:12px;}
+    .ds-dome--right .ds-step{right:12px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);box-shadow:0 0 10px rgba(221,180,255,.5);}
+    .ds-launch{
+      position:absolute;z-index:3;left:50%;bottom:100px;transform:translateX(-50%);
+      min-height:40px;padding:.5rem .95rem;border-radius:9999px;white-space:nowrap;
+      font-size:12px;font-weight:800;letter-spacing:.04em;color:#06121f;
+      background:linear-gradient(135deg,#7dd3fc,#a5b4fc);
+      border:1px solid rgba(255,255,255,.5);
+      box-shadow:0 6px 18px rgba(56,130,246,.35),inset 0 1px 0 rgba(255,255,255,.5);
+      transition:transform .12s ease,filter .15s ease,opacity .2s ease;
+    }
+    .ds-launch:active{transform:translateX(-50%) scale(.96);}
+    .ds-launch:disabled{opacity:.38;filter:grayscale(.35);box-shadow:none;}
+    .ds-arrow{
+      position:absolute;z-index:3;left:50%;bottom:24px;transform:translateX(-50%);
+      width:64px;height:64px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;color:#fff;
+      background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.13),rgba(255,255,255,.03) 64%);
+      border:1px solid rgba(226,232,255,.28);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 8px 22px rgba(0,0,0,.4);
+      transition:transform .12s ease,filter .15s ease;
+    }
+    .ds-arrow:active{transform:translateX(-50%) scale(.93);filter:brightness(1.35);}
+    .ds-arrow svg{width:26px;height:26px;}
+    .ds-demo-pill{
+      margin-top:2px;min-height:56px;padding:.7rem 1.4rem;border-radius:9999px;
+      display:flex;align-items:center;gap:.7rem;
+      font-size:15px;font-weight:600;letter-spacing:.05em;color:#f1f4ff;
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+      border:1px solid rgba(226,232,255,.26);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 26px rgba(0,0,0,.45);
+      transition:transform .12s ease,filter .15s ease;
+    }
+    .ds-demo-pill:active{transform:scale(.98);filter:brightness(1.25);}
+    .ds-demo-icon{width:24px;height:24px;color:rgba(226,232,255,.85);}
+    .ds-chevron{margin-left:.35rem;font-size:20px;color:rgba(226,232,255,.6);line-height:1;}
+    .ds-tagline{
+      margin-top:auto;padding-top:20px;
+      font-size:10px;font-weight:600;letter-spacing:.5em;color:rgba(203,213,245,.55);text-align:center;white-space:nowrap;
+    }
+    @media (max-height:740px){
+      .ds-domes{height:52vh;min-height:348px;}
+      .ds-dome-hit{padding-bottom:104px;}
+      .ds-launch{bottom:92px;}
+      .ds-arrow{bottom:18px;width:56px;height:56px;}
+    }
+    @media (prefers-reduced-motion: reduce){
+      .ds-domes{animation:none;}
+      .ds-dome--left:has(#btnLaunchHost:disabled)::before{animation:none;}
+    }
+
+    /* === DUAL SPREAD：接続シート／メニューパネル === */
+    .ds-layer{
+      position:fixed;inset:0;z-index:30;
+      display:flex;align-items:flex-end;justify-content:center;
+      background:rgba(2,3,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+      padding:0 0 calc(0.75rem + var(--safe-bottom));
+    }
+    .ds-layer.hidden{display:none;}
+    .ds-sheet-card,.ds-menu-card{
+      position:relative;width:100%;max-width:30rem;max-height:86vh;overflow-y:auto;
+      margin:0 .75rem;border-radius:22px;padding:1.15rem 1.15rem 1.25rem;
+      background:linear-gradient(180deg,rgba(130,150,255,.08),rgba(255,255,255,0) 40%),rgba(7,8,17,.96);
+      border:1px solid rgba(148,163,255,.26);
+      box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 40px rgba(99,102,241,.14),inset 0 1px 0 rgba(255,255,255,.07);
+      animation:dsSheetIn .28s cubic-bezier(.16,1,.3,1) both;
+    }
+    @keyframes dsSheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+    .ds-layer-close{
+      position:absolute;top:.6rem;right:.6rem;width:38px;height:38px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;color:rgba(226,232,255,.75);
+      background:rgba(255,255,255,.05);border:1px solid rgba(226,232,255,.14);cursor:pointer;
+    }
+    .ds-layer-close svg{width:16px;height:16px;}
+    .ds-layer-close--inline{position:static;flex-shrink:0;}
+    .ds-sheet-title{font-size:16px;font-weight:800;letter-spacing:.05em;color:#fff;margin-bottom:.5rem;}
+    .ds-sheet-note{font-size:11.5px;line-height:1.7;color:rgba(203,213,245,.8);margin-bottom:1rem;}
+    .ds-room-label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:rgba(203,213,245,.78);margin-bottom:.4rem;}
+    .ds-room-input{
+      width:100%;min-height:62px;text-align:center;box-sizing:border-box;
+      font-size:30px;font-weight:800;letter-spacing:.3em;color:#fff;
+      background:rgba(255,255,255,.05);border:1px solid rgba(148,163,255,.35);border-radius:14px;
+      outline:none;transition:border-color .2s ease,box-shadow .2s ease;
+    }
+    .ds-room-input::placeholder{color:rgba(203,213,245,.3);letter-spacing:.15em;}
+    .ds-room-input:focus{border-color:rgba(165,205,255,.85);box-shadow:0 0 0 3px rgba(96,165,250,.22);}
+    .ds-join-btn{
+      margin-top:.9rem;width:100%;min-height:52px;border-radius:9999px;cursor:pointer;
+      font-size:14px;font-weight:800;letter-spacing:.05em;color:#17102e;
+      background:linear-gradient(135deg,#c4b5fd,#93c5fd);
+      border:1px solid rgba(255,255,255,.5);
+      box-shadow:0 8px 22px rgba(147,51,234,.30),inset 0 1px 0 rgba(255,255,255,.55);
+      transition:transform .12s ease,filter .15s ease;
+    }
+    .ds-join-btn:active{transform:scale(.98);filter:brightness(1.1);}
+    .ds-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
+    .ds-menu-title{font-size:15px;font-weight:800;letter-spacing:.1em;color:#fff;}
+    .ds-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem;}
+    .ds-shortcut{
+      display:flex;flex-direction:column;align-items:center;gap:.4rem;
+      font-size:10.5px;font-weight:700;color:rgba(226,232,255,.88);
+      background:none;border:none;padding:.2rem 0;cursor:pointer;
+    }
+    .ds-shortcut-ic{
+      width:52px;height:52px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;color:#e6ebff;
+      background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.12),rgba(255,255,255,.03) 64%);
+      border:1px solid rgba(148,163,255,.35);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.4);
+      transition:transform .12s ease,filter .15s ease;
+    }
+    .ds-shortcut:active .ds-shortcut-ic{transform:scale(.93);filter:brightness(1.35);}
+    .ds-shortcut-ic svg{width:23px;height:23px;}
+    .ds-menu-item{
+      width:100%;min-height:50px;padding:.7rem .9rem;margin-bottom:.55rem;border-radius:14px;box-sizing:border-box;
+      display:flex;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;
+      font-size:13.5px;font-weight:700;color:#eef1ff;text-align:left;
+      background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+      border:1px solid rgba(226,232,255,.13);
+      transition:filter .15s ease,transform .12s ease;
+    }
+    .ds-menu-item:active{transform:scale(.99);filter:brightness(1.25);}
+    .ds-menu-item .ds-chevron{margin-left:0;}
+    .ds-recent{margin:.35rem 0 .9rem;}
+    .ds-recent-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.5rem;}
+    .ds-recent-title{font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(226,232,255,.88);}
+    .ds-recent-count{font-weight:400;color:rgba(148,163,184,.9);}
+    .ds-clear-btn{min-height:36px;padding:.3rem .6rem;font-size:11px;color:rgba(203,213,245,.78);border-radius:9px;background:none;border:none;cursor:pointer;}
+    .ds-clear-btn:hover{color:#fda4af;}
+    .ds-recent-list{display:flex;flex-direction:column;gap:8px;}
+    .ds-recent-list > button{max-width:none;width:100%;box-sizing:border-box;}
+    .ds-info{
+      margin:.2rem 0 .8rem;padding:.8rem .9rem;border-radius:14px;
+      background:rgba(255,255,255,.04);border:1px solid rgba(226,232,255,.10);
+      font-size:11.5px;line-height:1.7;color:rgba(203,213,245,.82);
+    }
+    .ds-menu-note{font-size:10.5px;line-height:1.7;color:rgba(148,163,184,.78);text-align:center;margin-top:.4rem;}
+
+    /* === DUAL SPREAD：ペアリング／承認を黒ガラスの世界へ === */
+    #pairModal > div{
+      background:linear-gradient(180deg,rgba(120,140,255,.07),rgba(255,255,255,0) 42%),rgba(6,7,14,.95) !important;
+      border-color:rgba(148,163,255,.30) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.6),0 0 44px rgba(99,102,241,.16) !important;
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    }
+    #pairModal > div::after{
+      background:linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,.6) 35%,rgba(192,132,252,.6) 65%,rgba(192,132,252,0));
+      box-shadow:0 0 12px rgba(129,140,248,.4);
+    }
+    #pairModal .pair-room{
+      border-color:rgba(148,163,255,.30);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 24px rgba(99,102,241,.07);
+    }
+    #joinApprovalPrompt > div{
+      background:linear-gradient(180deg,rgba(120,140,255,.08),rgba(255,255,255,0) 45%),rgba(6,7,14,.96) !important;
+      border-color:rgba(148,163,255,.42) !important;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.6),0 0 36px rgba(99,102,241,.20) !important;
+      backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    }
+
+    /* === 本番モード === */
+    #perfExitZone{display:none;position:fixed;right:0;bottom:0;width:92px;height:92px;z-index:34;}
+    body.perf-mode #perfExitZone{display:block;}
+    #perfExitZone.pressing::after{
+      content:"";position:absolute;right:16px;bottom:calc(16px + var(--safe-bottom));width:42px;height:42px;border-radius:50%;
+      border:2px solid rgba(182,255,46,.75);animation:perfRing .9s linear forwards;
+    }
+    @keyframes perfRing{from{transform:scale(.35);opacity:.95}to{transform:scale(1.05);opacity:.2}}
+    #perfHint{
+      position:fixed;left:50%;bottom:calc(1.3rem + var(--safe-bottom));transform:translateX(-50%);z-index:34;
+      background:rgba(5,8,16,.85);border:1px solid rgba(226,232,240,.18);color:#e2e8f0;
+      font-size:11px;padding:.5rem .85rem;border-radius:9999px;pointer-events:none;white-space:nowrap;
+      box-shadow:0 8px 24px rgba(0,0,0,.5);
+    }
+    body.perf-mode #drawToolbar,
+    body.perf-mode #firstTimeHint,
+    body.perf-mode #toastContainer,
+    body.perf-mode #joinApprovalPrompt,
+    body.perf-mode #bezelAdjustPanel{display:none !important;}
+
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
@@ -496,109 +776,190 @@
     </div>
   </div>
 
-  <!-- ==================== 初期セットアップ画面（見開きそのものがメニュー） ==================== -->
-  <div id="setupScreen" class="fixed inset-0 z-40 bg-[#050810] overflow-y-auto flex flex-col items-center p-4 sm:p-6"
-    style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(1.25rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
+  <!-- ==================== 初期セットアップ画面（DUAL SPREAD） ==================== -->
+  <div id="setupScreen" class="fixed inset-0 z-40 overflow-y-auto flex flex-col ds-screen"
+    style="padding-top: calc(0.9rem + var(--safe-top)); padding-bottom: calc(1rem + var(--safe-bottom));">
 
-    <!-- タイトル -->
-    <header class="relative z-10 w-full max-w-4xl flex flex-col items-center pt-1">
-      <div class="flex items-center gap-2.5 justify-center">
-        <div class="logo-disc w-9 h-9 rounded-xl bg-lime-500/12 border border-lime-500/30 flex items-center justify-center text-lime-400 shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+    <!-- ヘッダー：ブランド＋メニュー -->
+    <header class="ds-header">
+      <div class="ds-brand">
+        <div class="ds-app-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.9" aria-hidden="true">
+            <defs>
+              <linearGradient id="dsNoteGrad" x1="0" y1="24" x2="24" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0" stop-color="#22d3ee" />
+                <stop offset=".55" stop-color="#60a5fa" />
+                <stop offset="1" stop-color="#c084fc" />
+              </linearGradient>
+            </defs>
+            <path stroke="url(#dsNoteGrad)" stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
           </svg>
         </div>
-        <h1 class="river-title">ScoreSync</h1>
+        <div class="ds-wordmark">
+          <h1 class="river-title ds-title">ScoreSync</h1>
+          <span class="ds-subtitle">DUAL SPREAD</span>
+        </div>
       </div>
-      <span class="text-[9px] font-bold tracking-[0.34em] text-lime-300/80 mt-1.5">DUAL SPREAD</span>
-      <p class="text-[11px] text-slate-400 leading-relaxed mt-1 text-center">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
+      <button id="btnOpenMenu" type="button" class="ds-hamburger" aria-label="メニューを開く">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+        <span id="menuBadgeDot" class="ds-badge-dot hidden" aria-hidden="true"></span>
+      </button>
     </header>
+    <p class="ds-lead">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
 
-    <!-- 見開きステージ：左ページ＝親機 / 右ページ＝子機 -->
-    <main id="spreadStage" class="relative z-10 w-full max-w-4xl flex-1 flex flex-col items-center justify-center py-3">
-      <div id="spreadBook" class="spread-book">
+    <!-- ドームステージ：左ドーム＝親機（起点） / 右ドーム＝子機 -->
+    <main id="spreadStage" class="ds-stage">
+      <div id="spreadBook" class="ds-domes">
 
-        <!-- 左ページ（親機・ホスト） -->
-        <section class="spread-page spread-page--left" aria-label="左ページで始める（親機）">
-          <span class="spread-step" aria-hidden="true">1</span>
-          <div class="spread-page-head">左ページではじめる</div>
-          <div class="spread-start-note">基本はここからスタート</div>
-
-          <label for="pdfFileInput" id="pdfDropLabel" class="spread-drop group">
-            <svg class="w-6 h-6 spread-drop-icon" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 13h6m-3-3v6m5 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        <!-- 左ドーム（親機・ホスト） -->
+        <section class="ds-dome ds-dome--left" aria-label="左ページで始める（親機）">
+          <span class="ds-step" aria-hidden="true">1</span>
+          <label for="pdfFileInput" id="pdfDropLabel" class="ds-dome-hit">
+            <svg class="ds-dome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 3v5h5" />
+              <text x="12" y="17.6" text-anchor="middle" font-size="4.4" font-weight="700" fill="currentColor" stroke="none" letter-spacing=".06em">PDF</text>
             </svg>
-            <span id="selectedFileName" class="spread-drop-name">PDFファイルを選択</span>
-            <span class="spread-drop-hint">タップして楽譜PDFを選ぶ</span>
+            <span class="ds-dome-head">左ページではじめる</span>
+            <span class="ds-start-note">基本はここからスタート</span>
+            <span id="selectedFileName" class="ds-file-name">PDFファイルを選択</span>
+            <span class="ds-dome-hint">タップして楽譜PDFを選ぶ</span>
             <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="spread-drop-input" aria-label="楽譜PDFファイルを選択" />
           </label>
-
-          <button id="btnStartSampleHost" type="button" class="spread-sample-link">
-            サンプル吹奏楽スコア（8P）で試す
-          </button>
-
-          <button id="btnLaunchHost" type="button" disabled class="spread-action spread-action--primary">
-            左ページとして開始
+          <button id="btnLaunchHost" type="button" disabled class="ds-launch">左ページとして開始</button>
+          <button id="btnDomeLeft" type="button" class="ds-arrow" aria-label="左ページを開く">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m0 0l6-6m-6 6l6 6" />
+            </svg>
           </button>
         </section>
 
-        <div class="spread-seam" aria-hidden="true"></div>
+        <div class="ds-seam" aria-hidden="true"></div>
 
-        <!-- 右ページ（子機・クライアント） -->
-        <section class="spread-page spread-page--right" aria-label="右ページでつなぐ（子機）">
-          <span class="spread-step" aria-hidden="true">2</span>
-          <div class="spread-page-head">右ページでつなぐ</div>
-
-          <label for="roomIdInput" class="spread-room-label">4桁のルーム番号</label>
-          <input type="tel" id="roomIdInput" maxlength="4" inputmode="numeric" placeholder="– – – –"
-            class="spread-room-input" aria-label="4桁のルーム番号" />
-
-          <p class="spread-page-note">
-            招待された人専用です。親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・書き込みは自動で同期されます。
-          </p>
-
-          <button id="btnJoinClient" type="button" class="spread-action">
-            右ページとして接続
+        <!-- 右ドーム（子機・クライアント） -->
+        <section class="ds-dome ds-dome--right" aria-label="右ページでつなぐ（子機）">
+          <span class="ds-step" aria-hidden="true">2</span>
+          <button id="btnOpenJoin" type="button" class="ds-dome-hit">
+            <svg class="ds-dome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.54-.54l-3 3a5 5 0 007.07 7.07l1.71-1.71" />
+            </svg>
+            <span class="ds-dome-head">右ページでつなぐ</span>
+            <span class="ds-invite-note">招待された人専用です</span>
+            <span class="ds-dome-hint">番号またはQRで接続します</span>
+          </button>
+          <button id="btnDomeRight" type="button" class="ds-arrow" aria-label="右ページでつなぐ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m0 0l-6-6m6 6l-6 6" />
+            </svg>
           </button>
         </section>
       </div>
 
-      <div class="spread-flow" aria-hidden="true"><span class="spread-flow-line"></span><span class="spread-flow-arrow"></span></div>
+      <button id="btnDemoSplit" type="button" class="ds-demo-pill">
+        <svg class="ds-demo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
+        </svg>
+        <span>1台で見開きテスト</span>
+        <span class="ds-chevron" aria-hidden="true">›</span>
+      </button>
 
-      <div class="spread-labels" aria-hidden="true">
-        <span>1 ひらく — 親機</span>
-        <span>2 つなぐ — 子機</span>
-      </div>
-
-      <!-- 副次操作：静かな1行 -->
-      <div class="spread-subrow">
-        <button id="btnDemoSplit" type="button" class="spread-subbtn">
-          <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
-          </svg>
-          <span>1台で見開きテスト</span>
-        </button>
-        <button id="btnOpenBooksGuide" type="button" class="spread-subbtn">
-          <span>ブック連携ガイド</span>
-        </button>
-      </div>
-
-      <!-- 最近の楽譜（細い帯） -->
-      <section id="recentScoresSection" class="spread-recent hidden">
-        <div class="flex items-center justify-between mb-2">
-          <h3 class="text-[11px] font-bold tracking-wider text-slate-300">最近の楽譜（端末内に保存済み） <span id="libraryCountText" class="ml-1 font-normal text-slate-500"></span></h3>
-          <button id="btnClearHistory" type="button" class="min-h-[36px] px-2.5 py-1 text-[11px] text-slate-400 hover:text-rose-400 rounded-lg hover:bg-slate-800 transition">
-            履歴を削除
-          </button>
-        </div>
-        <div id="recentScoresList" class="spread-recent-list"></div>
-      </section>
+      <div class="ds-tagline" aria-hidden="true">SCORE&ensp;×&ensp;SYNC&ensp;=&ensp;MORE</div>
     </main>
 
-    <!-- フッター -->
-    <footer class="relative z-10 w-full max-w-4xl flex justify-center">
-      <span class="text-[10px] text-slate-500 text-center">PDFはサーバーに保存されず、端末間で直接同期されます</span>
-    </footer>
+    <!-- 右ページ接続シート -->
+    <div id="joinSheet" class="ds-layer hidden" role="dialog" aria-label="右ページでつなぐ">
+      <div class="ds-sheet-card">
+        <button id="btnCloseJoinSheet" type="button" class="ds-layer-close" aria-label="閉じる">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+        <div class="ds-sheet-title">右ページでつなぐ</div>
+        <p class="ds-sheet-note">招待された人専用です。親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・書き込みは自動で同期されます。</p>
+        <label for="roomIdInput" class="ds-room-label">4桁のルーム番号</label>
+        <input type="tel" id="roomIdInput" maxlength="4" inputmode="numeric" placeholder="– – – –"
+          class="ds-room-input" aria-label="4桁のルーム番号" />
+        <button id="btnJoinClient" type="button" class="ds-join-btn">右ページとして接続</button>
+      </div>
+    </div>
+
+    <!-- メニューパネル -->
+    <div id="menuPanel" class="ds-layer hidden" role="dialog" aria-label="メニュー">
+      <div class="ds-menu-card">
+        <div class="ds-menu-head">
+          <span class="ds-menu-title">メニュー</span>
+          <button id="btnCloseMenu" type="button" class="ds-layer-close ds-layer-close--inline" aria-label="メニューを閉じる">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path stroke-linecap="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="ds-shortcuts">
+          <button id="btnShortcutSample" type="button" class="ds-shortcut">
+            <span class="ds-shortcut-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+              </svg>
+            </span>
+            <span>サンプル</span>
+          </button>
+          <button id="btnShortcutLibrary" type="button" class="ds-shortcut">
+            <span class="ds-shortcut-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 19a2 2 0 01-2 2H4a2 2 0 01-2-2V5a2 2 0 012-2h5l2 3h9a2 2 0 012 2z" />
+              </svg>
+            </span>
+            <span>ライブラリ</span>
+          </button>
+          <button id="btnShortcutGuide" type="button" class="ds-shortcut">
+            <span class="ds-shortcut-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z" />
+              </svg>
+            </span>
+            <span>ガイド</span>
+          </button>
+          <button id="btnShortcutInfo" type="button" class="ds-shortcut">
+            <span class="ds-shortcut-ic">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path stroke-linecap="round" d="M12 16v-4m0-4h.01" />
+              </svg>
+            </span>
+            <span>アプリ情報</span>
+          </button>
+        </div>
+
+        <button id="btnStartSampleHost" type="button" class="ds-menu-item">
+          <span>サンプル吹奏楽スコア（8P）で試す</span>
+          <span class="ds-chevron" aria-hidden="true">›</span>
+        </button>
+
+        <section id="recentScoresSection" class="ds-recent hidden">
+          <div class="ds-recent-head">
+            <h3 class="ds-recent-title">最近の楽譜（端末内に保存済み） <span id="libraryCountText" class="ds-recent-count"></span></h3>
+            <button id="btnClearHistory" type="button" class="ds-clear-btn">履歴を削除</button>
+          </div>
+          <div id="recentScoresList" class="ds-recent-list"></div>
+        </section>
+
+        <button id="btnOpenBooksGuide" type="button" class="ds-menu-item">
+          <span>ブック連携ガイド</span>
+          <span class="ds-chevron" aria-hidden="true">›</span>
+        </button>
+
+        <div id="appInfoBlock" class="ds-info hidden">
+          <p>ScoreSync Stage Pro — 2台見開き楽譜ビューアー</p>
+          <p>2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
+        </div>
+        <p class="ds-menu-note">PDFはサーバーに保存されず、端末間で直接同期されます</p>
+      </div>
+    </div>
   </div>
 
   <!-- ==================== iPhone ブック連携ガイドモーダル ==================== -->
@@ -927,6 +1288,10 @@
             <button id="btnWakeLock" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
               スリープ防止
             </button>
+
+            <button id="btnPerfMode" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+              本番モード
+            </button>
           </div>
 
           <div class="flex items-center justify-end gap-2">
@@ -950,8 +1315,6 @@
         <div id="singleCanvasContainer" class="zoom-target relative flex items-center justify-center">
           <canvas id="pdfCanvasSingle" class="block bg-white fullscreen-score-canvas"></canvas>
           <canvas id="drawCanvasSingle" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
-          <svg id="rimLight" class="rim-light" aria-hidden="true"><path id="rimPathGlow" class="rim-path rim-path--glow" pathLength="100" d=""/><path id="rimPathCore" class="rim-path rim-path--core" pathLength="100" d=""/></svg>
-          <canvas id="fairyDust" class="fairy-dust" aria-hidden="true"></canvas>
           <div id="blankPageNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-600 pointer-events-none bg-[#04060d]">
             <span class="text-sm font-semibold tracking-widest uppercase">Blank / Cover Reverse</span>
             <span class="text-xs mt-1">表紙の裏（白紙ページ）</span>
@@ -993,6 +1356,10 @@
     </main>
   </div>
 
+  <!-- 本番モード：長押し終了ゾーンと開始直後のヒント -->
+  <div id="perfExitZone" aria-hidden="true"></div>
+  <div id="perfHint" class="hidden">本番モード中です。終了するには右下を長押し</div>
+
   <!-- 右ページ接続の承認プロンプト（親機のみ・ペアリング画面が閉じていても出す） -->
   <div id="joinApprovalPrompt" class="fixed left-1/2 -translate-x-1/2 z-[70] hidden w-full max-w-sm px-4" style="top: calc(0.75rem + var(--safe-top));">
     <div class="bg-[#0a0f1e]/95 border border-lime-500/40 rounded-2xl shadow-2xl p-4 backdrop-blur-md">
@@ -1028,6 +1395,7 @@
       nightScore: false,
       isLocked: false,
       overlayOpen: false,
+      perfMode: false,
       exitArmed: false,
       wakeLock: null,
 
@@ -1070,7 +1438,6 @@
       lowBatteryToastRemoteShown: false,
 
       approvedPeers: new Set(),
-      pendingRimStartAt: null,
       pendingApproval: null,
       clientToken: null,
       joinDenied: false,
@@ -1183,11 +1550,13 @@
       iconLockOpen: document.getElementById('iconLockOpen'),
       iconLockClosed: document.getElementById('iconLockClosed'),
       btnWakeLock: document.getElementById('btnWakeLock'),
+      btnPerfMode: document.getElementById('btnPerfMode'),
+      perfExitZone: document.getElementById('perfExitZone'),
+      perfHint: document.getElementById('perfHint'),
 
       canvasViewport: document.getElementById('canvasViewport'),
       singlePageWrapper: document.getElementById('singlePageWrapper'),
       singleCanvasContainer: document.getElementById('singleCanvasContainer'),
-      fairyDust: document.getElementById('fairyDust'),
       pdfCanvasSingle: document.getElementById('pdfCanvasSingle'),
       drawCanvasSingle: document.getElementById('drawCanvasSingle'),
       blankPageNotice: document.getElementById('blankPageNotice'),
@@ -1301,6 +1670,7 @@
     }
 
     function setControlOverlayOpen(open) {
+      if (open && state.perfMode) return; // 本番モード中はメニューを開かない
       state.overlayOpen = open;
       if (open) {
         resetExitConfirmation();
@@ -1505,6 +1875,8 @@
         if (els.libraryCountText) {
           els.libraryCountText.textContent = items.length > 0 ? `保存 ${Math.min(items.length, LIBRARY_MAX)}/${LIBRARY_MAX}` : '';
         }
+        const menuDot = document.getElementById('menuBadgeDot');
+        if (menuDot) menuDot.classList.toggle('hidden', items.length === 0);
 
         if (topItems.length === 0) {
           els.recentScoresSection.classList.add('hidden');
@@ -2469,248 +2841,7 @@
     }
 
 
-    // ==================== 接続時の妖精の粉（フェアリーダスト） ====================
-    // つながった瞬間に一度だけ、妖精の粉が楽譜の縁をすべて覆いながら、左ページから右ページへ連結していく。
-    // 親機が startAt を子機へ送って両端末のタイミングを揃える（親機＝左ページが先、子機＝右ページが続く）。
-    // 発火条件・遅延・保持といったスケジューリングは従来のリムライトと同一で、見た目を粉に替えた。
-    // リムライトのSVGは実描画で粉と競合して見えたため描画をやめた（要素は互換のため残置し、二度と再生しない）。
-    const DUST_DURATION = 2500;    // 粉の波全体の長さ（ms）
-    const DUST_SPREAD_MS = 1500;   // 2つの前線が継ぎ目から全周へ広がりきるまで（ms）
-    const DUST_HANDOVER_MS = 800;  // 親機が継ぎ目で受け渡しのきらめきを放つ時刻（子機の点火と一致）
-    const DUST_MAX_PARTICLES = 220;
-    const DUST_MARGIN = 36;        // キャンバスをページの外へ広げる余白（px）
-    let rimTimeout = null;
-    let dustAnim = null;
-
-    // 楽譜の縁（外周）を継ぎ目中央からたどる区間列。
-    // 親機は右辺中央（継ぎ目）から上へ、子機は左辺中央（継ぎ目）から下へ進む（従来のリムと同じ向き）。
-    function dustPerimeterSegments(w, h, role) {
-      if (role === 'host') {
-        return [
-          [w, h / 2, w, 0], [w, 0, 0, 0], [0, 0, 0, h], [0, h, w, h], [w, h, w, h / 2]
-        ];
-      }
-      return [
-        [0, h / 2, 0, h], [0, h, w, h], [w, h, w, 0], [w, 0, 0, 0], [0, 0, 0, h / 2]
-      ];
-    }
-
-    // u∈[0,1)：0＝継ぎ目中央。縁上の点と、その外向き法線を返す。
-    function dustPointAt(segs, lens, total, u) {
-      let d = (((u % 1) + 1) % 1) * total;
-      for (let i = 0; i < segs.length; i++) {
-        const s = segs[i];
-        if (d <= lens[i] || i === segs.length - 1) {
-          const t = lens[i] > 0 ? Math.min(1, d / lens[i]) : 0;
-          const dx = s[2] - s[0];
-          const dy = s[3] - s[1];
-          const len = Math.hypot(dx, dy) || 1;
-          return { x: s[0] + dx * t, y: s[1] + dy * t, nx: -dy / len, ny: dx / len };
-        }
-        d -= lens[i];
-      }
-      const s = segs[segs.length - 1];
-      return { x: s[2], y: s[3], nx: 0, ny: 1 };
-    }
-
-    function makeGlowSprite(rgb) {
-      const c = document.createElement('canvas');
-      c.width = 64; c.height = 64;
-      const g = c.getContext('2d');
-      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-      grad.addColorStop(0, `rgba(${rgb},0.85)`);
-      grad.addColorStop(0.35, `rgba(${rgb},0.28)`);
-      grad.addColorStop(1, `rgba(${rgb},0)`);
-      g.fillStyle = grad;
-      g.fillRect(0, 0, 64, 64);
-      return c;
-    }
-
-    // 色はライムと温かいアイボリーだけ（新しい色相は足さない）
-    const DUST_COLORS = [
-      { rgb: '182,255,46', weight: 0.34 },
-      { rgb: '201,255,94', weight: 0.20 },
-      { rgb: '164,230,34', weight: 0.14 },
-      { rgb: '255,246,207', weight: 0.20 },
-      { rgb: '255,253,244', weight: 0.12 }
-    ];
-
-    function dustPickColor() {
-      let r = Math.random();
-      for (const c of DUST_COLORS) { if (r < c.weight) return c.rgb; r -= c.weight; }
-      return DUST_COLORS[0].rgb;
-    }
-
-    function dustGauss() {
-      return (Math.random() + Math.random() + Math.random()) / 1.5 - 1; // -1..1 の三角分布
-    }
-
-    function stopFairyDust() {
-      if (!dustAnim) return;
-      if (dustAnim.raf) cancelAnimationFrame(dustAnim.raf);
-      if (dustAnim.ctx) dustAnim.ctx.clearRect(0, 0, dustAnim.cw, dustAnim.ch);
-      dustAnim = null;
-    }
-
-    function startFairyDust(role, w, h, timeOffset) {
-      const canvas = els.fairyDust;
-      if (!canvas || !w || !h) return;
-      stopFairyDust();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cw = w + DUST_MARGIN * 2;
-      const ch = h + DUST_MARGIN * 2;
-      canvas.width = Math.max(2, Math.round(cw * dpr));
-      canvas.height = Math.max(2, Math.round(ch * dpr));
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const segs = dustPerimeterSegments(w, h, role);
-      const lens = segs.map((s) => Math.hypot(s[2] - s[0], s[3] - s[1]));
-      const total = lens.reduce((a, b) => a + b, 0);
-      const anim = {
-        ctx, canvas, cw, ch, segs, lens, total, role,
-        particles: [],
-        startPerf: performance.now() - Math.max(0, timeOffset || 0),
-        handoverDone: (timeOffset || 0) >= DUST_HANDOVER_MS,
-        igniteDone: (timeOffset || 0) > 60,
-        sprites: { lime: makeGlowSprite('182,255,46'), ivory: makeGlowSprite('255,246,207') },
-        lastTs: performance.now(),
-        spawnAcc: 0,
-        seamAcc: 0,
-        raf: null
-      };
-      dustAnim = anim;
-      const frame = (ts) => {
-        if (dustAnim !== anim) return;
-        const t = ts - anim.startPerf;
-        const dt = Math.min(50, ts - anim.lastTs);
-        anim.lastTs = ts;
-        stepFairyDust(anim, t, dt / 1000);
-        if (t < DUST_DURATION + 450 || anim.particles.length > 0) {
-          anim.raf = requestAnimationFrame(frame);
-        } else {
-          anim.ctx.clearRect(0, 0, anim.cw, anim.ch);
-          if (dustAnim === anim) dustAnim = null;
-        }
-      };
-      anim.raf = requestAnimationFrame(frame);
-    }
-
-    function stepFairyDust(anim, t, dt) {
-      const { ctx, particles, segs, lens, total } = anim;
-
-      const spawn = (u, opts = {}) => {
-        if (particles.length >= DUST_MAX_PARTICLES) return;
-        const base = dustPointAt(segs, lens, total, u);
-        const off = opts.band !== undefined ? opts.band : dustGauss() * 12;
-        const glow = opts.glow !== undefined ? opts.glow : Math.random() < 0.16;
-        const lifeRaw = glow ? 0.9 + Math.random() * 0.7 : 0.7 + Math.random() * 0.9;
-        particles.push({
-          x: base.x + base.nx * off + DUST_MARGIN,
-          y: base.y + base.ny * off + DUST_MARGIN,
-          vx: (opts.vx || 0) + (Math.random() - 0.5) * 22,
-          vy: (opts.vy || 0) + (Math.random() - 0.5) * 22,
-          r: glow ? 5 + Math.random() * 5 : 0.8 + Math.random() * 1.9,
-          rgb: opts.rgb || dustPickColor(),
-          glow,
-          born: t,
-          life: Math.min(lifeRaw, Math.max(0.25, (DUST_DURATION + 400 - t) / 1000)),
-          twPhase: Math.random() * Math.PI * 2,
-          twSpeed: 5 + Math.random() * 7
-        });
-      };
-
-      // ---- 発生 ----
-      if (t < DUST_DURATION) {
-        if (t < DUST_SPREAD_MS) {
-          // 点火：継ぎ目に火がつき、2つの前線が両方向へ広がっていく
-          if (!anim.igniteDone) {
-            anim.igniteDone = true;
-            for (let i = 0; i < 16; i++) spawn(0, { band: dustGauss() * 8, glow: i < 6 });
-          }
-          const p = 0.5 * (1 - Math.pow(1 - Math.min(1, t / DUST_SPREAD_MS), 3));
-          anim.spawnAcc += 105 * dt;
-          while (anim.spawnAcc >= 1) {
-            anim.spawnAcc -= 1;
-            const front = Math.random() < 0.5 ? p : 1 - p;
-            spawn(front + dustGauss() * 0.012);
-          }
-          // 点火直後は継ぎ目そのものも厚く光る
-          if (t < 420) {
-            anim.seamAcc += 55 * dt;
-            while (anim.seamAcc >= 1) { anim.seamAcc -= 1; spawn(dustGauss() * 0.006, { band: dustGauss() * 9 }); }
-          }
-        } else if (t < 2000) {
-          // 全周が覆われたあとは、全体が静かにきらめき続ける
-          anim.spawnAcc += 26 * dt;
-          while (anim.spawnAcc >= 1) { anim.spawnAcc -= 1; spawn(Math.random()); }
-        }
-        // 受け渡し：親機は継ぎ目で大きめの粉を放ち、子機の点火と重ねる
-        if (anim.role === 'host' && !anim.handoverDone && t >= DUST_HANDOVER_MS) {
-          anim.handoverDone = true;
-          for (let i = 0; i < 24; i++) {
-            const a = Math.random() * Math.PI * 2;
-            const sp = 12 + Math.random() * 42;
-            spawn(0, { band: dustGauss() * 6, glow: i < 10, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
-          }
-        }
-      }
-
-      // ---- 更新と描画 ----
-      const fade = t < 2050 ? 1 : Math.max(0, 1 - (t - 2050) / 450);
-      ctx.clearRect(0, 0, anim.cw, anim.ch);
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        const age = (t - pt.born) / 1000;
-        if (age >= pt.life) { particles.splice(i, 1); continue; }
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vx *= 0.985;
-        pt.vy *= 0.985;
-        const lifeT = age / pt.life;
-        const env = Math.min(1, lifeT / 0.15) * (1 - Math.max(0, (lifeT - 0.6) / 0.4));
-        const tw = 0.55 + 0.45 * Math.sin(pt.twPhase + (t / 1000) * pt.twSpeed);
-        const alpha = Math.max(0, Math.min(1, env * tw)) * fade;
-        if (alpha <= 0.01) continue;
-        if (pt.glow) {
-          const sprite = (pt.rgb === '255,246,207' || pt.rgb === '255,253,244') ? anim.sprites.ivory : anim.sprites.lime;
-          const size = pt.r * 4;
-          ctx.globalAlpha = alpha * 0.8;
-          ctx.drawImage(sprite, pt.x - size / 2, pt.y - size / 2, size, size);
-        } else {
-          ctx.globalAlpha = alpha;
-          ctx.fillStyle = `rgb(${pt.rgb})`;
-          ctx.beginPath();
-          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function scheduleRimLight(startAt, immediate = false) {
-      if (state.role !== 'host' && state.role !== 'client') return;
-      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const container = els.singleCanvasContainer;
-      if (!container) return;
-      const parsed = Number(startAt);
-      if (!Number.isFinite(parsed)) return;
-      if (rimTimeout) clearTimeout(rimTimeout);
-      const baseDelay = immediate ? 0 : (state.role === 'client' ? 800 : 0);
-      const run = () => {
-        const w = container.clientWidth;
-        const h = container.clientHeight;
-        if (!w || !h) return;
-        const elapsed = Math.max(0, Date.now() - parsed);
-        const localElapsed = immediate ? 0 : elapsed - baseDelay;
-        if (localElapsed >= DUST_DURATION) return; // 自分の番が過ぎていたら出さない
-        // 妖精の粉：共有タイムライン上の現在位置から、自分のページの波を始める
-        startFairyDust(state.role, w, h, Math.max(0, localElapsed));
-      };
-      const delay = parsed + baseDelay - Date.now();
-      if (!immediate && delay > 0) rimTimeout = setTimeout(run, delay);
-      else run();
-    }
+    // 接続時の視覚演出（妖精の粉／縁の光）は廃止。接続はステータス文言でのみ伝える。
 
     // ==================== WebRTC (PeerJS) P2P通信 ====================
     const PEER_PREFIX = 'scoresync-stage-v2-';
@@ -3039,10 +3170,6 @@
 
     // 承認が済んだ後に行う、従来どおりの接続後処理（同じ楽譜なら再送省略／違えば全量送信）
     async function proceedWithClientAfterApproval(conn, hello) {
-      // 接続が成立した瞬間：妖精の粉を両端末で同期して一度だけ流す（左ページ→継ぎ目→右ページ）
-      const rimStartAt = Date.now() + 150;
-      try { conn.send({ type: 'SYNC_RIVER', startAt: rimStartAt }); } catch (err) { console.warn('縁の光の同期送信エラー:', err); }
-      scheduleRimLight(rimStartAt);
       if (hello) {
         const sameScore = !!hello.hasPdf && !!hello.scoreKey && !!state.scoreKey && hello.scoreKey === state.scoreKey;
         if (sameScore) {
@@ -3186,13 +3313,6 @@
             updateRemoteBatteryUI(msg.battery);
             break;
 
-          case 'SYNC_RIVER':
-            if (typeof msg.startAt === 'number') {
-              if (state.pdfDoc) scheduleRimLight(msg.startAt);
-              else state.pendingRimStartAt = msg.startAt; // 楽譜が表示されるまで待ってから出す
-            }
-            break;
-
           case 'CLIENT_HELLO': {
             if (role !== 'host') break;
             if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
@@ -3270,10 +3390,6 @@
             }
             setLoading(false);
             showToast('右ページ（子機）の同期が完了しました', 'success');
-            if (state.pendingRimStartAt) {
-              state.pendingRimStartAt = null;
-              scheduleRimLight(Date.now(), true);
-            }
             break;
           }
 
@@ -3439,7 +3555,9 @@
       state.approvedPeers.clear();
       resetZoom();
       setDrawMode(false);
+      exitPerfMode();
       setControlOverlayOpen(false);
+      closeTopLayers();
       setLoading(false);
       state.pdfDoc = null;
       state.role = null;
@@ -3816,6 +3934,7 @@
     // 中央エリアのダブルタップでコントロールオーバーレイを開閉
     let lastCenterTapTime = 0;
     els.tapZoneCenter.addEventListener('click', () => {
+      if (state.perfMode) return;
       if (Date.now() < state.suppressTapUntil) return;
       const now = Date.now();
       if (now - lastCenterTapTime < 360) {
@@ -3855,6 +3974,7 @@
 
     els.canvasViewport.addEventListener('touchstart', (e) => {
       if (e.touches.length >= 2) {
+        if (state.perfMode) { pinchGesture = null; panGesture = null; return; } // 本番モード中はズーム無効
         const pair = getTouchPair(e);
         pinchGesture = {
           startDist: pair.dist,
@@ -3943,6 +4063,22 @@
       if (els.viewerScreen.classList.contains('hidden')) return;
       if (!els.bookmarkModal.classList.contains('hidden')) return;
 
+      // 本番モード中はペダル（ページ送り）だけを受け付ける
+      if (state.perfMode) {
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+          e.preventDefault();
+          nextSpread();
+        } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+          e.preventDefault();
+          prevSpread();
+        }
+        return;
+      }
+
+      // 入力欄にフォーカスがある時はキー操作を横取りしない
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT') return;
+
       if (e.key === 'Escape') {
         e.preventDefault();
         if (!els.thumbnailModal.classList.contains('hidden')) {
@@ -3953,6 +4089,7 @@
         return;
       }
 
+      if (!els.thumbnailModal.classList.contains('hidden')) return;
       if (state.overlayOpen) return;
 
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
@@ -4048,6 +4185,79 @@
         setTimeout(() => { if (ring.parentNode) ring.remove(); }, 1200);
       });
     }
+
+
+    // ==================== DUAL SPREAD：メニュー／接続シート／ドーム操作 ====================
+    const joinSheetEl = document.getElementById('joinSheet');
+    const menuPanelEl = document.getElementById('menuPanel');
+    const openLayer = (el) => { if (el) el.classList.remove('hidden'); };
+    const closeLayer = (el) => { if (el) el.classList.add('hidden'); };
+    function closeTopLayers() { closeLayer(joinSheetEl); closeLayer(menuPanelEl); }
+    document.getElementById('btnOpenMenu').addEventListener('click', () => openLayer(menuPanelEl));
+    document.getElementById('btnCloseMenu').addEventListener('click', () => closeLayer(menuPanelEl));
+    document.getElementById('btnOpenJoin').addEventListener('click', () => openLayer(joinSheetEl));
+    document.getElementById('btnDomeRight').addEventListener('click', () => openLayer(joinSheetEl));
+    document.getElementById('btnCloseJoinSheet').addEventListener('click', () => closeLayer(joinSheetEl));
+    document.getElementById('btnDomeLeft').addEventListener('click', () => { if (els.pdfFileInput) els.pdfFileInput.click(); });
+    [joinSheetEl, menuPanelEl].forEach((layer) => {
+      if (!layer) return;
+      layer.addEventListener('click', (e) => { if (e.target === layer) closeLayer(layer); });
+    });
+    document.getElementById('btnShortcutSample').addEventListener('click', () => {
+      closeLayer(menuPanelEl);
+      els.btnStartSampleHost.click();
+    });
+    document.getElementById('btnShortcutGuide').addEventListener('click', () => {
+      els.btnOpenBooksGuide.click();
+    });
+    document.getElementById('btnShortcutLibrary').addEventListener('click', () => {
+      if (els.recentScoresSection.classList.contains('hidden')) {
+        showToast('保存済みの楽譜はまだありません', 'info');
+      } else {
+        els.recentScoresSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    document.getElementById('btnShortcutInfo').addEventListener('click', () => {
+      document.getElementById('appInfoBlock').classList.toggle('hidden');
+    });
+
+    // ==================== 本番モード ====================
+    let perfHintTimer = null;
+    let perfExitTimer = null;
+    function enterPerfMode() {
+      if (state.perfMode) return;
+      if (state.drawMode) setDrawMode(false);
+      if (isZoomed()) resetZoom();
+      setControlOverlayOpen(false);
+      state.perfMode = true;
+      document.body.classList.add('perf-mode');
+      state.wakeLockWanted = true;
+      acquireWakeLock();
+      els.perfHint.classList.remove('hidden');
+      if (perfHintTimer) clearTimeout(perfHintTimer);
+      perfHintTimer = setTimeout(() => { els.perfHint.classList.add('hidden'); }, 3800);
+    }
+    function exitPerfMode() {
+      if (!state.perfMode) return;
+      state.perfMode = false;
+      document.body.classList.remove('perf-mode');
+      els.perfHint.classList.add('hidden');
+      els.perfExitZone.classList.remove('pressing');
+      if (perfExitTimer) { clearTimeout(perfExitTimer); perfExitTimer = null; }
+    }
+    els.btnPerfMode.addEventListener('click', enterPerfMode);
+    els.perfExitZone.addEventListener('pointerdown', () => {
+      if (!state.perfMode) return;
+      els.perfExitZone.classList.add('pressing');
+      if (perfExitTimer) clearTimeout(perfExitTimer);
+      perfExitTimer = setTimeout(exitPerfMode, 900);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((evName) => {
+      els.perfExitZone.addEventListener(evName, () => {
+        els.perfExitZone.classList.remove('pressing');
+        if (perfExitTimer) { clearTimeout(perfExitTimer); perfExitTimer = null; }
+      });
+    });
 
     // ==================== 起動時初期化 ====================
     window.addEventListener('DOMContentLoaded', async () => {
