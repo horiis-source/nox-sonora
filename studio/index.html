@@ -971,6 +971,16 @@
     .link-recv-row.is-sel{ border-color:rgba(184,245,61,.6); background:rgba(184,245,61,.05); }
     .link-recv-row.is-old{ opacity:.45; cursor:default; }
     .link-recv-row .lr-state{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.08em; color:rgba(200,212,190,.75); flex:0 0 auto; }
+    /* 整える「音を合わせる」：この端末のテイク一覧（タップで選択） */
+    .align-take-row{ display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.028); border:1px solid rgba(255,255,255,.07); font-size:12px; color:rgba(235,240,230,.92); cursor:pointer; font-family:inherit; }
+    .align-take-row.is-sel{ border-color:rgba(184,245,61,.6); background:rgba(184,245,61,.05); }
+    .align-take-row .at-meta{ display:block; font-family:'JetBrains Mono',monospace; font-size:10px; color:rgba(190,200,182,.7); }
+    .align-take-row .at-state{ margin-left:auto; font-family:'JetBrains Mono',monospace; font-size:9.5px; letter-spacing:.08em; color:rgba(200,212,190,.75); flex:0 0 auto; }
+    .align-take-row.is-sel .at-state{ color:#dcf7a8; }
+    /* 波形の出典ラベル（実データかどうかを波形のすぐそばで明示する） */
+    #waveform-source-label{ position:absolute; top:8px; left:8px; z-index:2; padding:3px 9px; border-radius:999px;
+      background:rgba(2,8,20,.62); border:1px solid rgba(140,210,255,.30); color:rgba(220,240,255,.88);
+      font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:.06em; pointer-events:none; }
     .link-peer-row .lp-env{ display:block; font-size:10px; color:rgba(180,192,172,.7); font-family:'JetBrains Mono',monospace; }
     /* カウントインチップ */
     .countin-chip{ align-self:flex-start; margin-top:8px; min-height:36px; padding:6px 13px; border-radius:999px; font-family:inherit; font-size:11.5px; font-weight:600; cursor:pointer;
@@ -2006,7 +2016,7 @@
       <div class="lg:col-span-8 flex flex-col gap-4">
         <div id="align-empty-note" class="glass-panel p-5 flex-col items-center gap-1.5 text-center" style="display:none;">
           <p>まず録る画面で録音してください</p>
-          <p class="text-xs text-[var(--text-muted)]">録音すると、ここで波形を見ながら音を整えられます。下の「音を合わせる」は、ファイルを選ぶだけでも使えます。</p>
+          <p class="text-xs text-[var(--text-muted)]">録音すると、ここで波形を見ながら音を整えられます。下の「音を合わせる」では、この端末に残っているテイクを選ぶだけでも使えます。</p>
         </div>
         <div id="align-main-panel" class="glass-panel p-4 sm:p-5 flex flex-col gap-4">
           <p id="align-decode-note" class="text-xs leading-relaxed m-0" style="display:none;padding:9px 12px;border-radius:12px;background:rgba(255,180,84,.09);border:1px solid rgba(255,180,84,.4);color:#ffe3b3">録音データを確認できませんでした。このテイクは再生・保存できません。もう一度録音してください。</p>
@@ -2053,9 +2063,10 @@
             </div>
           </div>
 
-          <!-- ルミナス波形 Canvas（1台は単一発光波形＋しおりピン、2/3/4台は重ね合わせリボン波形） -->
+          <!-- 波形 Canvas（台数によらず実データのピーク波形だけを描く。実データが無い時は波形を出さない） -->
           <div class="relative rounded-2xl overflow-hidden border border-white/10 bg-[#050912]">
             <canvas id="waveform-canvas" class="fluid-canvas h-[230px] sm:h-[265px]"></canvas>
+            <span id="waveform-source-label">実データなし</span>
           </div>
 
           <!-- 実録音テイクの再生ボックス -->
@@ -2214,10 +2225,18 @@
           <div>
             <h2 class="text-sm sm:text-base font-semibold tracking-wide"><span class="dia">◆</span> 音を合わせる</h2>
             <p class="text-xs text-[var(--text-muted)] mt-0.5">
-別々のiPhoneで録った音声ファイルを選ぶと、タイミングのズレを自動で測って揃え、1つの音にまとめます。測ったズレは、各ファイルの下に ms で表示します。
+この端末にあるテイク（自分で録った音と、リンクで受け取った音）を選ぶと、タイミングのズレを自動で測って揃え、1つの音にまとめます。測ったズレは ms で表示します。端末の外にあるファイルは、下の「ファイルを選ぶ」からも読み込めます。
             </p>
             <p class="advanced-only" style="font-size:11px;line-height:1.6;color:rgba(175,188,168,.8);margin:4px 0 0">
               ファイル名に _L_ / _R_ / _FRONT_ が入っていれば役割を自動で読み取ります。_VIDEO_ のファイルは動画用なのでミックスには入りません。音量の自動調整は各台では行わず、合わせた後のミックスに1回だけ行います。処理はすべて端末の中で行います。
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <div class="text-xs font-semibold tracking-wide">この端末のテイク</div>
+            <div id="align-take-list" class="flex flex-col gap-2"></div>
+            <p id="align-take-empty" class="text-[11px] text-[var(--text-muted)] m-0">この端末にテイクがまだありません。録音するか、リンクで受け取ると、ここに並びます。</p>
+            <button type="button" id="btn-align-takes-combine" class="px-4 py-3 rounded-2xl text-sm font-semibold accent-btn" disabled style="opacity:.45">選んだテイクを合わせる</button>
+            <p id="align-take-hint" class="text-[11px] text-[var(--text-muted)] m-0">合わせたいテイクを2つ以上タップして選んでください。</p>
           </div>
 
           <div class="flex items-center gap-3 flex-wrap">
@@ -2228,7 +2247,7 @@
               ファイルを選ぶ（最大4つ）
             </label>
             <input type="file" id="combine-file-input" accept="audio/*,video/*" multiple class="hidden" />
-            <span id="combine-status" class="text-xs text-[var(--text-muted)]">まだファイルが選ばれていません</span>
+            <span id="combine-status" class="text-xs text-[var(--text-muted)]">まだ何も選ばれていません</span>
           </div>
 
           <div id="combine-list" class="flex flex-col gap-2"></div>
@@ -2858,22 +2877,24 @@
 
       function startWebAudioAudition() {
         try {
-          // 録音済みテイクがある場合は、テストトーンではなく実テイクをトーン適用で再生
-          if (state.recordedBuffer && state.deviceCount === 1) {
+          // 録音済みテイクがある場合は、台数によらずテストトーンではなく実テイクを再生
+          // （1台の時だけ TRIM / WARMTH / PRESENCE を適用し、複数台では録ったままの音を出す）
+          if (state.recordedBuffer) {
+            const isSoloTake = state.deviceCount === 1;
             const AC = window.AudioContext || window.webkitAudioContext;
             if (!audioCtx) audioCtx = newCaptureAudioContext();
             if (audioCtx.state === 'suspended') audioCtx.resume();
             stopWebAudioAudition();
             const t = audioCtx.currentTime;
             const trim = audioCtx.createGain();
-            trim.gain.setValueAtTime(Math.pow(10, state.soloTrimDb / 20), t);
+            trim.gain.setValueAtTime(Math.pow(10, isSoloTake ? state.soloTrimDb / 20 : 0), t);
             const warmth = audioCtx.createBiquadFilter();
             warmth.type = 'lowshelf'; warmth.frequency.setValueAtTime(220, t);
-            warmth.gain.setValueAtTime(state.soloWarmthDb, t);
+            warmth.gain.setValueAtTime(isSoloTake ? state.soloWarmthDb : 0, t);
             const presence = audioCtx.createBiquadFilter();
             presence.type = 'peaking'; presence.frequency.setValueAtTime(3200, t);
             presence.Q.setValueAtTime(0.9, t);
-            presence.gain.setValueAtTime(state.soloPresenceDb, t);
+            presence.gain.setValueAtTime(isSoloTake ? state.soloPresenceDb : 0, t);
             const src = audioCtx.createBufferSource();
             src.buffer = state.recordedBuffer;
             src.connect(trim); trim.connect(warmth); warmth.connect(presence); presence.connect(audioCtx.destination);
@@ -2883,7 +2904,7 @@
             src.start();
             state.isAuditioning = true;
             updateAuditionButtonUI();
-            showToast('録音テイクを再生中（TRIM / WARMTH / PRESENCE 適用）');
+            showToast(isSoloTake ? '録音テイクを再生中（TRIM / WARMTH / PRESENCE 適用）' : '録音テイクを再生中（この台で録った音そのまま）');
             return;
           }
           const AudioContextClass = window.AudioContext || window.webkitAudioContext;
@@ -3036,6 +3057,7 @@
         });
 
         updateAlignEmpty();
+        if (tabName === 'align') renderAlignTakeList();
         resizeCanvases();
         // リンク状態ピル（LIVE SESSION）は録る画面だけに出す
         const lsp = document.getElementById('link-status-pill');
@@ -3490,23 +3512,15 @@
             '<span class="dia">◆</span> 複数台の音';
           document.getElementById('sculpt-subheading').textContent =
             '複数台の音は、下の「音を合わせる」で1つにまとめます。';
-          const auxLegendHtml =
-            state.deviceCount >= 4
-              ? `<span class="flex items-center gap-1.5">
-                  <span class="w-3 h-1.5 rounded-full" style="background-color:#d7e6c8;"></span>
-                  <span class="text-white/80">正面</span>
-                </span>`
-              : '';
           document.getElementById('waveform-legend').innerHTML = `
             <span class="flex items-center gap-1.5">
               <span class="w-3 h-1.5 rounded-full" style="background-color: var(--accent);"></span>
-              <span class="text-white/90">XY-L</span>
+              <span class="text-white/90">実データの波形（この台のテイク／合わせた音）</span>
             </span>
             <span class="flex items-center gap-1.5">
-              <span class="w-3 h-1.5 rounded-full bg-slate-200"></span>
-              <span class="text-white/90">XY-R</span>
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color:#b8f53d;"></span>
+              <span class="text-white/80">しおり</span>
             </span>
-            ${auxLegendHtml}
           `;
 
           const sign = state.delayMs >= 0 ? '+' : '';
@@ -3574,6 +3588,20 @@
 
       window.addEventListener('resize', resizeCanvases);
 
+      // 波形の出典管理：実テイクと結合ミックスのどちらが新しいかを覚え、新しい方を描く
+      // （結合ミックスは combineState とは別にここへ参照を渡し、描画側が結合処理に依存しないようにする）
+      let waveSeqCounter = 0;
+      let waveTakeSeq = 0;
+      let waveMixSeq = 0;
+      let waveMixedBuffer = null;
+      let lastWaveLabel = '';
+      function setWaveLabel(t) {
+        if (t === lastWaveLabel) return;
+        lastWaveLabel = t;
+        const el = document.getElementById('waveform-source-label');
+        if (el) el.textContent = t;
+      }
+
       function drawWaveformCanvas(timeSec) {
         const w = waveCanvas.width;
         const h = waveCanvas.height;
@@ -3594,40 +3622,23 @@
         ctx.lineWidth = 1 * dpr;
         ctx.stroke();
 
-        const drawRibbon = (phaseShiftMs, colorHex, alpha, gainScale, freqBoost) => {
-          const pxShift = phaseShiftMs * 14 * dpr;
-          const step = Math.max(2, Math.round(3 * dpr));
-
-          ctx.beginPath();
-          for (let x = 0; x <= w; x += step) {
-            const nx = x / w;
-            const env = Math.sin(nx * Math.PI) * (0.65 + 0.35 * Math.sin(nx * 14 - timeSec * 2.2));
-            const wave =
-              Math.sin((x + pxShift) * 0.032 - timeSec * 4.5) * 0.65 +
-              Math.sin((x + pxShift) * (0.078 + freqBoost * 0.004) + timeSec * 2.8) * 0.35;
-            const y = midY + wave * env * ampBase * gainScale;
-            if (x === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-
-          ctx.strokeStyle = colorHex;
-          ctx.globalAlpha = alpha;
-          ctx.lineWidth = 2.2 * dpr;
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        };
-
-        if (state.deviceCount === 1 && state.recordedBuffer) {
-          const ch = state.recordedBuffer.getChannelData(0);
+        // 実データのピーク波形（全チャンネルの最大値）。台数によらず、録った音そのものから描く
+        const drawPeakWaveform = (buffer) => {
+          const chans = [];
+          for (let c = 0; c < buffer.numberOfChannels; c++) chans.push(buffer.getChannelData(c));
+          const len = chans[0].length;
           const stepW = Math.max(2, Math.round(3 * dpr));
           ctx.beginPath();
           for (let x = 0; x <= w; x += stepW) {
-            const start = Math.floor((x / w) * ch.length);
-            const end = Math.max(start + 1, Math.floor(((x + stepW) / w) * ch.length));
+            const start = Math.floor((x / w) * len);
+            const end = Math.max(start + 1, Math.floor(((x + stepW) / w) * len));
             let peak = 0;
-            for (let i = start; i < end; i += Math.max(1, Math.floor((end - start) / 24))) {
-              const v = Math.abs(ch[i]);
-              if (v > peak) peak = v;
+            const stride = Math.max(1, Math.floor((end - start) / 24));
+            for (let i = start; i < end; i += stride) {
+              for (let c = 0; c < chans.length; c++) {
+                const v = Math.abs(chans[c][i]);
+                if (v > peak) peak = v;
+              }
             }
             const y1 = midY - peak * ampBase * 1.15;
             const y2 = midY + peak * ampBase * 1.15;
@@ -3648,23 +3659,36 @@
           ctx.stroke();
           ctx.restore();
           ctx.globalAlpha = 1;
-        } else if (state.deviceCount === 1) {
-          const trimScale = Math.pow(10, state.soloTrimDb / 20) * (1 + state.soloWarmthDb * 0.03);
-          drawRibbon(0, state.accentHex, 0.95, Math.max(0.35, Math.min(1.35, trimScale)), state.soloPresenceDb);
+        };
+
+        // 描く実データの決定：自分のテイクと結合ミックスのうち、新しくできた方を優先する。
+        // 実データが無い時は模式波形を描かず、無いことを明示する（実テイクに見せない）
+        let realBuffer = null;
+        let realLabel = '';
+        if (waveMixedBuffer && state.recordedBuffer) {
+          if (waveMixSeq >= waveTakeSeq) { realBuffer = waveMixedBuffer; realLabel = '合わせた音の波形（実データ）'; }
+          else { realBuffer = state.recordedBuffer; realLabel = 'この台のテイクの波形（実データ）'; }
+        } else if (waveMixedBuffer) {
+          realBuffer = waveMixedBuffer; realLabel = '合わせた音の波形（実データ）';
+        } else if (state.recordedBuffer) {
+          realBuffer = state.recordedBuffer;
+          realLabel = state.deviceCount === 1 ? '録った音の波形（実データ）' : 'この台のテイクの波形（実データ）';
+        }
+
+        if (realBuffer) {
+          setWaveLabel(realLabel);
+          drawPeakWaveform(realBuffer);
         } else {
-          const xyActive = !(state.muteXy || state.soloTrack === 'aux');
-          const auxActive = state.deviceCount >= 4 && !(state.muteAux || state.soloTrack === 'xy');
-
-          if (xyActive) {
-            const g = state.xyGain / 100;
-            drawRibbon(0, state.accentHex, 0.92, g, 0);
-            drawRibbon(state.delayMs, '#e2e8f0', 0.78, g, 0);
-          }
-
-          if (auxActive) {
-            const ag = (state.auxGain / 100) * 0.85;
-            drawRibbon(state.delayMs * 0.5 + 0.6, '#d7e6c8', 0.72, ag, 0);
-          }
+          setWaveLabel('実データなし');
+          ctx.save();
+          ctx.font = `${Math.round(12 * dpr)}px 'Noto Sans JP', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.fillStyle = 'rgba(190,215,245,0.55)';
+          ctx.fillText('実データがありません', w / 2, midY - 8 * dpr);
+          ctx.font = `${Math.round(10 * dpr)}px 'Noto Sans JP', sans-serif`;
+          ctx.fillStyle = 'rgba(190,215,245,0.38)';
+          ctx.fillText('録音するか、下でテイクを合わせると波形が出ます', w / 2, midY + 16 * dpr);
+          ctx.restore();
         }
 
         // しおりマーカーの縦ライン＆ピン表示
@@ -4024,6 +4048,7 @@
             ? { buffer: buf, gainDb: 0 }
             : (state.inputGainDb > 0 ? limitOnlyBuffer(decodeCtx, buf) : normalizeBufferPeak(decodeCtx, buf));
           state.recordedBuffer = norm.buffer;
+          waveTakeSeq = ++waveSeqCounter; // 波形は新しいテイク側を優先する
           state.normalizeGainDb = norm.gainDb;
           const wavBlob = encodeWav24(norm.buffer);
           state.recordedBlob = wavBlob;
@@ -5114,6 +5139,8 @@
           await new Promise((r) => setTimeout(r, 30));
           const mixed = await buildMixBuffer(mixItems);
           combineState.mixedBuffer = mixed;
+          waveMixedBuffer = mixed; // 波形は結合ミックス側を優先する
+          waveMixSeq = ++waveSeqCounter;
           if (combineState.mixedUrl) URL.revokeObjectURL(combineState.mixedUrl);
           combineState.mixedUrl = URL.createObjectURL(encodeWav24(mixed));
           const audioEl = document.getElementById('combine-audio');
@@ -5126,6 +5153,7 @@
           setCombineStatus('処理に失敗しました。別のファイルでお試しください');
         } finally {
           combineState.busy = false;
+          updateAlignTakeCombineBtn();
         }
       }
 
@@ -6145,6 +6173,7 @@
         idbStore.put(rec).then((ok) => {
           if (!ok) showToast('このテイクは端末に残せませんでした', 5200);
           renderSavedTakes();
+          renderAlignTakeList();
         });
       }
       // 録音中のチャンクをIndexedDBへ逐次保存する（約2.5秒に1回まで間引く）。
@@ -6265,6 +6294,100 @@
           list.appendChild(row);
         });
       }
+
+      // 整える「音を合わせる」：この端末に保存された音声テイク（自分の録音＋リンクで受け取った分）を
+      // 役割つきで並べ、タップで選ぶだけで結合できるようにする（書き出し→読み込みの往復をなくす）
+      const alignTakeSel = new Set();
+      async function renderAlignTakeList() {
+        const list = document.getElementById('align-take-list');
+        if (!list) return;
+        const recs = (await idbStore.all())
+          .filter((r) => r.kind === 'audio' && r.blob && r.blob.size)
+          .sort((a, b) => (b.date || 0) - (a.date || 0));
+        // 消えたテイクの選択は落とす
+        const alive = new Set(recs.map((r) => r.id));
+        alignTakeSel.forEach((id) => { if (!alive.has(id)) alignTakeSel.delete(id); });
+        const emptyEl = document.getElementById('align-take-empty');
+        if (emptyEl) emptyEl.style.display = recs.length ? 'none' : '';
+        // ファイル名は端末由来の文字列なので、innerHTMLに混ぜず textContent で描画する
+        list.innerHTML = '';
+        recs.forEach((r) => {
+          const role = r.role || parseRoleFromName(r.name);
+          const sel = alignTakeSel.has(r.id);
+          const row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'align-take-row' + (sel ? ' is-sel' : '');
+          row.setAttribute('aria-pressed', sel ? 'true' : 'false');
+          const main = document.createElement('span');
+          main.className = 'min-w-0';
+          main.style.flex = '1';
+          const nm = document.createElement('span');
+          nm.className = 'block truncate font-semibold text-white';
+          nm.textContent = r.name;
+          const meta = document.createElement('span');
+          meta.className = 'at-meta';
+          const d = r.date ? new Date(r.date) : null;
+          meta.textContent = `${((r.size || 0) / 1048576).toFixed(1)} MB${d ? ' · ' + d.toLocaleString('ja-JP') : ''}`;
+          main.appendChild(nm);
+          main.appendChild(meta);
+          row.appendChild(main);
+          if (r.clipped) {
+            const clipBadge = document.createElement('span');
+            clipBadge.className = 'clip-badge';
+            clipBadge.textContent = 'CLIP';
+            row.appendChild(clipBadge);
+          }
+          const badge = document.createElement('span');
+          badge.className = 'text-[10px] font-mono-tech px-2 py-0.5 rounded accent-pill shrink-0';
+          badge.textContent = ROLE_LABEL[role] || role;
+          row.appendChild(badge);
+          const st = document.createElement('span');
+          st.className = 'at-state';
+          st.textContent = sel ? '使う' : '未選択';
+          row.appendChild(st);
+          row.addEventListener('click', () => {
+            if (alignTakeSel.has(r.id)) {
+              alignTakeSel.delete(r.id);
+            } else {
+              if (alignTakeSel.size >= 4) { showToast('合わせられるのは最大4つまでです'); return; }
+              alignTakeSel.add(r.id);
+            }
+            renderAlignTakeList();
+          });
+          list.appendChild(row);
+        });
+        updateAlignTakeCombineBtn();
+      }
+      function updateAlignTakeCombineBtn() {
+        const btn = document.getElementById('btn-align-takes-combine');
+        const hint = document.getElementById('align-take-hint');
+        if (!btn) return;
+        const n = alignTakeSel.size;
+        btn.disabled = n < 2 || combineState.busy;
+        btn.style.opacity = btn.disabled ? '.45' : '';
+        btn.textContent = n ? `選んだテイクを合わせる（${n}つ）` : '選んだテイクを合わせる';
+        if (hint) {
+          hint.textContent = n === 1
+            ? 'あと1つ選ぶと合わせられます。'
+            : n >= 2
+              ? 'ズレは自動で測って揃えます。'
+              : '合わせたいテイクを2つ以上タップして選んでください。';
+        }
+      }
+      (function setupAlignTakeCombine() {
+        const btn = document.getElementById('btn-align-takes-combine');
+        if (!btn) return;
+        btn.addEventListener('click', async () => {
+          if (combineState.busy) return;
+          const recs = (await idbStore.all())
+            .filter((r) => alignTakeSel.has(r.id) && r.kind === 'audio' && r.blob && r.blob.size)
+            .sort((a, b) => (a.date || 0) - (b.date || 0));
+          if (recs.length < 2) { showToast('合わせるにはテイクが2つ以上必要です'); return; }
+          // 保存名には役割（_L_ / _R_ 等）が入っているので、そのまま渡せば役割が読み取られる
+          const files = recs.map((r) => new File([r.blob], r.name, { type: r.blob.type || '' }));
+          processCombineFiles(files);
+        });
+      })();
 
       // テイクを全て消す（確認を挟む。ページ内UIで完結させる）
       (function setupDeleteAllTakes() {
@@ -8093,6 +8216,7 @@
       renderBookmarks();
       renderStudioTakeTitle();
       renderSavedTakes();
+      renderAlignTakeList();
       // 途中で落ちた録音のドラフトが残っていたら知らせる（未完成テイクとして復旧できる）
       idbStore.all().then((recs) => {
         if (recs.some((r) => r.draft)) {
