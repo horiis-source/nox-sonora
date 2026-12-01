@@ -569,13 +569,15 @@
       box-shadow:0 0 10px rgba(165,205,255,.55);
     }
     .ds-dome--left .ds-step{left:12px;top:37px;}
-    /* 左ドームの積み重ねはリムの内側に収める（PDFアイコン右上の折り目がリム外の黒にはみ出さないよう全体を下げる） */
-    .ds-dome--left .ds-dome-hit{padding-top:16px;padding-bottom:92px;}
+    /* 積み重ねはドームの質量の中心へ下げる（主ブロック中心＝0.472H、アイコンはリム線から十分内側）。
+       左右とも hit の上下パディングを等量ずつ振り替えて中心だけを +36px 下へ（内容ボックス高は不変） */
+    .ds-dome--left .ds-dome-hit{padding-top:52px;padding-bottom:56px;}
     .ds-dome--left .ds-file-name{margin-top:5px;}
+    .ds-dome--right .ds-dome-hit{padding-top:36px;padding-bottom:38px;}
     .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}
     .ds-dome--right .ds-step{right:12px;top:37px;background:linear-gradient(135deg,#f3e8ff,#e9d5ff);box-shadow:0 0 10px rgba(221,180,255,.5);}
     .ds-launch{
-      position:absolute;z-index:3;left:50%;bottom:74px;transform:translateX(-50%);
+      position:absolute;z-index:3;left:50%;bottom:36px;transform:translateX(-50%);
       min-height:40px;padding:.5rem .95rem;border-radius:9999px;white-space:nowrap;
       font-size:12px;font-weight:800;letter-spacing:.04em;color:#06121f;
       background:linear-gradient(135deg,#7dd3fc,#a5b4fc);
@@ -616,8 +618,9 @@
     @media (max-height:740px){
       .ds-domes{height:46vh;min-height:336px;margin-top:.5rem;}
       .ds-dome-hit{padding-bottom:59px;}
-      .ds-dome--left .ds-dome-hit{padding-bottom:77px;}
-      .ds-launch{bottom:59px;}
+      .ds-dome--left .ds-dome-hit{padding-top:53px;padding-bottom:40px;}
+      .ds-dome--right .ds-dome-hit{padding-top:37px;padding-bottom:22px;}
+      .ds-launch{bottom:18px;}
       .ds-bottom-row{margin-top:20px;}
     }
     @media (prefers-reduced-motion: reduce){
