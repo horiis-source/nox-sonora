@@ -127,7 +127,7 @@
     }
     .logo-disc{position:relative;overflow:hidden;background:radial-gradient(circle at 35% 30%,#16233f,#0a0f1e 68%) !important;border-color:rgba(182,255,46,.35) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 18px rgba(182,255,46,.12)}
 
-    /* === Score River (案11) === */
+    /* === タイトル === */
     .river-title{
       font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif;
       color:#f5f0df !important;
@@ -139,74 +139,25 @@
       text-align:center;
       white-space:nowrap;
     }
-    .score-river{
-      overflow:hidden;
-      pointer-events:none;
-      z-index:0;
+    /* === 接続時の縁の光（リムライト：左ページ→継ぎ目→右ページ） === */
+    .rim-light{
+      position:absolute;inset:0;width:100%;height:100%;overflow:visible;
+      pointer-events:none;z-index:6;opacity:0;
     }
-    .score-river--setup{position:fixed;inset:0;}
-    .score-river--viewer{position:absolute;inset:0;}
-    .score-river-band{
-      position:absolute;left:0;right:0;top:46%;height:148px;
-      transform:translateY(-50%);
+    .rim-light.is-playing{opacity:1;}
+    .rim-path{
+      fill:none;stroke-linecap:round;
+      stroke-dasharray:30 70;stroke-dashoffset:30;
     }
-    .score-river--viewer .score-river-band{top:50%;}
-    .score-river-track{
-      display:flex;width:max-content;height:148px;align-items:center;
-      animation:scoreRiverFlow 52s linear infinite;
-      will-change:transform;
-    }
-    @keyframes scoreRiverFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-    .score-river-glow-path{
-      position:absolute;left:0;top:0;width:100%;height:148px;
-      opacity:0;will-change:transform,opacity;
-      animation:scoreRiverGlow 6.5s ease-in-out infinite;
-    }
-    @keyframes scoreRiverGlow{
-      0%{transform:translateX(-18%);opacity:0}
-      12%{opacity:.82}
-      88%{opacity:.82}
-      100%{transform:translateX(104%);opacity:0}
-    }
-    .score-river-glow{
-      position:absolute;left:0;top:16px;width:210px;height:112px;border-radius:50%;
-      background:radial-gradient(ellipse at center,rgba(182,255,46,.30) 0%,rgba(182,255,46,.11) 42%,rgba(182,255,46,0) 70%);
-    }
-    .score-river-reflections{
-      position:absolute;left:80px;top:131px;width:76px;height:15px;
-    }
-    .score-river-reflections i{
-      position:absolute;top:0;display:block;width:2px;border-radius:9999px;
-      background:linear-gradient(180deg,rgba(182,255,46,.52),rgba(182,255,46,0));
-    }
-    .score-river-reflections i:nth-child(1){left:4px;height:10px;opacity:.30}
-    .score-river-reflections i:nth-child(2){left:22px;height:14px;opacity:.48}
-    .score-river-reflections i:nth-child(3){left:40px;height:12px;opacity:.38}
-    .score-river-reflections i:nth-child(4){left:58px;height:9px;opacity:.26}
-    .score-river-merge-path{
-      position:absolute;left:0;top:0;width:100%;height:148px;
-      opacity:0;will-change:transform,opacity;
-    }
-    .score-river-merge-path .score-river-glow{
-      background:radial-gradient(ellipse at center,rgba(182,255,46,.46) 0%,rgba(182,255,46,.16) 44%,rgba(182,255,46,0) 72%);
-    }
-    .score-river.is-merging .score-river-merge-path{animation:scoreRiverMerge .85s linear 1;}
-    @keyframes scoreRiverMerge{
-      0%{transform:translateX(-18%);opacity:0}
-      14%{opacity:1}
-      86%{opacity:1}
-      100%{transform:translateX(104%);opacity:0}
-    }
-    #setupScreen.hidden .score-river-track,
-    #setupScreen.hidden .score-river-glow-path,
-    #viewerScreen.hidden .score-river-track,
-    #viewerScreen.hidden .score-river-glow-path{animation-play-state:paused;}
+    .rim-path--glow{stroke:rgba(182,255,46,.32);stroke-width:7;}
+    .rim-path--core{stroke:#c9ff5e;stroke-width:2;}
+    .rim-light.is-playing .rim-path{animation:rimTravel .85s linear forwards;}
+    @keyframes rimTravel{from{stroke-dashoffset:30}to{stroke-dashoffset:-70}}
     #canvasViewport > #singlePageWrapper,
     #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}
     #splitSimWrapper{background:transparent !important;}
     @media (prefers-reduced-motion: reduce){
-      .score-river-track,.score-river-glow-path,.score-river.is-merging .score-river-merge-path{animation:none !important;}
-      .score-river-glow-path{opacity:.35;}
+      .rim-light{display:none;}
     }
 
     /* === 見開きそのものがメニュー（抜本UI） === */
@@ -443,38 +394,19 @@
       .spread-action,.spread-subbtn,.spread-room-input,.spread-page{transition:none;}
     }
 
-    /* 8) 川面の波紋（タップした場所に一度だけ） */
-    .river-ripple{
-      position:absolute;border-radius:50%;pointer-events:none;
+    /* 8) ステージの波紋（タップした場所に一度だけ） */
+    .stage-ripple{
+      position:fixed;z-index:45;border-radius:50%;pointer-events:none;
       border:1.5px solid rgba(182,255,46,.5);
       transform:translate(-50%,-50%) scale(.12);opacity:.85;
-      animation:riverRipple .9s cubic-bezier(.16,1,.3,1) forwards;
+      animation:stageRipple .9s cubic-bezier(.16,1,.3,1) forwards;
       will-change:transform,opacity;
     }
-    @keyframes riverRipple{
+    @keyframes stageRipple{
       to{transform:translate(-50%,-50%) scale(7);opacity:0;}
     }
-    @media (prefers-reduced-motion: reduce){ .river-ripple{display:none;} }
+    @media (prefers-reduced-motion: reduce){ .stage-ripple{display:none;} }
 
-    /* === 実写真の旅（Wikimedia Commons・PD/CC） === */
-    .journey-frame{
-      flex:0 0 auto;width:196px;height:118px;margin:0 14px 0 0;position:relative;
-      border-radius:10px;overflow:hidden;border:1px solid rgba(245,240,223,.20);
-      box-shadow:0 8px 22px rgba(0,0,0,.42);background:#0a0f1e;
-    }
-    .journey-frame img{
-      width:100%;height:100%;object-fit:cover;display:block;
-      filter:grayscale(.85) contrast(1.06) brightness(.8);opacity:.62;
-    }
-    .journey-cap{
-      position:absolute;left:6px;bottom:6px;z-index:1;
-      font-size:9px;font-weight:600;letter-spacing:.22em;color:rgba(245,240,223,.94);
-      background:linear-gradient(90deg,rgba(5,8,16,.58),rgba(5,8,16,0));
-      padding:2px 10px 2px 3px;border-radius:4px;text-shadow:0 1px 5px rgba(0,0,0,.85);
-      font-family:'Inter','Noto Sans JP',sans-serif;white-space:nowrap;
-    }
-    .score-river--viewer .journey-frame{opacity:.55;}
-    .score-river--viewer .journey-frame img{opacity:.42;}
 
     /* === 左スタートの非対称化（基本は左ページから） === */
     .spread-page{position:relative;}
@@ -532,37 +464,18 @@
       .spread-flow-line{animation:none;}
     }
 
-    /* === 9名会議（2026-12-01）没入感・ワクワク感・わかりやすさ === */
-    /* Q1 旅は「本の下の地平」へ（実測：従来の可視率8.2%）。広告バナー化を防ぐ霞フェード付き */
-    .score-river--setup .score-river-band{
-      top:auto;bottom:0;transform:none;
-      -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 38px);
-      -webkit-mask-composite:source-in;
-      mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 38px);
-      mask-composite:intersect;
-      animation:journeyRise 1s cubic-bezier(.16,1,.3,1) .3s both;
-    }
-    @keyframes journeyRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-    .score-river--setup .journey-frame img{opacity:.7;}
-    /* 初回オープン：タイトル→本→地平の順に静かに現れる */
+    /* === 9名会議（2026-12-01）没入感・わかりやすさ === */
+    /* 初回オープン：タイトル→本の順に静かに現れる */
     #setupScreen header{animation:setupFadeIn .7s ease-out both;}
     @keyframes setupFadeIn{from{opacity:0}to{opacity:1}}
     /* 本の接地影が静かに呼吸する（生きている譜面台の気配） */
     .spread-book::after{animation:bookShadowBreath 7s ease-in-out infinite alternate;}
     @keyframes bookShadowBreath{from{opacity:.8;transform:scaleX(.985)}to{opacity:1;transform:scaleX(1.015)}}
-    /* 合流の強化：接続の瞬間、ビューアの川全体にライムの洗いが一度広がる */
-    .score-river--viewer .score-river-band::after{
-      content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2;
-      background:radial-gradient(ellipse 92% 105% at 50% 50%,rgba(182,255,46,.17),rgba(182,255,46,0) 70%);
-    }
-    .score-river.is-merging .score-river-band::after{animation:mergeWash .85s ease-out 1;}
-    @keyframes mergeWash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
     /* わかりやすさ：楽譜が未選択の間だけ、ドロップ枠が「まずここ」を静かに示す */
     .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:dropInvitePulse 2.6s ease-in-out infinite;}
     @keyframes dropInvitePulse{0%,100%{border-color:rgba(38,51,84,.38)}50%{border-color:rgba(101,163,13,.8)}}
     @media (prefers-reduced-motion: reduce){
-      .score-river--setup .score-river-band,#setupScreen header,.spread-book::after,
-      .score-river.is-merging .score-river-band::after,
+      #setupScreen header,.spread-book::after,
       .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:none !important;}
     }
   </style>
@@ -582,14 +495,7 @@
 
   <!-- ==================== 初期セットアップ画面（見開きそのものがメニュー） ==================== -->
   <div id="setupScreen" class="fixed inset-0 z-40 bg-[#050810] overflow-y-auto flex flex-col items-center p-4 sm:p-6"
-    style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(10.5rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
-
-<div id="setupRiver" class="score-river score-river--setup" aria-hidden="true">
-      <div class="score-river-band">
-        <div class="score-river-track"></div>
-        <div class="score-river-glow-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
-      </div>
-    </div>
+    style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(1.25rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
 
     <!-- タイトル -->
     <header class="relative z-10 w-full max-w-4xl flex flex-col items-center pt-1">
@@ -741,17 +647,6 @@
           </p>
         </div>
 
-        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
-          <div class="font-bold text-slate-300 mb-1">背景写真のクレジット</div>
-          <p class="text-[10px] text-slate-500 leading-relaxed">
-            背景に流れる名所の写真は、すべて Wikimedia Commons の実写真（PD / CCライセンス）です。
-            富士山: “Mount Fuji from Lake Sai” CC BY-SA 4.0 ／ 五重塔: “Horyu-ji Kondo and Five-story Pagoda 2022” CC0 ／
-            厳島: “Itsukushima-jinja torii at sunset” CC BY 4.0 ／ ロンドン: “Big Ben at sunset” CC BY-SA 4.0 ／
-            パリ: “Eiffel Tower and Pont Alexandre III at night” CC BY 2.0 ／ ローマ: “Colosseum in Rome, Italy - April 2007” CC BY-SA 2.5 ／
-            ニューヨーク: “Statue of Liberty, NY” CC BY 2.0 ／ シドニー: “Sydney Opera House - Dec 2008” CC BY-SA 3.0 ／
-            アーグラ: “Taj Mahal, Agra, India edit2” CC BY-SA 4.0 ／ ギザ: “All Gizah Pyramids” CC BY-SA 2.0
-          </p>
-        </div>
       </div>
 
       <button id="btnConfirmBooksGuide" type="button" class="mt-5 w-full min-h-[44px] py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-extrabold text-sm transition">
@@ -1047,18 +942,12 @@
 
     <!-- 中央スコア表示エリア（ボタン・バー・余白を排した極限のフルスクリーン表示） -->
     <main id="canvasViewport" class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden touch-pan-y">
-      <div id="viewerRiver" class="score-river score-river--viewer" aria-hidden="true">
-        <div class="score-river-band">
-          <div class="score-river-track"></div>
-          <div class="score-river-glow-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
-          <div class="score-river-merge-path"><div class="score-river-glow"></div><div class="score-river-reflections"><i></i><i></i><i></i><i></i></div></div>
-        </div>
-      </div>
       <!-- 1画面モード用 キャンバス＋書き込みレイヤー -->
       <div id="singlePageWrapper" class="relative flex items-center justify-center w-full h-full">
         <div id="singleCanvasContainer" class="zoom-target relative flex items-center justify-center">
           <canvas id="pdfCanvasSingle" class="block bg-white fullscreen-score-canvas"></canvas>
           <canvas id="drawCanvasSingle" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+          <svg id="rimLight" class="rim-light" aria-hidden="true"><path id="rimPathGlow" class="rim-path rim-path--glow" pathLength="100" d=""/><path id="rimPathCore" class="rim-path rim-path--core" pathLength="100" d=""/></svg>
           <div id="blankPageNotice" class="hidden absolute inset-0 flex flex-col items-center justify-center text-slate-600 pointer-events-none bg-[#04060d]">
             <span class="text-sm font-semibold tracking-widest uppercase">Blank / Cover Reverse</span>
             <span class="text-xs mt-1">表紙の裏（白紙ページ）</span>
@@ -1177,6 +1066,7 @@
       lowBatteryToastRemoteShown: false,
 
       approvedPeers: new Set(),
+      pendingRimStartAt: null,
       pendingApproval: null,
       clientToken: null,
       joinDenied: false,
@@ -1193,8 +1083,6 @@
     const els = {
       setupScreen: document.getElementById('setupScreen'),
       viewerScreen: document.getElementById('viewerScreen'),
-      setupRiver: document.getElementById('setupRiver'),
-      viewerRiver: document.getElementById('viewerRiver'),
       dropZoneOverlay: document.getElementById('dropZoneOverlay'),
       pdfDropLabel: document.getElementById('pdfDropLabel'),
       pdfFileInput: document.getElementById('pdfFileInput'),
@@ -2576,78 +2464,50 @@
     }
 
 
-    // ==================== Score River（案11：世界の名所を巡る旅・実写真） ====================
-    // 写真は全て Wikimedia Commons の実写真（PD / CC）。ファイル名とライセンスは title に明記。
-    const JOURNEY_SCENES = [
-      { cap: '富士山', file: 'Mount%20Fuji%20from%20Lake%20Sai.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6b/Mount_Fuji_from_Lake_Sai.jpg/960px-Mount_Fuji_from_Lake_Sai.jpg', credit: 'Mount Fuji from Lake Sai — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: '五重塔', file: 'Horyu-ji%20Kondo%20and%20Five-story%20Pagoda%202022.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg/960px-Horyu-ji_Kondo_and_Five-story_Pagoda_2022.jpg', credit: 'Horyu-ji Kondo and Five-story Pagoda 2022 — CC0, Wikimedia Commons' },
-      { cap: '厳島', file: 'Itsukushima-jinja%20torii%20at%20sunset%2C%20Miyajima%2C%20Japan%2C%2020240816%201812%204144.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg/960px-Itsukushima-jinja_torii_at_sunset,_Miyajima,_Japan,_20240816_1812_4144.jpg', credit: 'Itsukushima-jinja torii at sunset — CC BY 4.0, Wikimedia Commons' },
-      { cap: 'ロンドン', file: 'Big%20Ben%20at%20sunset%20-%202014-10-27%2017-30.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg/960px-Big_Ben_at_sunset_-_2014-10-27_17-30.jpg', credit: 'Big Ben at sunset — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: 'パリ', file: 'Eiffel%20Tower%20and%20Pont%20Alexandre%20III%20at%20night.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg/960px-Eiffel_Tower_and_Pont_Alexandre_III_at_night.jpg', credit: 'Eiffel Tower and Pont Alexandre III at night — CC BY 2.0, Wikimedia Commons' },
-      { cap: 'ローマ', file: 'Colosseum%20in%20Rome%2C%20Italy%20-%20April%202007.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Colosseum_in_Rome,_Italy_-_April_2007.jpg/960px-Colosseum_in_Rome,_Italy_-_April_2007.jpg', credit: 'Colosseum in Rome, April 2007 — CC BY-SA 2.5, Wikimedia Commons' },
-      { cap: 'ニューヨーク', file: 'Statue%20of%20Liberty%2C%20NY.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d3/Statue_of_Liberty,_NY.jpg/960px-Statue_of_Liberty,_NY.jpg', credit: 'Statue of Liberty, NY — CC BY 2.0, Wikimedia Commons' },
-      { cap: 'シドニー', file: 'Sydney%20Opera%20House%20-%20Dec%202008.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Sydney_Opera_House_-_Dec_2008.jpg/960px-Sydney_Opera_House_-_Dec_2008.jpg', credit: 'Sydney Opera House, Dec 2008 — CC BY-SA 3.0, Wikimedia Commons' },
-      { cap: 'アーグラ', file: 'Taj%20Mahal%2C%20Agra%2C%20India%20edit2.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Taj_Mahal,_Agra,_India_edit2.jpg/960px-Taj_Mahal,_Agra,_India_edit2.jpg', credit: 'Taj Mahal, Agra, India — CC BY-SA 4.0, Wikimedia Commons' },
-      { cap: 'ギザ', file: 'All%20Gizah%20Pyramids.jpg', thumb: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/960px-All_Gizah_Pyramids.jpg', credit: 'All Gizah Pyramids — CC BY-SA 2.0, Wikimedia Commons' }
-    ];
+    // ==================== 接続時の縁の光（リムライト） ====================
+    // つながった瞬間に一度だけ、ライムの光が左ページの縁をなぞり、継ぎ目を渡って右ページの縁をなぞる。
+    // 親機が startAt を子機へ送って両端末のタイミングを揃える（親機＝左ページが先、子機＝右ページが続く）。
+    let rimTimer = null;
+    let rimTimeout = null;
 
-    function buildJourneySet(loadingMode) {
-      return JOURNEY_SCENES.map((scene) => {
-        return `<figure class="journey-frame"><img src="${scene.thumb}" alt="${scene.cap}" title="${scene.credit}" loading="${loadingMode}" decoding="async" onerror="this.closest('.journey-frame').style.display='none'"><figcaption class="journey-cap">${scene.cap}</figcaption></figure>`;
-      }).join('');
-    }
-
-    function buildScoreRivers() {
-      // セットアップ側は先読み、ビューア側は遅延読み込みにして初期表示を軽くする
-      const setupSet = buildJourneySet('eager');
-      const viewerSet = buildJourneySet('lazy');
-      document.querySelectorAll('#setupRiver .score-river-track').forEach((track) => {
-        track.innerHTML = setupSet + setupSet;
-      });
-      document.querySelectorAll('#viewerRiver .score-river-track').forEach((track) => {
-        track.innerHTML = viewerSet + viewerSet;
-      });
-    }
-
-    let riverMergeTimer = null;
-    let riverMergeTimeout = null;
-
-    function applyRiverPhase(root, startAt) {
-      if (!root) return;
-      const elapsed = Math.max(0, Date.now() - startAt);
-      root.querySelectorAll('.score-river-track').forEach((track) => {
-        track.style.animation = 'none';
-        void track.offsetWidth;
-        track.style.animation = '';
-        track.style.animationDelay = `${-((elapsed % 52000) / 1000)}s`;
-      });
-    }
-
-    function scheduleRiverMerge(startAt) {
-      if (!els.viewerRiver) return;
+    function scheduleRimLight(startAt, immediate = false) {
+      if (state.role !== 'host' && state.role !== 'client') return;
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const svg = document.getElementById('rimLight');
+      const container = els.singleCanvasContainer;
+      if (!svg || !container) return;
       const parsed = Number(startAt);
       if (!Number.isFinite(parsed)) return;
-      if (riverMergeTimeout) clearTimeout(riverMergeTimeout);
+      if (rimTimeout) clearTimeout(rimTimeout);
+      const baseDelay = immediate ? 0 : (state.role === 'client' ? 800 : 0);
       const run = () => {
-        applyRiverPhase(els.viewerRiver, parsed);
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
         const elapsed = Math.max(0, Date.now() - parsed);
-        const mergePath = els.viewerRiver.querySelector('.score-river-merge-path');
-        if (mergePath) mergePath.style.animationDelay = elapsed > 0 && elapsed < 850 ? `${-(elapsed / 1000)}s` : '0s';
-        els.viewerRiver.classList.remove('is-merging');
-        void els.viewerRiver.offsetWidth;
-        els.viewerRiver.classList.add('is-merging');
-        if (riverMergeTimer) clearTimeout(riverMergeTimer);
-        riverMergeTimer = setTimeout(() => {
-          els.viewerRiver.classList.remove('is-merging');
-          if (mergePath) mergePath.style.animationDelay = '0s';
-        }, Math.max(60, 850 - elapsed));
+        const localElapsed = immediate ? 0 : elapsed - baseDelay;
+        if (localElapsed >= 850) return; // 自分の番が過ぎていたら出さない
+        const o = 5;
+        const d = state.role === 'host'
+          ? `M ${w + o} ${h / 2} L ${w + o} ${-o} L ${-o} ${-o} L ${-o} ${h + o} L ${w + o} ${h + o} L ${w + o} ${h / 2}`
+          : `M ${-o} ${h / 2} L ${-o} ${h + o} L ${w + o} ${h + o} L ${w + o} ${-o} L ${-o} ${-o} L ${-o} ${h / 2}`;
+        svg.querySelectorAll('.rim-path').forEach((p) => {
+          p.setAttribute('d', d);
+          p.style.animationDelay = localElapsed > 0 ? `${-(localElapsed / 1000)}s` : '0s';
+        });
+        svg.classList.remove('is-playing');
+        void svg.getBoundingClientRect();
+        svg.classList.add('is-playing');
+        if (rimTimer) clearTimeout(rimTimer);
+        rimTimer = setTimeout(() => {
+          svg.classList.remove('is-playing');
+          svg.querySelectorAll('.rim-path').forEach((p) => { p.style.animationDelay = '0s'; });
+        }, Math.max(60, 900 - localElapsed));
       };
-      const delay = parsed - Date.now();
-      if (delay > 0) riverMergeTimeout = setTimeout(run, delay);
+      const delay = parsed + baseDelay - Date.now();
+      if (!immediate && delay > 0) rimTimeout = setTimeout(run, delay);
       else run();
     }
-
-    buildScoreRivers();
 
     // ==================== WebRTC (PeerJS) P2P通信 ====================
     const PEER_PREFIX = 'scoresync-stage-v2-';
@@ -2976,6 +2836,10 @@
 
     // 承認が済んだ後に行う、従来どおりの接続後処理（同じ楽譜なら再送省略／違えば全量送信）
     async function proceedWithClientAfterApproval(conn, hello) {
+      // 接続が成立した瞬間：縁の光を両端末で同期して一度だけ流す（左ページ→継ぎ目→右ページ）
+      const rimStartAt = Date.now() + 150;
+      try { conn.send({ type: 'SYNC_RIVER', startAt: rimStartAt }); } catch (err) { console.warn('縁の光の同期送信エラー:', err); }
+      scheduleRimLight(rimStartAt);
       if (hello) {
         const sameScore = !!hello.hasPdf && !!hello.scoreKey && !!state.scoreKey && hello.scoreKey === state.scoreKey;
         if (sameScore) {
@@ -3070,12 +2934,6 @@
         }
         startPingMonitor();
 
-        if (role === 'host') {
-          const riverStartAt = Date.now();
-          try { conn.send({ type: 'SYNC_RIVER', startAt: riverStartAt }); } catch (err) { console.warn('Score River同期送信エラー:', err); }
-          scheduleRiverMerge(riverStartAt);
-        }
-
         if (state.localBattery) {
           sendPeerMessage({ type: 'BATTERY_STATUS', battery: state.localBattery });
         }
@@ -3126,7 +2984,10 @@
             break;
 
           case 'SYNC_RIVER':
-            if (typeof msg.startAt === 'number') scheduleRiverMerge(msg.startAt);
+            if (typeof msg.startAt === 'number') {
+              if (state.pdfDoc) scheduleRimLight(msg.startAt);
+              else state.pendingRimStartAt = msg.startAt; // 楽譜が表示されるまで待ってから出す
+            }
             break;
 
           case 'CLIENT_HELLO': {
@@ -3206,6 +3067,10 @@
             }
             setLoading(false);
             showToast('右ページ（子機）の同期が完了しました', 'success');
+            if (state.pendingRimStartAt) {
+              state.pendingRimStartAt = null;
+              scheduleRimLight(Date.now(), true);
+            }
             break;
           }
 
@@ -3962,23 +3827,20 @@
       }
     });
 
-        // 川面の波紋：ステージの余白をタップした時だけ、装飾レイヤーに一度広がる
+    // ステージの波紋：余白をタップした時だけ、その場所に一度広がる
     els.spreadStage = document.getElementById('spreadStage');
-    if (els.spreadStage && els.setupRiver) {
+    if (els.spreadStage && els.setupScreen) {
       els.spreadStage.addEventListener('click', (e) => {
         if (els.setupScreen.classList.contains('hidden')) return;
         if (e.target.closest('button, input, label, a, section')) return;
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        const band = els.setupRiver.querySelector('.score-river-band');
-        if (!band) return;
-        const br = band.getBoundingClientRect();
         const ring = document.createElement('span');
-        ring.className = 'river-ripple';
+        ring.className = 'stage-ripple';
         ring.style.width = '16px';
         ring.style.height = '16px';
-        ring.style.left = `${e.clientX - br.left}px`;
-        ring.style.top = `${e.clientY - br.top}px`;
-        band.appendChild(ring);
+        ring.style.left = `${e.clientX}px`;
+        ring.style.top = `${e.clientY}px`;
+        document.body.appendChild(ring);
         ring.addEventListener('animationend', () => ring.remove());
         setTimeout(() => { if (ring.parentNode) ring.remove(); }, 1200);
       });
