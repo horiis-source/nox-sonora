@@ -1215,7 +1215,18 @@ var THEMES=[
  {id:'castle',en:'CASTLE VIOLET',jp:'キャッスルバイオレット',c:'#a9bcff'},
  {id:'yumekawa',en:'YUMEKAWA PURPLE',jp:'ゆめかわパープル',c:'#7c53c9'},
  {id:'jirai',en:'JIRAI PINK',jp:'地雷ピンク',c:'#ff5c8a'},
- {id:'mono',en:'MONO GRAY',jp:'モノグレー',c:'#3a3f46'}];
+ {id:'mono',en:'MONO GRAY',jp:'モノグレー',c:'#3a3f46'},
+ {id:'usagi',en:'USAGI PINK',jp:'うさぎピンク',c:'#ff8fab'},
+ {id:'moon',en:'MOONLIGHT',jp:'ムーンライト',c:'#b9ccff'},
+ {id:'oshiro',en:'OSHIRO VIOLET',jp:'おしろバイオレット',c:'#b18cff'},
+ {id:'street',en:'STREET PINK',jp:'ストリートピンク',c:'#ff2e7e'},
+ {id:'gakkou',en:'GAKKOU BLUE',jp:'がっこうブルー',c:'#3f9be0'},
+ {id:'gal',en:'GAL PINK',jp:'ギャルピンク',c:'#ff2f92'},
+ {id:'rock',en:'ROCK PINK',jp:'ロックピンク',c:'#ff5da2'},
+ {id:'unicorn',en:'UNICORN VIOLET',jp:'ユニコーンバイオレット',c:'#a678e8'},
+ {id:'block',en:'BLOCK BLUE',jp:'ブロックブルー',c:'#2f7de1'},
+ {id:'game',en:'GAME GREEN',jp:'ゲームグリーン',c:'#4cb050'},
+ {id:'uchuu',en:'UCHUU BLUE',jp:'うちゅうブルー',c:'#a8c8ff'}];
 var THEME_ID='lime';try{THEME_ID=localStorage.getItem('noxsonora_theme')||'lime'}catch(e){}
 function THEME(){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===THEME_ID)return THEMES[i];return THEMES[0]}
 function thRGB(hex){var n=parseInt(hex.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
@@ -1312,7 +1323,18 @@ var BASES=[
  {id:'castle',en:'CASTLE',jp:'キャッスル',c:'#3a3f7e',mode:'scene',img:'bg_castle.webp',gx:1},
  {id:'yumekawa',en:'YUMEKAWA',jp:'ゆめかわ',c:'#cdbcf0',mode:'scene',img:'bg_yumekawa.webp',gx:1},
  {id:'jirai',en:'JIRAI',jp:'地雷',c:'#2a1420',mode:'scene',img:'bg_jirai.webp',gx:1},
- {id:'mono',en:'MONO',jp:'モノトーン',c:'#e8e8ea',mode:'scene',img:'bg_mono.webp',gx:1}];
+ {id:'mono',en:'MONO',jp:'モノトーン',c:'#e8e8ea',mode:'scene',img:'bg_mono.webp',gx:1},
+ {id:'usagi',en:'USAGI',jp:'うさぎ',c:'#f9cdd9',mode:'scene',img:'bg_usagi.webp',gx:1},
+ {id:'londonnight',en:'LONDON NIGHT',jp:'ロンドン',c:'#1d2f5e',mode:'scene',img:'bg_londonnight.webp',gx:1},
+ {id:'oshiro',en:'PASTEL CASTLE',jp:'おしろ',c:'#cdbcf0',mode:'scene',img:'bg_oshiro.webp',gx:1},
+ {id:'street',en:'STREET POP',jp:'ストリート',c:'#d92662',mode:'scene',img:'bg_street.webp',gx:1},
+ {id:'gakkou',en:'SCHOOL',jp:'がっこう',c:'#8ec9ee',mode:'scene',img:'bg_gakkou.webp',gx:1},
+ {id:'gal',en:'GAL PINK',jp:'ギャル',c:'#a1124e',mode:'scene',img:'bg_gal.webp',gx:1},
+ {id:'rock',en:'ROCK LEOPARD',jp:'ロック',c:'#2a1420',mode:'scene',img:'bg_rock.webp',gx:1},
+ {id:'unicorn',en:'UNICORN',jp:'ユニコーン',c:'#d9c8f5',mode:'scene',img:'bg_unicorn.webp',gx:1},
+ {id:'block',en:'TOY BLOCKS',jp:'ブロック',c:'#2f7de1',mode:'scene',img:'bg_block.webp',gx:1},
+ {id:'game',en:'PIXEL GAME',jp:'ゲーム',c:'#7ec850',mode:'scene',img:'bg_game.webp',gx:1},
+ {id:'uchuu',en:'SPACE',jp:'うちゅう',c:'#101d42',mode:'scene',img:'bg_uchuu.webp',gx:1}];
 var BASE_ID='navy';try{BASE_ID=localStorage.getItem('noxsonora_base')||'navy'}catch(e){}
 function BASE(){for(var i=0;i<BASES.length;i++)if(BASES[i].id===BASE_ID)return BASES[i];return BASES[0]}
 function ISLT(){return document.documentElement.getAttribute('data-lt')==='1'}
@@ -1635,7 +1657,8 @@ function luxEnsure(){if(LUXDEC||typeof ac==='undefined'||!ac||!ac.decodeAudioDat
 function qLux(t,bn){var n=(bn%10)+1,b=LUXB[n];if(!b)return false;var s=ac.createBufferSource();s.buffer=b;s.connect(clkIn());s.start(Math.max(ac.currentTime,t-0.03));if(t+LUXD[n-1]>LUXUNTIL)LUXUNTIL=t+LUXD[n-1];return true}
 function qMech(t,kind){const acc=kind=='acc',sub=kind=='sub';const pk=acc?.95:sub?.45:.8;const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=acc?2900:sub?2400:2600;nf.Q.value=1.1;const ng=ac.createGain();ng.gain.setValueAtTime(pk,t);ng.gain.exponentialRampToValueAtTime(.001,t+.045);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.06);const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(acc?1250:1050,t);o.frequency.exponentialRampToValueAtTime(acc?780:660,t+.05);const og=ac.createGain();og.gain.setValueAtTime(pk*.55,t);og.gain.exponentialRampToValueAtTime(.001,t+.075);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+.09)}
 function qCajon(t,kind){const acc=kind=='acc',sub=kind=='sub';const pk=acc?1:sub?.4:.75;if(acc){const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(52,t+.10);const og=ac.createGain();og.gain.setValueAtTime(pk,t);og.gain.exponentialRampToValueAtTime(.001,t+.16);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+.18);const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='lowpass';nf.frequency.value=900;const ng=ac.createGain();ng.gain.setValueAtTime(pk*.35,t);ng.gain.exponentialRampToValueAtTime(.001,t+.05);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.06)}else{const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=sub?1500:1750;nf.Q.value=.9;const ng=ac.createGain();ng.gain.setValueAtTime(pk,t);ng.gain.exponentialRampToValueAtTime(.001,t+.06);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.08);const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(320,t);o.frequency.exponentialRampToValueAtTime(180,t+.04);const og=ac.createGain();og.gain.setValueAtTime(pk*.4,t);og.gain.exponentialRampToValueAtTime(.001,t+.06);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+.08)}}
-function qClick(t,kind,bn){CLKT.push(t);if(CLKT.length>24)CLKT.splice(0,CLKT.length-24);if(typeof micOn!=='undefined'&&micOn&&typeof micGate!=='undefined'&&micGate){try{var _gg=micGate.gain;_gg.setValueAtTime(1,t-0.006);_gg.linearRampToValueAtTime(0.05,t+0.004);var _de=0.065,_db=0.10;if(MSOUND=='luxun'&&kind!='sub'&&typeof bn==='number'){var _ld=LUXD[(bn%10)];_de=_ld-0.05;_db=_ld+0.06}_gg.setValueAtTime(0.05,t+_de);_gg.linearRampToValueAtTime(1,t+_db)}catch(e){}}if(MSOUND=='mech'){qMech(t,kind);return}if(MSOUND=='cajon'){qCajon(t,kind);return}if(MSOUND=='luxun'){luxEnsure();if(kind!='sub'&&typeof bn==='number'&&qLux(t,bn))return}const acc=kind=='acc',sub=kind=='sub';const f0=acc?3200:sub?2800:3000,pk=acc?.92:sub?.5:.8,dur=acc?.08:sub?.055:.07;const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=acc?5400:sub?4700:5100;nf.Q.value=.8;const ng=ac.createGain();ng.gain.setValueAtTime(pk*.85,t);ng.gain.exponentialRampToValueAtTime(.001,t+.005);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.012);const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0*1.4,t);o.frequency.exponentialRampToValueAtTime(f0,t+.006);const og=ac.createGain();og.gain.setValueAtTime(pk,t);og.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+dur+.02);const p2=ac.createOscillator();p2.type='sine';p2.frequency.setValueAtTime(f0*2.76*1.3,t);p2.frequency.exponentialRampToValueAtTime(f0*2.76,t+.005);const g2=ac.createGain();g2.gain.setValueAtTime(pk*.126,t);g2.gain.exponentialRampToValueAtTime(.001,t+.03);p2.connect(g2);g2.connect(clkIn());p2.start(t);p2.stop(t+.05)}
+function qCute(t,kind){const acc=kind=='acc',sub=kind=='sub';const f=acc?1318.5:sub?987.77:1174.66;const pk=acc?.85:sub?.42:.68;const dur=acc?.30:sub?.16:.24;const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f*1.01,t);o.frequency.exponentialRampToValueAtTime(f,t+.012);const og=ac.createGain();og.gain.setValueAtTime(0,t);og.gain.linearRampToValueAtTime(pk,t+.004);og.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+dur+.05);const p=ac.createOscillator();p.type='sine';p.frequency.setValueAtTime(f*4,t);const pg=ac.createGain();pg.gain.setValueAtTime(pk*.22,t);pg.gain.exponentialRampToValueAtTime(.001,t+.055);p.connect(pg);pg.connect(clkIn());p.start(t);p.stop(t+.08);const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='lowpass';nf.frequency.value=1400;const ng=ac.createGain();ng.gain.setValueAtTime(pk*.18,t);ng.gain.exponentialRampToValueAtTime(.001,t+.02);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.03)}
+function qClick(t,kind,bn){CLKT.push(t);if(CLKT.length>24)CLKT.splice(0,CLKT.length-24);var _ks=(typeof window!=='undefined'&&window.__kidsSound&&window.__kidsSound());if(typeof micOn!=='undefined'&&micOn&&typeof micGate!=='undefined'&&micGate){try{var _gg=micGate.gain;_gg.setValueAtTime(1,t-0.006);_gg.linearRampToValueAtTime(0.05,t+0.004);var _de=0.065,_db=0.10;if(!_ks&&MSOUND=='luxun'&&kind!='sub'&&typeof bn==='number'){var _ld=LUXD[(bn%10)];_de=_ld-0.05;_db=_ld+0.06}_gg.setValueAtTime(0.05,t+_de);_gg.linearRampToValueAtTime(1,t+_db)}catch(e){}}if(_ks){qCute(t,kind);return}if(MSOUND=='mech'){qMech(t,kind);return}if(MSOUND=='cajon'){qCajon(t,kind);return}if(MSOUND=='luxun'){luxEnsure();if(kind!='sub'&&typeof bn==='number'&&qLux(t,bn))return}const acc=kind=='acc',sub=kind=='sub';const f0=acc?3200:sub?2800:3000,pk=acc?.92:sub?.5:.8,dur=acc?.08:sub?.055:.07;const ns=ac.createBufferSource();ns.buffer=nzBuf();const nf=ac.createBiquadFilter();nf.type='bandpass';nf.frequency.value=acc?5400:sub?4700:5100;nf.Q.value=.8;const ng=ac.createGain();ng.gain.setValueAtTime(pk*.85,t);ng.gain.exponentialRampToValueAtTime(.001,t+.005);ns.connect(nf);nf.connect(ng);ng.connect(clkIn());ns.start(t);ns.stop(t+.012);const o=ac.createOscillator();o.type='sine';o.frequency.setValueAtTime(f0*1.4,t);o.frequency.exponentialRampToValueAtTime(f0,t+.006);const og=ac.createGain();og.gain.setValueAtTime(pk,t);og.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(og);og.connect(clkIn());o.start(t);o.stop(t+dur+.02);const p2=ac.createOscillator();p2.type='sine';p2.frequency.setValueAtTime(f0*2.76*1.3,t);p2.frequency.exponentialRampToValueAtTime(f0*2.76,t+.005);const g2=ac.createGain();g2.gain.setValueAtTime(pk*.126,t);g2.gain.exponentialRampToValueAtTime(.001,t+.03);p2.connect(g2);g2.connect(clkIn());p2.start(t);p2.stop(t+.05)}
 function mClick(beat,t,bar,kind){qClick(t,kind,beat);if(kind=='sub')return;const ms=Math.max(0,(t-ac.currentTime)*1000);setTimeout(()=>{if(!M.on)return;if(M.mode=='pattern'){$$('#pgrid .pcell').forEach((e,i)=>e.classList.toggle('cur',i==bar));if(bar!==lastBar){lastBar=bar;mDots(PAT[bar])}}$$('#mdots i').forEach((e,i)=>e.classList.toggle('on',i==beat));const p=$('#mpulse');if(p){p.classList.remove('hit');void p.offsetWidth;p.classList.add('hit')}},ms)}
 const SUBD={'1':[0],'2':[0,.5],'3':[0,1/3,2/3],'4':[0,.25,.5,.75],'dot':[0,.75]};
 function mSched(){if(M.stopAfter)return;while(M.nextT<ac.currentTime+0.12){const bn=mBeatsNow(),spb=60/M.bpm;SUBD[M.sub].forEach(o=>mClick(M.cur,M.nextT+o*spb,M.bar,o==0?(M.cur==0?'acc':'main'):'sub'));M.nextT+=spb;M.cur++;if(M.cur>=bn){M.cur=0;if(M.mode=='pattern'){if(M.bar==15&&!M.loop){M.stopAfter=M.nextT;break}M.bar=(M.bar+1)%16}}}}
@@ -2143,7 +2166,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 03:30';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 04:15';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -14451,38 +14474,50 @@ function themeById(id){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===id)retu
 function baseById(id){for(var i=0;i<BASES.length;i++)if(BASES[i].id===id)return BASES[i];return null}
 var PRESETS=[
  {id:'noxnight',en:'NOX NIGHT',jp:'ノックスナイト',th:'lime',bs:'navy'},
+ {id:'midnight',en:'MIDNIGHT',jp:'ミッドナイト',th:'violet',bs:'midnight'},
+ {id:'w-starrynight',en:'STARRY NIGHT',jp:'星月夜',th:'gold',bs:'starrynight'},
+ {id:'w-londonnight',en:'LONDON NIGHT',jp:'ロンドン',th:'moon',bs:'londonnight'},
+ {id:'w-uchuu',en:'SPACE',jp:'うちゅう',th:'uchuu',bs:'uchuu'},
+ {id:'w-umi',en:'UMI',jp:'うみ',th:'umi',bs:'umi'},
  {id:'santorini',en:'SANTORINI',jp:'サントリーニ',th:'dblue',bs:'santorini'},
  {id:'iceland',en:'ICELAND ICE',jp:'アイスランドアイス',th:'mint',bs:'iceland'},
+ {id:'skeleton',en:'SKELETON',jp:'スケルトン',th:'dblue',bs:'glass'},
+ {id:'w-sora',en:'SORA',jp:'そら',th:'skyblue',bs:'sora'},
+ {id:'w-gakkou',en:'SCHOOL',jp:'がっこう',th:'gakkou',bs:'gakkou'},
+ {id:'w-ribbon',en:'RIBBON',jp:'リボン',th:'ribbon',bs:'ribbon'},
+ {id:'w-castle',en:'CASTLE',jp:'キャッスル',th:'castle',bs:'castle'},
+ {id:'w-lavender',en:'LAVENDER',jp:'ラベンダー',th:'lavender',bs:'lavsky'},
+ {id:'w-oshiro',en:'PASTEL CASTLE',jp:'おしろ',th:'oshiro',bs:'oshiro'},
+ {id:'w-yumekawa',en:'YUMEKAWA',jp:'ゆめかわ',th:'yumekawa',bs:'yumekawa'},
+ {id:'sunset',en:'SUNSET',jp:'サンセット',th:'sunset',bs:'navy'},
  {id:'desert',en:'DESERT DUSK',jp:'デザートダスク',th:'sunset',bs:'desert'},
  {id:'seaside',en:'SEASIDE DUSK',jp:'シーサイドダスク',th:'pink',bs:'seaside'},
  {id:'sakura',en:'SAKURA MILK',jp:'サクラミルク',th:'rose',bs:'sakura'},
- {id:'mintmilk',en:'MINT MILK',jp:'ミントミルク',th:'sage',bs:'mint'},
- {id:'luxun',en:'LUXUN CREAM',jp:'ルクスンクリーム',th:'lime',bs:'cream'},
- {id:'midnight',en:'MIDNIGHT',jp:'ミッドナイト',th:'violet',bs:'midnight'},
- {id:'sunset',en:'SUNSET',jp:'サンセット',th:'sunset',bs:'navy'},
- {id:'seoul',en:'SEOUL PINK',jp:'ソウルピンク',th:'seoul',bs:'midnight'},
- {id:'skeleton',en:'SKELETON',jp:'スケルトン',th:'dblue',bs:'glass'},
- {id:'w-pastelpop',en:'PASTEL POP',jp:'パステルポップ',th:'pastel',bs:'pastelpop'},
- {id:'w-vividflower',en:'VIVID FLOWER',jp:'ヴィヴィッドフラワー',th:'flower',bs:'vividflower'},
- {id:'w-surreal',en:'SURREAL',jp:'シュルレアル',th:'gold',bs:'surreal'},
- {id:'w-poppy',en:'POPPY',jp:'ポピー',th:'poppyred',bs:'poppy'},
- {id:'w-neonflower',en:'NEON FLOWER',jp:'ネオンフラワー',th:'neoncy',bs:'neonflower'},
- {id:'w-stonegarden',en:'STONE GARDEN',jp:'石庭',th:'beige',bs:'stonegarden'},
- {id:'w-abstract',en:'ABSTRACT',jp:'抽象',th:'gold',bs:'abstract'},
- {id:'w-starrynight',en:'STARRY NIGHT',jp:'星月夜',th:'gold',bs:'starrynight'},
- {id:'w-london',en:'LONDON SEEK',jp:'ロンドン探し絵',th:'gold',bs:'london'},
- {id:'w-princess',en:'PRINCESS',jp:'プリンセス',th:'princess',bs:'princess'},
- {id:'w-heartpink',en:'HEART PINK',jp:'ハートピンク',th:'heart',bs:'heartpink'},
- {id:'w-sora',en:'SORA',jp:'そら',th:'skyblue',bs:'sora'},
- {id:'w-lavender',en:'LAVENDER',jp:'ラベンダー',th:'lavender',bs:'lavsky'},
- {id:'w-umi',en:'UMI',jp:'うみ',th:'umi',bs:'umi'},
- {id:'w-monster',en:'MONSTER',jp:'モンスター',th:'monster',bs:'monster'},
  {id:'w-pukki',en:'PUKKURI',jp:'ぷっくり',th:'pukki',bs:'pukki'},
- {id:'w-ribbon',en:'RIBBON',jp:'リボン',th:'ribbon',bs:'ribbon'},
- {id:'w-castle',en:'CASTLE',jp:'キャッスル',th:'castle',bs:'castle'},
- {id:'w-yumekawa',en:'YUMEKAWA',jp:'ゆめかわ',th:'yumekawa',bs:'yumekawa'},
+ {id:'w-usagi',en:'USAGI',jp:'うさぎ',th:'usagi',bs:'usagi'},
+ {id:'w-heartpink',en:'HEART PINK',jp:'ハートピンク',th:'heart',bs:'heartpink'},
+ {id:'w-princess',en:'PRINCESS',jp:'プリンセス',th:'princess',bs:'princess'},
+ {id:'seoul',en:'SEOUL PINK',jp:'ソウルピンク',th:'seoul',bs:'midnight'},
+ {id:'w-gal',en:'GAL PINK',jp:'ギャル',th:'gal',bs:'gal'},
  {id:'w-jirai',en:'JIRAI',jp:'地雷',th:'jirai',bs:'jirai'},
- {id:'w-mono',en:'MONO',jp:'モノトーン',th:'mono',bs:'mono'}];
+ {id:'w-pastelpop',en:'PASTEL POP',jp:'パステルポップ',th:'pastel',bs:'pastelpop'},
+ {id:'w-unicorn',en:'UNICORN',jp:'ユニコーン',th:'unicorn',bs:'unicorn'},
+ {id:'luxun',en:'LUXUN CREAM',jp:'ルクスンクリーム',th:'lime',bs:'cream'},
+ {id:'mintmilk',en:'MINT MILK',jp:'ミントミルク',th:'sage',bs:'mint'},
+ {id:'w-monster',en:'MONSTER',jp:'モンスター',th:'monster',bs:'monster'},
+ {id:'w-neonflower',en:'NEON FLOWER',jp:'ネオンフラワー',th:'neoncy',bs:'neonflower'},
+ {id:'w-vividflower',en:'VIVID FLOWER',jp:'ヴィヴィッドフラワー',th:'flower',bs:'vividflower'},
+ {id:'w-poppy',en:'POPPY',jp:'ポピー',th:'poppyred',bs:'poppy'},
+ {id:'w-street',en:'STREET POP',jp:'ストリート',th:'street',bs:'street'},
+ {id:'w-block',en:'TOY BLOCKS',jp:'ブロック',th:'block',bs:'block'},
+ {id:'w-game',en:'PIXEL GAME',jp:'ゲーム',th:'game',bs:'game'},
+ {id:'w-rock',en:'ROCK LEOPARD',jp:'ロック',th:'rock',bs:'rock'},
+ {id:'w-surreal',en:'SURREAL',jp:'シュルレアル',th:'gold',bs:'surreal'},
+ {id:'w-abstract',en:'ABSTRACT',jp:'抽象',th:'gold',bs:'abstract'},
+ {id:'w-london',en:'LONDON SEEK',jp:'ロンドン探し絵',th:'gold',bs:'london'},
+ {id:'w-stonegarden',en:'STONE GARDEN',jp:'石庭',th:'beige',bs:'stonegarden'},
+ {id:'w-mono',en:'MONO',jp:'モノトーン',th:'mono',bs:'mono'}
+];
 var t5=document.getElementById('t5');
 if(!t5||typeof applyTheme!=='function'||typeof applyBase!=='function')return;
 /* ---------- photo base registration ---------- */
@@ -16909,7 +16944,7 @@ sync();
    for pitch (no cent numbers); no kanji anywhere in this mode. */
 html.kidsOn main,html.kidsOn #nav,html.kidsOn #vcFab{visibility:hidden}
 #kidsScr{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px calc(16px + env(safe-area-inset-bottom));background:transparent;color:var(--tx);--kInk:#fff;--kMut:rgba(255,255,255,.78);--kGlass:rgba(9,16,28,.44);--kEdge:rgba(255,255,255,.45)}
-html[data-lay6="pukki"] #kidsScr,html[data-lay6="ribbon"] #kidsScr,html[data-lay6="yumekawa"] #kidsScr,html[data-lay6="mono"] #kidsScr,html[data-ppop="1"] #kidsScr{--kInk:#382634;--kMut:rgba(56,38,52,.66);--kGlass:rgba(255,255,255,.42);--kEdge:rgba(255,255,255,.78)}
+html[data-lay6="pukki"] #kidsScr,html[data-lay6="ribbon"] #kidsScr,html[data-lay6="yumekawa"] #kidsScr,html[data-lay6="mono"] #kidsScr,html[data-ppop="1"] #kidsScr,html[data-base="usagi"] #kidsScr,html[data-base="oshiro"] #kidsScr,html[data-base="gakkou"] #kidsScr,html[data-base="gal"] #kidsScr,html[data-base="street"] #kidsScr,html[data-base="unicorn"] #kidsScr,html[data-base="block"] #kidsScr,html[data-base="game"] #kidsScr{--kInk:#382634;--kMut:rgba(56,38,52,.66);--kGlass:rgba(255,255,255,.42);--kEdge:rgba(255,255,255,.78)}
 #kidsScr[hidden]{display:none}
 #kidsDial{position:relative;width:min(96vw,430px);aspect-ratio:1/1;border-radius:50%;border:3px solid var(--kEdge);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.20),rgba(255,255,255,.05) 55%,rgba(0,0,0,.08)),var(--kGlass);backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25);box-shadow:0 24px 60px rgba(0,0,0,.30),inset 0 2px 14px rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5% 9%;transition:border-color .18s,box-shadow .18s;flex:none;color:var(--kInk)}
 #kidsDial.ok{border-color:var(--ac);box-shadow:0 0 0 6px rgb(var(--acrgb)/.30),0 0 52px rgb(var(--acrgb)/.50),inset 0 2px 14px rgba(255,255,255,.18)}
@@ -16918,6 +16953,25 @@ html[data-lay6="pukki"] #kidsScr,html[data-lay6="ribbon"] #kidsScr,html[data-lay
 #kidsDial.lo{border-color:#b39a67}
 #kidsDial.far.hi{border-color:#7e93ad;box-shadow:0 0 0 5px rgba(147,163,181,.35),0 0 40px rgba(147,163,181,.45),inset 0 2px 14px rgba(255,255,255,.18)}
 #kidsDial.far.lo{border-color:#a8894f;box-shadow:0 0 0 5px rgba(179,154,103,.35),0 0 40px rgba(179,154,103,.45),inset 0 2px 14px rgba(255,255,255,.18)}
+/* BUILD 03:45: the circle answers pitch with light -- sharp lights
+   the TOP of the circle, flat lights the BOTTOM, and right-on makes
+   the whole circle shine and twinkle. Glow colour is the theme
+   accent (--acrgb); strength follows how far off the pitch is.
+   BUILD 04:00: the light now MOVES -- sparkles rise through the
+   circle when sharp and sink when flat (speed and count follow the
+   miss), and twinkle in place when right on; the static glows are
+   one notch brighter. The motion is drawn on #kidsFx (canvas). */
+#kidsGlowT,#kidsGlowB{position:absolute;inset:0;border-radius:50%;pointer-events:none;opacity:0;z-index:0}
+#kidsGlowT{background:radial-gradient(circle at 50% -12%,rgb(var(--acrgb)/1),rgb(var(--acrgb)/.55) 36%,rgb(var(--acrgb)/0) 64%)}
+#kidsGlowB{background:radial-gradient(circle at 50% 112%,rgb(var(--acrgb)/1),rgb(var(--acrgb)/.55) 36%,rgb(var(--acrgb)/0) 64%)}
+#kidsFx{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;pointer-events:none;z-index:0}
+#kidsDial>*:not(#kidsGlowT):not(#kidsGlowB):not(#kidsFx){position:relative;z-index:1}
+#kidsDial.ok{animation:kidsShine 1.5s ease-in-out infinite alternate}
+@keyframes kidsShine{from{box-shadow:0 0 0 6px rgb(var(--acrgb)/.30),0 0 46px rgb(var(--acrgb)/.45),inset 0 2px 14px rgba(255,255,255,.18)}to{box-shadow:0 0 0 8px rgb(var(--acrgb)/.45),0 0 84px rgb(var(--acrgb)/.78),inset 0 2px 22px rgba(255,255,255,.34)}}
+#kidsDial.ok::before,#kidsDial.ok::after{content:'';position:absolute;width:15px;height:15px;pointer-events:none;background:radial-gradient(circle,#fff 0 18%,rgb(var(--acrgb)/.9) 42%,rgb(var(--acrgb)/0) 72%);animation:kidsTwk 1.1s ease-in-out infinite alternate;z-index:2}
+#kidsDial.ok::before{top:15%;left:20%}
+#kidsDial.ok::after{bottom:19%;right:16%;animation-delay:.55s}
+@keyframes kidsTwk{from{transform:scale(.55) rotate(0deg);opacity:.35}to{transform:scale(1.2) rotate(35deg);opacity:1}}
 #kidsMsg{font-size:clamp(23px,7.2vw,31px);font-weight:800;letter-spacing:.03em;color:var(--kInk);min-height:1.3em;line-height:1.3;text-align:center}
 #kidsNote{font-size:clamp(70px,23.5vw,100px);font-weight:700;line-height:1.05;color:var(--kInk)}
 #kidsNeedle{position:relative;width:58%;height:12px;border-radius:99px;background:rgb(var(--acrgb)/.25);margin-top:10px;flex:none}
@@ -16948,7 +17002,14 @@ html[data-lay6="mono"] #kidsPlay{color:#fff}
    DOM (#note / #centsV) — the same pitch engine — and the
    metronome drives the shared engine (M / mSet / mStart / mStop),
    so the current sound, LUXUN counting included, is used as-is.
-   No kanji anywhere in this mode (hiragana / katakana only). */
+   No kanji anywhere in this mode (hiragana / katakana only).
+   BUILD 04:00: the pitch light moves. Sparkle particles inside the
+   circle rise when the pitch is high and sink when it is low, like
+   bubbles / fireflies; their speed and number grow with the miss
+   (same (a-10)/35 curve as the static glows). Right on, the flow
+   stops and the sparkles twinkle where they are, on top of the
+   whole-circle shine. Drawn on a canvas (#kidsFx) by a rAF loop
+   that runs only while this screen is open. */
 var KEY='noxsonora_kids';
 function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
@@ -16966,7 +17027,7 @@ var T=jp()?{back:'もどる',start:'▶ スタート',stop:'■ とめる',idle:
             entry:'KIDS MODE',entrySub:'Just the tuner and metronome'};
 var scr=document.createElement('div');
 scr.id='kidsScr';scr.hidden=true;
-scr.innerHTML='<div id="kidsDial"><div id="kidsMsg">'+T.idle+'</div>'
+scr.innerHTML='<div id="kidsDial"><div id="kidsGlowT"></div><div id="kidsGlowB"></div><canvas id="kidsFx"></canvas><div id="kidsMsg">'+T.idle+'</div>'
  +'<div id="kidsNote">—</div><div id="kidsNeedle"><i></i></div>'
  +'<div class="kidsMetroRow"><button type="button" class="kidsStep" id="kidsMinus" aria-label="BPM -5">−</button>'
  +'<div id="kidsBpm">120</div>'
@@ -16975,10 +17036,93 @@ scr.innerHTML='<div id="kidsDial"><div id="kidsMsg">'+T.idle+'</div>'
  +'<button type="button" id="kidsPlay">'+T.start+'</button></div>'
  +'<button type="button" id="kidsBack">'+T.back+'</button>';
 document.body.appendChild(scr);
+/* BUILD 04:15: while this screen is open, the metronome does NOT
+   use the saved sound (the LUXUN voice included) -- qClick checks
+   this hook and plays the cute wooden tone (qCute) instead. The
+   moment the screen closes the saved sound is back, untouched. */
+window.__kidsSound=function(){return !scr.hidden};
 var dial=scr.querySelector('#kidsDial'),noteEl=scr.querySelector('#kidsNote'),
+    glowT=scr.querySelector('#kidsGlowT'),glowB=scr.querySelector('#kidsGlowB'),
     needle=scr.querySelector('#kidsNeedle i'),msgEl=scr.querySelector('#kidsMsg'),
     bpmEl=scr.querySelector('#kidsBpm'),playBtn=scr.querySelector('#kidsPlay');
 var timer=null,curBand='idle',bandWord=T.idle,lastRoll=0,okSince=0;
+/* ---- BUILD 04:00: moving light (sparkle flow) on #kidsFx ----
+   fxCv / fxBand / fxActive are fed by mirror() below. Particles
+   live in disc coords (u,v in [-1,1], v=-1 is the top). dir in the
+   stat hook: 1 = rising (pitch high), -1 = sinking (pitch low),
+   0 = no flow (right on / near centre / silence). meanVy is the
+   mean screen velocity in px/s (negative = moving up). */
+var fxCv=0,fxBand='idle',fxActive=false;
+var fxC=scr.querySelector('#kidsFx'),fxX=fxC.getContext('2d');
+var fxP=[],fxRaf=0,fxLast=0,fxSprite=null,fxCol='',fxStat={n:0,dir:0,meanVy:0,gi:0};
+function fxMakeSprite(col){
+ var c=document.createElement('canvas');c.width=c.height=64;
+ var g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);
+ gr.addColorStop(0,'rgba(255,255,255,1)');
+ gr.addColorStop(0.25,'rgba('+col+',0.95)');
+ gr.addColorStop(0.6,'rgba('+col+',0.38)');
+ gr.addColorStop(1,'rgba('+col+',0)');
+ g.fillStyle=gr;g.fillRect(0,0,64,64);
+ fxSprite=c;fxCol=col;
+}
+function fxReadCol(){
+ var v='';
+ try{v=getComputedStyle(document.documentElement).getPropertyValue('--acrgb')}catch(e){}
+ v=(v||'').trim();
+ if(!/^\d+\s*,\s*\d+\s*,\s*\d+$/.test(v))v='185,243,106';
+ if(v!==fxCol)fxMakeSprite(v);
+}
+function fxSpawn(rising,anyY){
+ var v=anyY?(Math.random()*1.7-0.85):(rising?0.86:-0.86);
+ var mx=Math.sqrt(Math.max(0.04,0.85-v*v))*0.95;
+ return {u:(Math.random()*2-1)*mx,v:v,r:5+Math.random()*8,
+  sf:0.7+Math.random()*0.6,ph:Math.random()*6.283,wo:Math.random()*6.283,
+  a:0.55+Math.random()*0.45};
+}
+function fxFrame(ts){
+ if(scr.hidden){fxRaf=0;return}
+ fxRaf=requestAnimationFrame(fxFrame);
+ var dt=fxLast?Math.min(0.05,(ts-fxLast)/1000):0.016;fxLast=ts;
+ var W=dial.clientWidth,H=dial.clientHeight;if(!W||!H)return;
+ var dpr=Math.min(2,window.devicePixelRatio||1);
+ var pw=Math.round(W*dpr),ph=Math.round(H*dpr);
+ if(fxC.width!==pw||fxC.height!==ph){fxC.width=pw;fxC.height=ph}
+ fxReadCol();
+ var a=Math.abs(fxCv),gi=fxBand==='ok'?0:Math.min(1,Math.max(0,(a-10)/35));
+ var dir=0;
+ if(fxActive&&fxBand!=='ok'){dir=fxCv>10?1:(fxCv<-10?-1:0)}
+ var target=0;
+ if(fxActive)target=fxBand==='ok'?16:(dir!==0?Math.round(12+24*gi):6);
+ while(fxP.length<target)fxP.push(fxSpawn(dir>0,fxBand==='ok'||dir===0));
+ if(fxP.length>target)fxP.length=target;
+ var ctx=fxX;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ var cx=W/2,cy=H/2,R=Math.min(W,H)/2,vySum=0;
+ for(var i=0;i<fxP.length;i++){
+  var p=fxP[i],vyPx=0;
+  if(dir!==0){
+   vyPx=(dir>0?-1:1)*(30+80*gi)*p.sf;
+   p.v+=vyPx/R*dt;
+   p.u+=Math.sin(ts/620+p.wo)*0.05*dt;
+   if(dir>0&&p.v<-0.92){var n1=fxSpawn(true,false);p.u=n1.u;p.v=n1.v}
+   if(dir<0&&p.v>0.92){var n2=fxSpawn(false,false);p.u=n2.u;p.v=n2.v}
+  }else{
+   p.u+=Math.sin(ts/900+p.wo)*0.03*dt;
+   p.v+=Math.cos(ts/1100+p.ph)*0.03*dt;
+   var d2=p.u*p.u+p.v*p.v;
+   if(d2>0.81){var sc=0.88/Math.sqrt(d2);p.u*=sc;p.v*=sc}
+  }
+  vySum+=vyPx;
+  var tw=fxBand==='ok'?(0.55+0.45*Math.sin(ts/340+p.ph)):(0.75+0.25*Math.sin(ts/500+p.ph));
+  var al=p.a*tw*(fxBand==='ok'?1:(0.45+0.55*Math.max(gi,0.25)));
+  var sz=p.r*(fxBand==='ok'?1:(0.8+0.5*gi));
+  ctx.globalAlpha=Math.max(0,Math.min(1,al));
+  ctx.drawImage(fxSprite,cx+p.u*R-sz,cy+p.v*R-sz,sz*2,sz*2);
+ }
+ ctx.globalAlpha=1;
+ fxStat={n:fxP.length,dir:dir,meanVy:fxP.length?Math.round(vySum/fxP.length*10)/10:0,gi:Math.round(gi*100)/100};
+}
+function fxStart(){if(!fxRaf){fxLast=0;fxRaf=requestAnimationFrame(fxFrame)}}
+function fxStop(){if(fxRaf)cancelAnimationFrame(fxRaf);fxRaf=0;fxP=[];fxStat={n:0,dir:0,meanVy:0,gi:0};if(fxX)fxX.clearRect(0,0,fxC.width,fxC.height)}
 function rollFor(band,now){
  if(band==='ok'){var r=Math.random();bandWord=r<0.70?T.ok:(r<0.85?T.okV[0]:T.okV[1])}
  else if(band==='near'){var q=Math.random();bandWord=q<0.70?T.near:(q<0.85?T.nearV[0]:T.nearV[1])}
@@ -17009,9 +17153,15 @@ function mirror(){
    else if(now-lastRoll>=2800)rollFor(band,now);
   }else if(band==='near'&&now-lastRoll>=2800)rollFor(band,now);
   setDialCls(band,cv);
+  var gi=band==='ok'?0:Math.min(1,Math.max(0,(a-10)/35));
+  glowT.style.opacity=cv>10?gi.toFixed(2):'0';
+  glowB.style.opacity=cv<-10?gi.toFixed(2):'0';
+  fxCv=cv;fxBand=band;fxActive=true;
   msgEl.textContent=bandWord;
  }else{
   noteEl.textContent='—';needle.style.left='50%';
+  glowT.style.opacity='0';glowB.style.opacity='0';
+  fxCv=0;fxBand='idle';fxActive=false;
   curBand='idle';okSince=0;bandWord=T.idle;
   setDialCls('idle',0);
   msgEl.textContent=T.idle;
@@ -17028,11 +17178,13 @@ function openKids(){
  mirror();
  if(timer)clearInterval(timer);
  timer=setInterval(mirror,180);
+ fxStart();
 }
 function closeKids(){
  scr.hidden=true;
  document.documentElement.classList.remove('kidsOn');
  if(timer){clearInterval(timer);timer=null}
+ fxStop();
 }
 scr.querySelector('#kidsMinus').addEventListener('click',function(){if(typeof mSet==='function'&&typeof M!=='undefined'){mSet(M.bpm-5);mirror()}});
 scr.querySelector('#kidsPlus').addEventListener('click',function(){if(typeof mSet==='function'&&typeof M!=='undefined'){mSet(M.bpm+5);mirror()}});
@@ -17057,7 +17209,7 @@ addEntry();
 setTimeout(addEntry,1200);
 document.addEventListener('click',function(){setTimeout(addEntry,300)});
 if(lsGet(KEY)==='1'){openKids()}
-window.__kids={open:openKids,close:closeKids,state:function(){return{on:!scr.hidden,persist:lsGet(KEY)==='1'}},word:function(){return{band:curBand,word:bandWord}}};
+window.__kids={open:openKids,close:closeKids,state:function(){return{on:!scr.hidden,persist:lsGet(KEY)==='1',glowT:glowT.style.opacity||'0',glowB:glowB.style.opacity||'0',shine:dial.classList.contains('ok'),fx:{n:fxStat.n,dir:fxStat.dir,meanVy:fxStat.meanVy,gi:fxStat.gi}}},word:function(){return{band:curBand,word:bandWord}}};
 })();
 </script>
 
