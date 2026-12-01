@@ -495,10 +495,6 @@
     .ds-hamburger:active{transform:scale(.94);filter:brightness(1.3);}
     .ds-hamburger svg{width:19px;height:19px;}
     .ds-badge-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#b6ff2e;box-shadow:0 0 8px rgba(182,255,46,.85);}
-    .ds-lead{
-      position:relative;z-index:10;width:100%;max-width:64rem;margin:.55rem auto 0;
-      padding:0 1.1rem;font-size:11px;color:rgba(203,213,245,.66);line-height:1.6;
-    }
     .ds-stage{
       position:relative;z-index:10;width:100%;max-width:64rem;margin:0 auto;flex:1;
       display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
@@ -506,7 +502,7 @@
     }
     .ds-domes{
       position:relative;display:flex;width:100%;overflow:visible;
-      height:min(47vh,470px);min-height:380px;margin-top:4.1875rem;
+      height:min(47vh,470px);min-height:380px;margin-top:5.8125rem;
       animation:dsDomesIn .7s cubic-bezier(.16,1,.3,1) both;
     }
     /* 本家実測に基づくドーム描画（SVG）：内部はほぼ黒、光は縁のリムと継ぎ目中央だけ */
@@ -549,7 +545,15 @@
     .ds-dome-head{margin-top:13px;font-size:17px;font-weight:700;letter-spacing:.06em;line-height:1.45;text-shadow:0 2px 12px rgba(0,0,0,.5);}
     .ds-start-note{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#bef264;text-shadow:0 1px 8px rgba(0,0,0,.55);}
     .ds-invite-note{margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.05em;color:#f3e8ff;text-shadow:0 1px 8px rgba(0,0,0,.55);}
-    .ds-file-name{margin-top:5px;max-width:100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+    .ds-file-name{display:none;margin-top:5px;max-width:100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5);}
+    /* ファイル名とQRヒントは、楽譜が選択された時だけ出す（ds-has-score が表示条件） */
+    .ds-domes.ds-has-score .ds-file-name{display:block;}
+    .ds-qr-hint{display:none;margin-top:3px;font-size:10px;letter-spacing:.05em;color:rgba(165,205,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.5);}
+    .ds-domes.ds-has-score .ds-qr-hint{display:block;}
+    /* 選択済みの間は「選ぶ」ヒントを消し、QRヒントに譲る（ドームタップ＝QR再表示のため） */
+    .ds-domes.ds-has-score .ds-note-panel--left .ds-dome-hint{display:none;}
+    /* 未選択時は2行（スタート／選ぶ）だけ：間隔はφカスケードの5を踏んで中央に落ち着かせる */
+    .ds-domes:not(.ds-has-score) .ds-note-panel--left .ds-dome-hint{margin-top:5px;}
     .ds-dome-hint{margin-top:3px;font-size:10px;color:rgba(226,232,255,.68);}
     .ds-step{
       position:absolute;top:12px;z-index:3;width:22px;height:22px;border-radius:50%;
@@ -604,7 +608,7 @@
       font-size:10px;font-weight:600;letter-spacing:.5em;color:rgba(203,213,245,.55);text-align:center;white-space:nowrap;
     }
     @media (max-height:740px){
-      .ds-domes{height:46vh;min-height:336px;margin-top:.5rem;}
+      .ds-domes{height:46vh;min-height:336px;margin-top:2.125rem;}
       .ds-dome-hit{padding-bottom:59px;}
       .ds-dome--left .ds-dome-hit{padding-top:72px;padding-bottom:28px;}
       .ds-dome--right .ds-dome-hit{padding-top:58px;padding-bottom:14px;}
@@ -791,7 +795,6 @@
         <span id="menuBadgeDot" class="ds-badge-dot hidden" aria-hidden="true"></span>
       </button>
     </header>
-    <p class="ds-lead">2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
 
     <!-- ドームステージ：左ドーム＝親機（起点） / 右ドーム＝子機 -->
     <main id="spreadStage" class="ds-stage">
@@ -943,7 +946,8 @@
             <span class="ds-dome-head">左ページではじめる</span>
             <span class="ds-note-panel ds-note-panel--left">
               <span class="ds-start-note">基本はここからスタート</span>
-              <span id="selectedFileName" class="ds-file-name">PDFファイルを選択</span>
+              <span id="selectedFileName" class="ds-file-name"></span>
+              <span id="qrTapHint" class="ds-qr-hint">タップでQR表示</span>
               <span class="ds-dome-hint">タップして楽譜PDFを選ぶ</span>
             </span>
             <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="spread-drop-input" aria-label="楽譜PDFファイルを選択" />
@@ -962,7 +966,7 @@
             </svg>
             <span class="ds-dome-head">右ページでつなぐ</span>
             <span class="ds-note-panel ds-note-panel--right">
-              <span class="ds-invite-note">招待された人専用です</span>
+              <span class="ds-invite-note">招待された機専用です</span>
               <span class="ds-dome-hint">番号またはQRで接続します</span>
             </span>
           </button>
@@ -998,7 +1002,7 @@
           </svg>
         </button>
         <div class="ds-sheet-title">右ページでつなぐ</div>
-        <p class="ds-sheet-note">招待された人専用です。親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・書き込みは自動で同期されます。</p>
+        <p class="ds-sheet-note">招待された機専用です。親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・書き込みは自動で同期されます。</p>
         <label for="roomIdInput" class="ds-room-label">4桁のルーム番号</label>
         <input type="tel" id="roomIdInput" maxlength="4" inputmode="numeric" placeholder="– – – –"
           class="ds-room-input" aria-label="4桁のルーム番号" />
