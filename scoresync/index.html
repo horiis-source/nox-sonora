@@ -531,6 +531,40 @@
     @media (prefers-reduced-motion: reduce){
       .spread-flow-line{animation:none;}
     }
+
+    /* === 9名会議（2026-12-01）没入感・ワクワク感・わかりやすさ === */
+    /* Q1 旅は「本の下の地平」へ（実測：従来の可視率8.2%）。広告バナー化を防ぐ霞フェード付き */
+    .score-river--setup .score-river-band{
+      top:auto;bottom:0;transform:none;
+      -webkit-mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 38px);
+      -webkit-mask-composite:source-in;
+      mask-image:linear-gradient(to right,transparent 0,#000 26px,#000 calc(100% - 26px),transparent 100%),linear-gradient(to bottom,transparent 0,#000 38px);
+      mask-composite:intersect;
+      animation:journeyRise 1s cubic-bezier(.16,1,.3,1) .3s both;
+    }
+    @keyframes journeyRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .score-river--setup .journey-frame img{opacity:.7;}
+    /* 初回オープン：タイトル→本→地平の順に静かに現れる */
+    #setupScreen header{animation:setupFadeIn .7s ease-out both;}
+    @keyframes setupFadeIn{from{opacity:0}to{opacity:1}}
+    /* 本の接地影が静かに呼吸する（生きている譜面台の気配） */
+    .spread-book::after{animation:bookShadowBreath 7s ease-in-out infinite alternate;}
+    @keyframes bookShadowBreath{from{opacity:.8;transform:scaleX(.985)}to{opacity:1;transform:scaleX(1.015)}}
+    /* 合流の強化：接続の瞬間、ビューアの川全体にライムの洗いが一度広がる */
+    .score-river--viewer .score-river-band::after{
+      content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:2;
+      background:radial-gradient(ellipse 92% 105% at 50% 50%,rgba(182,255,46,.17),rgba(182,255,46,0) 70%);
+    }
+    .score-river.is-merging .score-river-band::after{animation:mergeWash .85s ease-out 1;}
+    @keyframes mergeWash{0%{opacity:0}25%{opacity:1}100%{opacity:0}}
+    /* わかりやすさ：楽譜が未選択の間だけ、ドロップ枠が「まずここ」を静かに示す */
+    .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:dropInvitePulse 2.6s ease-in-out infinite;}
+    @keyframes dropInvitePulse{0%,100%{border-color:rgba(38,51,84,.38)}50%{border-color:rgba(101,163,13,.8)}}
+    @media (prefers-reduced-motion: reduce){
+      .score-river--setup .score-river-band,#setupScreen header,.spread-book::after,
+      .score-river.is-merging .score-river-band::after,
+      .spread-page--left:has(#btnLaunchHost:disabled) .spread-drop{animation:none !important;}
+    }
   </style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
@@ -548,7 +582,7 @@
 
   <!-- ==================== 初期セットアップ画面（見開きそのものがメニュー） ==================== -->
   <div id="setupScreen" class="fixed inset-0 z-40 bg-[#050810] overflow-y-auto flex flex-col items-center p-4 sm:p-6"
-    style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(1rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
+    style="padding-top: calc(1rem + var(--safe-top)); padding-bottom: calc(10.5rem + var(--safe-bottom)); padding-left: calc(1rem + var(--safe-left)); padding-right: calc(1rem + var(--safe-right));">
 
 <div id="setupRiver" class="score-river score-river--setup" aria-hidden="true">
       <div class="score-river-band">
@@ -611,7 +645,7 @@
             class="spread-room-input" aria-label="4桁のルーム番号" />
 
           <p class="spread-page-note">
-            招待された人は、親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・表紙ズレ・赤ペン書き込みが自動で同期されます。
+            招待された人専用です。親機の画面に出るQRをカメラで読み取るか、番号を入力して接続。ページめくり・書き込みは自動で同期されます。
           </p>
 
           <button id="btnJoinClient" type="button" class="spread-action">
