@@ -192,13 +192,15 @@
       font-size:12px;font-weight:700;letter-spacing:.14em;text-align:center;color:#263354;
       padding-bottom:7px;border-bottom:1px solid rgba(38,51,84,.16);
     }
-    .spread-drop{
+    .spread-drop{position:relative;overflow:hidden;
       width:100%;min-height:104px;cursor:pointer;
       display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
       padding:10px 8px;border-radius:9px;text-align:center;
       border:1.5px dashed rgba(38,51,84,.38);background:rgba(255,255,255,.34);
       transition:border-color .15s ease,background .15s ease;
     }
+
+    .spread-drop-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;}
     .spread-drop:hover{border-color:rgba(101,163,13,.75);background:rgba(255,255,255,.5);}
     .spread-drop-icon{color:#54658c;}
     .spread-drop-name{
@@ -527,8 +529,8 @@
             </svg>
             <span id="selectedFileName" class="spread-drop-name">PDFファイルを選択</span>
             <span class="spread-drop-hint">タップして楽譜PDFを選ぶ</span>
+            <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="spread-drop-input" aria-label="楽譜PDFファイルを選択" />
           </label>
-          <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" class="sr-only" />
 
           <button id="btnStartSampleHost" type="button" class="spread-sample-link">
             サンプル吹奏楽スコア（8P）で試す
