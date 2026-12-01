@@ -1204,7 +1204,18 @@ var THEMES=[
  {id:'poppyred',en:'POPPY RED',jp:'ポピーレッド',c:'#f0442e'},
  {id:'neoncy',en:'NEON CYAN',jp:'ネオンシアン',c:'#4fd2ff'},
  {id:'beige',en:'STONE BEIGE',jp:'ストーンベージュ',c:'#c9a86a'},
- {id:'princess',en:'PRINCESS PINK',jp:'プリンセスピンク',c:'#ff93bb'}];
+ {id:'princess',en:'PRINCESS PINK',jp:'プリンセスピンク',c:'#ff93bb'},
+ {id:'heart',en:'HEART PINK',jp:'ハートピンク',c:'#ff8fb8'},
+ {id:'skyblue',en:'SKY BLUE',jp:'スカイブルー',c:'#5db9f5'},
+ {id:'lavender',en:'LAVENDER',jp:'ラベンダー',c:'#a78bfa'},
+ {id:'umi',en:'UMI BLUE',jp:'うみブルー',c:'#5ea8ff'},
+ {id:'monster',en:'MONSTER TEAL',jp:'モンスターティール',c:'#2ec4b6'},
+ {id:'pukki',en:'PUKKURI PINK',jp:'ぷっくりピンク',c:'#cf3570'},
+ {id:'ribbon',en:'RIBBON BLUE',jp:'リボンブルー',c:'#2f7fc4'},
+ {id:'castle',en:'CASTLE VIOLET',jp:'キャッスルバイオレット',c:'#a9bcff'},
+ {id:'yumekawa',en:'YUMEKAWA PURPLE',jp:'ゆめかわパープル',c:'#7c53c9'},
+ {id:'jirai',en:'JIRAI PINK',jp:'地雷ピンク',c:'#ff5c8a'},
+ {id:'mono',en:'MONO GRAY',jp:'モノグレー',c:'#3a3f46'}];
 var THEME_ID='lime';try{THEME_ID=localStorage.getItem('noxsonora_theme')||'lime'}catch(e){}
 function THEME(){for(var i=0;i<THEMES.length;i++)if(THEMES[i].id===THEME_ID)return THEMES[i];return THEMES[0]}
 function thRGB(hex){var n=parseInt(hex.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
@@ -1290,14 +1301,28 @@ var BASES=[
  {id:'abstract',en:'ABSTRACT',jp:'抽象',c:'#b98a2f',mode:'scene',img:'bg_abstract.webp',gx:1},
  {id:'starrynight',en:'STARRY NIGHT',jp:'星月夜',c:'#27407e',mode:'scene',img:'bg_starrynight.webp',gx:1},
  {id:'london',en:'LONDON SEEK',jp:'ロンドン探し絵',c:'#2e5f8a',mode:'scene',img:'bg_london.webp',gx:1},
- {id:'princess',en:'PRINCESS',jp:'プリンセス',c:'#b45a9e',mode:'scene',img:'bg_princess.webp',gx:1}];
+ {id:'princess',en:'PRINCESS',jp:'プリンセス',c:'#b45a9e',mode:'scene',img:'bg_princess.webp',gx:1},
+ {id:'heartpink',en:'HEART PINK',jp:'ハートピンク',c:'#f2a9c6',mode:'scene',img:'bg_heartpink.webp',gx:1},
+ {id:'sora',en:'SORA',jp:'そら',c:'#8ec9ee',mode:'scene',img:'bg_sora.webp',gx:1},
+ {id:'lavsky',en:'LAVENDER SKY',jp:'ラベンダー',c:'#7a68c0',mode:'scene',img:'bg_lavsky.webp',gx:1},
+ {id:'umi',en:'UMI',jp:'うみ',c:'#1d4e89',mode:'scene',img:'bg_umi.webp',gx:1},
+ {id:'monster',en:'MONSTER',jp:'モンスター',c:'#0e5f63',mode:'scene',img:'bg_monster.webp',gx:1},
+ {id:'pukki',en:'PUKKURI',jp:'ぷっくり',c:'#f6c9da',mode:'scene',img:'bg_pukki.webp',gx:1},
+ {id:'ribbon',en:'RIBBON',jp:'リボン',c:'#a8d4f0',mode:'scene',img:'bg_ribbon.webp',gx:1},
+ {id:'castle',en:'CASTLE',jp:'キャッスル',c:'#3a3f7e',mode:'scene',img:'bg_castle.webp',gx:1},
+ {id:'yumekawa',en:'YUMEKAWA',jp:'ゆめかわ',c:'#cdbcf0',mode:'scene',img:'bg_yumekawa.webp',gx:1},
+ {id:'jirai',en:'JIRAI',jp:'地雷',c:'#2a1420',mode:'scene',img:'bg_jirai.webp',gx:1},
+ {id:'mono',en:'MONO',jp:'モノトーン',c:'#e8e8ea',mode:'scene',img:'bg_mono.webp',gx:1}];
 var BASE_ID='navy';try{BASE_ID=localStorage.getItem('noxsonora_base')||'navy'}catch(e){}
 function BASE(){for(var i=0;i<BASES.length;i++)if(BASES[i].id===BASE_ID)return BASES[i];return BASES[0]}
 function ISLT(){return document.documentElement.getAttribute('data-lt')==='1'}
-function ACC2(){return ISLT()?thShade(THEME().c,-.42):ACC()}
-function INK(){return ISLT()?'#2e2a24':'#fff'}
-function MUTc(a){return ISLT()?('rgba(60,52,38,'+a+')'):('rgba(154,171,186,'+a+')')}
-function GRIDc(a){return ISLT()?('rgba(60,52,38,'+a+')'):('rgba(255,255,255,'+a+')')}
+/* BUILD 03:00: the bright layout themes (pukki / ribbon / yumekawa /
+   mono) read with dark ink on canvas, like the light bases do */
+function L6LT(){var v=document.documentElement.getAttribute('data-lay6');return v==='pukki'||v==='ribbon'||v==='yumekawa'||v==='mono'}
+function ACC2(){return (ISLT()||L6LT())?thShade(THEME().c,-.42):ACC()}
+function INK(){return (ISLT()||L6LT())?'#2e2a24':'#fff'}
+function MUTc(a){return (ISLT()||L6LT())?('rgba(60,52,38,'+a+')'):('rgba(154,171,186,'+a+')')}
+function GRIDc(a){return (ISLT()||L6LT())?('rgba(60,52,38,'+a+')'):('rgba(255,255,255,'+a+')')}
 function applyBase(id,skipSave){
  if(id){BASE_ID=id;if(!skipSave){try{localStorage.setItem('noxsonora_base',id)}catch(e){}}}
  var b=BASE(),h=document.documentElement;
@@ -2118,7 +2143,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 02:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 03:30';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -10258,6 +10283,7 @@ function drawMerged(){
      rainbow line, its sparkles and the stronger figure halos
      below exist only while the preset is on. */
   var PPOP=document.documentElement.getAttribute('data-ppop')==='1';
+  var L6=window.__lay6||null; /* BUILD 03:00: layout-theme canvas params (null outside the 6 themes) */
   var cur=live0?Math.max(-R,Math.min(R,stbC)):null;
   var dcol=cur==null?null:(Math.abs(cur)<=3?ACC():cur>0?'#93a3b5':'#b39a67');
   var yOf=function(v){return cy-Math.max(-R,Math.min(R,v))*sc};
@@ -10283,9 +10309,9 @@ function drawMerged(){
     x.beginPath();x.moveTo(pts[0][0],cy-pts[0][1]);
     for(var i2=1;i2<pts.length;i2++)x.lineTo(pts[i2][0],cy-pts[i2][1]);
     for(var i2=pts.length-1;i2>=0;i2--)x.lineTo(pts[i2][0],cy+pts[i2][1]);
-    x.closePath();x.fillStyle='rgba(198,219,244,.13)';x.fill();
+    x.closePath();x.fillStyle=L6?L6.wave[0]:'rgba(198,219,244,.13)';x.fill();
     /* the waveform itself: one vertical bar per sample */
-    x.strokeStyle='rgba(208,228,250,.55)';x.lineWidth=1.3;
+    x.strokeStyle=L6?L6.wave[1]:'rgba(208,228,250,.55)';x.lineWidth=1.3;
     x.beginPath();
     for(var i2=0;i2<pts.length;i2++){var a2=Math.max(.7,pts[i2][1]);
      x.moveTo(pts[i2][0],cy-a2);x.lineTo(pts[i2][0],cy+a2)}
@@ -10293,7 +10319,7 @@ function drawMerged(){
     /* brighter top edge so the envelope reads at a glance */
     x.beginPath();x.moveTo(pts[0][0],cy-pts[0][1]);
     for(var i2=1;i2<pts.length;i2++)x.lineTo(pts[i2][0],cy-pts[i2][1]);
-    x.strokeStyle='rgba(230,242,253,.5)';x.lineWidth=1;x.stroke()}})();
+    x.strokeStyle=L6?L6.wave[2]:'rgba(230,242,253,.5)';x.lineWidth=1;x.stroke()}})();
   /* +-3 band around 0 */
   x.fillStyle=ACR(.05);x.fillRect(0,cy-3*sc,plotW,6*sc);
   /* cent grid lines */
@@ -10308,10 +10334,10 @@ function drawMerged(){
      merged renderer is the live one on tab 0 (drawCents is
      replaced with drawMerged below); the plain renderer keeps
      its own pair for the review / frozen states. */
-  x.strokeStyle='rgba(223,233,245,.30)';x.lineWidth=1;
+  x.strokeStyle=L6?L6.guide:'rgba(223,233,245,.30)';x.lineWidth=1;
   [-13.7,2].forEach(function(gv){var yy=yOf(gv);x.beginPath();x.moveTo(0,yy);x.lineTo(plotW,yy);x.stroke()});
-  x.fillStyle=PPOP?'rgba(235,244,255,.96)':'rgba(198,213,232,.8)';if(PPOP){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=6}x.font='8px Inter, sans-serif';x.textAlign='right';
-  x.fillText('-13.7',plotW-4,yOf(-13.7)-2.5);x.fillText('+2',plotW-4,yOf(2)-2.5);x.textAlign='left';if(PPOP){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
+  x.fillStyle=L6?L6.fig:(PPOP?'rgba(235,244,255,.96)':'rgba(198,213,232,.8)');if(PPOP||L6){x.shadowColor=L6?L6.shadow:'rgba(2,8,16,.95)';x.shadowBlur=6}x.font='8px Inter, sans-serif';x.textAlign='right';
+  x.fillText('-13.7',plotW-4,yOf(-13.7)-2.5);x.fillText('+2',plotW-4,yOf(2)-2.5);x.textAlign='left';if(PPOP||L6){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
   /* time gridlines: every 3 s */
   x.strokeStyle=GRIDc(.05);x.lineWidth=1;
   for(var s=3;s<12;s+=3){var gx=rightX-(s/WIN)*plotW;
@@ -10348,13 +10374,15 @@ function drawMerged(){
   var FCLS=[['170,155,123','207,192,159','249,246,232'],
             ['195,230,145','225,247,185','245,252,221'],
             ['152,162,173','201,209,219','245,249,252']];
+  if(L6&&L6.fcls)FCLS=L6.fcls; /* BUILD 03:00: darker firefly trail colours on the bright layout themes */
   function fcls(v){return FCLS[v>3?2:(v<-3?0:1)]}
   function fh(k){var v=Math.sin(k*127.1+311.7)*43758.5453;return v-Math.floor(v)}
   var NL=MGH.length;
   x.globalCompositeOperation='lighter';
+  if(L6&&L6.comp)x.globalCompositeOperation=L6.comp; /* BUILD 03:00: bright layout themes draw source-over so the dark state lines stay dark */
   x.lineJoin='round';x.lineCap='round';
   /* the panel's softened trio as solid line colours */
-  var LC=['rgba(226,204,158,','rgba(214,248,164,','rgba(198,214,230,'];
+  var LC=(L6&&L6.lc)?L6.lc:['rgba(226,204,158,','rgba(214,248,164,','rgba(198,214,230,'];
   /* BUILD 02:00: the pastel rainbow the PPOP line is sliced
      from, left (old) to right (now): blue, teal, green,
      yellow, orange, pink, magenta — the mock's flow. */
@@ -10429,20 +10457,20 @@ function drawMerged(){
   x.globalAlpha=1;x.globalCompositeOperation='source-over';
   /* time caption: right-aligned to the plot's right edge
      (BUILD 2026-11-22 04:00: small readouts hug the edges) */
-  x.font='600 9px sans-serif';var WKS1=document.documentElement.getAttribute('data-wskel')==='1'||PPOP;x.fillStyle=MUTc(WKS1?(PPOP?.95:.85):.55);if(WKS1){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=PPOP?7:4}x.textAlign='right';x.fillText('-12 SEC',plotW-2,h-8);x.textAlign='left';if(WKS1){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
+  x.font='600 9px sans-serif';var WKS1=document.documentElement.getAttribute('data-wskel')==='1'||PPOP||!!L6;x.fillStyle=MUTc(WKS1?((PPOP||L6)?.95:.85):.55);if(WKS1){x.shadowColor=L6?L6.shadow:'rgba(2,8,16,.95)';x.shadowBlur=(PPOP||L6)?7:4}x.textAlign='right';x.fillText('-12 SEC',plotW-2,h-8);x.textAlign='left';if(WKS1){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
   /* right-hand scale: +25 / +10 / 0 (lime pill) / -10 / -25.
      2026-11-26 polish: the lime pill belongs to a sounding tone —
      in silence the 0 is a plain scale figure like its neighbours,
      never a bright badge that reads as a live "0 cents" value. */
-  x.font='700 11px sans-serif';var WKS2=document.documentElement.getAttribute('data-wskel')==='1'||PPOP;if(WKS2){x.shadowColor='rgba(2,8,16,.95)';x.shadowBlur=PPOP?7:4}
+  x.font='700 11px sans-serif';var WKS2=document.documentElement.getAttribute('data-wskel')==='1'||PPOP||!!L6;if(WKS2){x.shadowColor=L6?L6.shadow:'rgba(2,8,16,.95)';x.shadowBlur=(PPOP||L6)?7:4}
   [25,10,0,-10,-25].forEach(function(v){var y=cy-v*sc;
    x.strokeStyle=GRIDc(.25);x.lineWidth=1;
    x.beginPath();x.moveTo(plotW+2,y);x.lineTo(plotW+7,y);x.stroke();
    if(v===0&&cur!=null){x.fillStyle=ACC();x.beginPath();
     if(x.roundRect)x.roundRect(plotW+11,y-9,30,18,9);else x.rect(plotW+11,y-9,30,18);
-    x.fill();x.fillStyle='#12240a';x.textAlign='center';x.fillText('0',plotW+26,y+4);x.textAlign='left'}
+    x.fill();x.fillStyle=L6?L6.pillTx:'#12240a';x.textAlign='center';x.fillText('0',plotW+26,y+4);x.textAlign='left'}
    else{var near=cur!=null&&Math.abs(cur-v)<=2.5;
-    x.fillStyle=near?(v>0?'#c3d2e2':'#d8c49a'):MUTc(WKS2?(PPOP?.97:.9):.62);
+    x.fillStyle=near?(L6?(v>0?L6.nearP:L6.nearM):(v>0?'#c3d2e2':'#d8c49a')):MUTc(WKS2?((PPOP||L6)?.97:.9):.62);
     x.fillText((v>0?'+':'')+v,plotW+13,y+4)}});
   if(WKS2){x.shadowBlur=0;x.shadowColor='rgba(0,0,0,0)'}
  });
@@ -14443,7 +14471,18 @@ var PRESETS=[
  {id:'w-abstract',en:'ABSTRACT',jp:'抽象',th:'gold',bs:'abstract'},
  {id:'w-starrynight',en:'STARRY NIGHT',jp:'星月夜',th:'gold',bs:'starrynight'},
  {id:'w-london',en:'LONDON SEEK',jp:'ロンドン探し絵',th:'gold',bs:'london'},
- {id:'w-princess',en:'PRINCESS',jp:'プリンセス',th:'princess',bs:'princess'}];
+ {id:'w-princess',en:'PRINCESS',jp:'プリンセス',th:'princess',bs:'princess'},
+ {id:'w-heartpink',en:'HEART PINK',jp:'ハートピンク',th:'heart',bs:'heartpink'},
+ {id:'w-sora',en:'SORA',jp:'そら',th:'skyblue',bs:'sora'},
+ {id:'w-lavender',en:'LAVENDER',jp:'ラベンダー',th:'lavender',bs:'lavsky'},
+ {id:'w-umi',en:'UMI',jp:'うみ',th:'umi',bs:'umi'},
+ {id:'w-monster',en:'MONSTER',jp:'モンスター',th:'monster',bs:'monster'},
+ {id:'w-pukki',en:'PUKKURI',jp:'ぷっくり',th:'pukki',bs:'pukki'},
+ {id:'w-ribbon',en:'RIBBON',jp:'リボン',th:'ribbon',bs:'ribbon'},
+ {id:'w-castle',en:'CASTLE',jp:'キャッスル',th:'castle',bs:'castle'},
+ {id:'w-yumekawa',en:'YUMEKAWA',jp:'ゆめかわ',th:'yumekawa',bs:'yumekawa'},
+ {id:'w-jirai',en:'JIRAI',jp:'地雷',th:'jirai',bs:'jirai'},
+ {id:'w-mono',en:'MONO',jp:'モノトーン',th:'mono',bs:'mono'}];
 var t5=document.getElementById('t5');
 if(!t5||typeof applyTheme!=='function'||typeof applyBase!=='function')return;
 /* ---------- photo base registration ---------- */
@@ -14722,9 +14761,17 @@ function accentGuard(){
   if(lastSample){
    var Leff=lastSample.mean[0]+0.5*Math.min(lastSample.sd[0],0.30);
    if(contrast(hexLum(acc),Leff)<3.0){
-    var cand2=acc;
-    for(var st=1;st<=10;st++){cand2=thShade(acc,st*0.07);if(contrast(hexLum(cand2),Leff)>=3.0)break}
-    acc=cand2;
+    if({pukki:1,ribbon:1,yumekawa:1,mono:1}[h.getAttribute('data-lay6')]){
+     /* BUILD 03:00: on the bright layout themes the accent is a deep
+        ink on a pale ground — darken it until it reads, never lift */
+     var cand3=acc;
+     for(var st2=1;st2<=10;st2++){cand3=thShade(acc,-st2*0.07);if(contrast(hexLum(cand3),Leff)>=3.0)break}
+     acc=cand3;
+    }else{
+     var cand2=acc;
+     for(var st=1;st<=10;st++){cand2=thShade(acc,st*0.07);if(contrast(hexLum(cand2),Leff)>=3.0)break}
+     acc=cand2;
+    }
    }
   }
   setAccentVars(acc);return}
@@ -14751,6 +14798,7 @@ function settle(){
      var Leff=raw[k]+0.5*Math.min(s.sd[k]/un,0.30);
      var T=h.getAttribute('data-wskel')==='1'?(k===0?0.28:0.30):(k===0?T_TOP:T_BAND); /* BUILD 01:45: with the boxes gone the veil + text shadow carry the whole load, so the targets sit a touch lower than the skeleton-glass build */
      nb[k]=Leff>T?Math.min(CAP,1-T/Leff):0;
+     if({pukki:1,ribbon:1,yumekawa:1,mono:1}[h.getAttribute('data-lay6')])nb[k]=0; /* BUILD 03:00: bright layout themes carry readability with dark text, never with a dark veil */
     }
    }
    var changed=false;for(var j=0;j<3;j++)if(Math.abs(nb[j]-boost[j])>0.01)changed=true;
@@ -16565,6 +16613,451 @@ document.addEventListener('click',function(e){
  },80);
 });
 ppSync();
+})();
+</script>
+
+<style id="ppop0215css">
+/* ===== BUILD 2026-11-23 02:15: PASTEL POP — the galaxy wears a clock =====
+   The owner's word: the metronome gets a different colour and
+   THIS shape — a clock. While PASTEL POP is on (html[data-ppop],
+   raised by the 02:00 gate), the galaxy's core stack — MODERATO /
+   the BPM number / TAP / the catch copy / ON — sits on a round
+   lavender clock face: a pale lavender-white disc with a lavender
+   rim, hour and minute ticks and two small bells hugging the rim,
+   drawn as one SVG laid behind the stack (see the script below).
+   It is the TRACE alarm clock's sibling, in lavender instead of
+   yellow and white. The face is pale, so the stack turns deep
+   plum to read on it: the digits keep their weight and size and
+   gain a soft white-and-lavender halo instead of the dark one,
+   and the lit ON answers in deep violet. Nothing moves: the
+   stars, the comet, the beat dots, the ladder dial, the ±1 trim
+   and the agogic gate are untouched, and in every other theme —
+   the default NOX night included — none of this exists. */
+.ppGxClock{display:none}
+html[data-ppop="1"] .ppGxClock{display:block;position:absolute;left:50%;top:50%;width:226px;height:226px;transform:translate(-50%,-50%);z-index:-1;pointer-events:none;border-radius:50%;box-shadow:0 14px 34px rgba(43,27,88,.42),0 0 52px rgba(177,140,255,.30)}
+.ppGxClock svg{width:100%;height:100%;display:block;overflow:visible}
+/* --- the stack turns plum to read on the pale face --- */
+html[data-ppop="1"] #gxCore .mbpm{color:#3a2a5e;font-weight:300;text-shadow:0 1px 0 rgba(255,255,255,.85),0 0 26px rgba(177,140,255,.38)}
+html[data-ppop="1"] #gxCore .mbpm small{color:#7a4fd0;text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 7px rgba(255,255,255,.75)}
+html[data-ppop="1"] #gxCore .mbpm.gxSpinLit{color:#2c1e4e;text-shadow:0 0 14px rgba(151,108,240,.75),0 0 44px rgba(177,140,255,.55)}
+html[data-ppop="1"] #gxCore #mterm{color:rgba(74,54,120,.80)}
+html[data-ppop="1"] #gxTapLab{color:#4a3690}
+html[data-ppop="1"] #gxTag{color:rgba(90,66,150,.88);text-shadow:0 1px 0 rgba(255,255,255,.6)}
+html[data-ppop="1"] #gxTag.jp{color:rgba(90,66,150,.92)}
+html[data-ppop="1"] #gxOnOff .on{color:rgba(74,54,120,.55)}
+html[data-ppop="1"] #gxOnOff.play .on{color:#7a3fd1;text-shadow:0 0 10px rgba(151,108,240,.8),0 0 30px rgba(177,140,255,.6)}
+html[data-ppop="1"] #gxOnOff.gxHint .on{color:#7a3fd1;text-shadow:0 0 10px rgba(151,108,240,.8),0 0 30px rgba(177,140,255,.6)}
+</style>
+<script id="ppop0215">
+/* ===== BUILD 2026-11-23 02:15 (JS): the lavender clock face =====
+   One decorative SVG laid into #gxCore as its first child, so
+   it paints behind the stack inside the core's own stacking
+   context (z-index:-1 under the core's transform) and above
+   the galaxy canvas. It is aria-hidden and pointer-events:
+   none: nothing tappable changes, and the galaxy's gesture
+   engine never sees it. It is built once and simply shown or
+   hidden by the CSS gate above; the watch on data-ppop (plus
+   the theme events and the nav re-check, the 02:00 clock's
+   own habits) builds it the first time the preset lands. */
+(function(){
+'use strict';
+function ticks(){
+ var s='';
+ for(var i=0;i<60;i++){
+  var a=i*6*Math.PI/180,hr=i%5===0,r1=hr?85:92,r2=98;
+  s+='<line x1="'+(113+Math.sin(a)*r1).toFixed(1)+'" y1="'+(113-Math.cos(a)*r1).toFixed(1)
+    +'" x2="'+(113+Math.sin(a)*r2).toFixed(1)+'" y2="'+(113-Math.cos(a)*r2).toFixed(1)
+    +'" stroke="'+(hr?'#6d4fa3':'rgba(109,79,163,.42)')+'" stroke-width="'+(hr?4.2:1.6)+'" stroke-linecap="round"/>';
+ }
+ return s;
+}
+function bell(cx,cy,hx1,hy1,hx2,hy2){
+ return '<line x1="'+hx1+'" y1="'+hy1+'" x2="'+hx2+'" y2="'+hy2+'" stroke="#7a4fd0" stroke-width="5" stroke-linecap="round"/>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="11" fill="url(#ppGxRim)" stroke="#7a4fd0" stroke-width="1.2"/>'
+      + '<circle cx="'+(cx-3.5)+'" cy="'+(cy-3.5)+'" r="3.4" fill="rgba(255,255,255,.65)"/>';
+}
+function ppGxClock(){
+ var core=document.getElementById('gxCore');if(!core)return;
+ if(core.querySelector('.ppGxClock'))return;
+ var d=document.createElement('div');
+ d.className='ppGxClock';d.setAttribute('aria-hidden','true');
+ d.innerHTML='<svg viewBox="0 0 226 226" aria-hidden="true">'
+  +'<defs>'
+  +'<radialGradient id="ppGxFace" cx="50%" cy="36%" r="78%">'
+  +'<stop offset="0%" stop-color="#fffefc"/><stop offset="55%" stop-color="#f5efff"/><stop offset="100%" stop-color="#e3d3fa"/>'
+  +'</radialGradient>'
+  +'<linearGradient id="ppGxRim" x1="0" y1="0" x2="1" y2="1">'
+  +'<stop offset="0%" stop-color="#cdb2f7"/><stop offset="52%" stop-color="#a07fe9"/><stop offset="100%" stop-color="#8a5fd6"/>'
+  +'</linearGradient>'
+  +'</defs>'
+  +'<circle cx="113" cy="113" r="103" fill="url(#ppGxFace)"/>'
+  +ticks()
+  +'<circle cx="113" cy="113" r="100.5" fill="none" stroke="rgba(122,79,208,.30)" stroke-width="1"/>'
+  +'<circle cx="113" cy="113" r="108" fill="none" stroke="url(#ppGxRim)" stroke-width="9"/>'
+  +'<circle cx="113" cy="113" r="112.5" fill="none" stroke="rgba(106,72,192,.45)" stroke-width="1.4"/>'
+  +bell(38.2,40.7,45.4,48.4,40.9,42.6)
+  +bell(187.8,40.7,180.6,48.4,185.1,42.6)
+  +'</svg>';
+ core.insertBefore(d,core.firstChild);
+}
+function ppGxSync(){
+ if(document.documentElement.getAttribute('data-ppop')==='1')ppGxClock();
+}
+try{
+ new MutationObserver(ppGxSync).observe(document.documentElement,{attributes:true,attributeFilter:['data-ppop']});
+}catch(e){}
+document.addEventListener('thchange',ppGxSync);
+document.addEventListener('basechange',ppGxSync);
+document.addEventListener('click',function(e){
+ var t=e.target;
+ if(t&&t.closest&&t.closest('#nav'))setTimeout(ppGxSync,90);
+});
+ppGxSync();
+})();
+</script>
+
+
+<style id="lay60300css">
+/* BUILD 03:00 — the 6 layout themes. TRACE alone takes the reference
+   layout while one is active: trace on top, big shaped dial below
+   centre, BPM circle at the trace's lower-left, keyboard at the very
+   bottom. Everything else keeps the conventional layout; only the
+   theme colour rides on top. Bright four = dark ink, dark two =
+   white ink; cents state colours are kept in every theme. */
+html[data-lay6] #t0 .mainc{display:flex;flex-direction:column}
+html[data-lay6] #t0 #pitchLab{order:-2}
+html[data-lay6] #t0 #traceCard{order:-1;position:relative;margin-bottom:0}
+html[data-lay6] #t0 .stage2{margin-top:26px}
+html[data-lay6] #t0 .orbw{width:224px;height:224px}
+html[data-lay6] #t0 #orb{width:224px;height:224px}
+html[data-lay6] #t0 #tdial.lay6InTrace{position:absolute;left:10px;bottom:-38px;z-index:8;margin:0}
+html[data-lay6] #t0 #openRhythm.lay6InTrace{position:absolute;left:118px;bottom:-18px;z-index:8;margin:0}
+html[data-lay6] #t0 #dCents{text-shadow:0 1px 3px rgba(255,255,255,.85),0 0 9px rgba(255,255,255,.6)}
+html[data-lay6="castle"] #t0 #dCents,html[data-lay6="jirai"] #t0 #dCents{text-shadow:0 1px 4px rgba(2,6,20,.9),0 0 10px rgba(2,6,20,.65)}
+.lay6Deco{position:absolute;inset:0;z-index:3;pointer-events:none}
+/* ---- text system: bright four read dark, carried by a white halo ---- */
+html[data-lay6="pukki"]{--tx:#452434;--mut:#7d5468;--lab:#96506e;--foot2:#a1768a;--btnbg:rgba(255,255,255,.5);--fieldbg:rgba(255,255,255,.55);--pilltx:#452434}
+html[data-lay6="ribbon"]{--tx:#173a56;--mut:#4d7191;--lab:#2f6ea6;--foot2:#6d93b3;--btnbg:rgba(255,255,255,.5);--fieldbg:rgba(255,255,255,.55);--pilltx:#173a56}
+html[data-lay6="yumekawa"]{--tx:#372257;--mut:#6f5a96;--lab:#7a55b3;--foot2:#9783b8;--btnbg:rgba(255,255,255,.48);--fieldbg:rgba(255,255,255,.52);--pilltx:#372257}
+html[data-lay6="mono"]{--tx:#23262b;--mut:#5c6167;--lab:#43484f;--foot2:#83888f;--btnbg:rgba(255,255,255,.55);--fieldbg:rgba(255,255,255,.6);--pilltx:#23262b}
+html[data-lay6="pukki"] body,html[data-lay6="ribbon"] body,html[data-lay6="yumekawa"] body,html[data-lay6="mono"] body{text-shadow:0 1px 3px rgba(255,255,255,.82),0 0 10px rgba(255,255,255,.55)}
+html[data-lay6="pukki"] #hdrT,html[data-lay6="ribbon"] #hdrT,html[data-lay6="yumekawa"] #hdrT,html[data-lay6="mono"] #hdrT{color:var(--tx)}
+html[data-lay6="pukki"] #hdrS,html[data-lay6="ribbon"] #hdrS,html[data-lay6="yumekawa"] #hdrS,html[data-lay6="mono"] #hdrS{color:var(--mut)}
+html[data-lay6="pukki"] #nav button,html[data-lay6="ribbon"] #nav button,html[data-lay6="yumekawa"] #nav button,html[data-lay6="mono"] #nav button{color:var(--tx)}
+html[data-lay6] #openRhythm.lay6InTrace{background:rgba(255,255,255,.62);color:var(--tx);border:1px solid rgba(255,255,255,.85);box-shadow:0 4px 12px rgba(60,40,60,.22)}
+html[data-lay6="castle"] #openRhythm.lay6InTrace,html[data-lay6="jirai"] #openRhythm.lay6InTrace{background:rgba(8,8,26,.55);color:#eef1ff;border-color:rgba(255,255,255,.35)}
+/* ---- dial faces ---- */
+html[data-lay6="pukki"] #t0 #orb{background:radial-gradient(circle at 32% 27%,rgba(255,255,255,.98),rgba(255,220,236,.95) 34%,rgba(250,178,211,.96) 66%,rgba(244,146,188,.98));border:3px solid rgba(255,255,255,.95);box-shadow:inset 0 -14px 26px rgba(214,90,140,.28),inset 0 10px 18px rgba(255,255,255,.8),0 12px 26px rgba(190,80,130,.30)}
+html[data-lay6="ribbon"] #t0 #orb{background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.98),rgba(214,238,252,.96) 40%,rgba(168,214,246,.97) 72%,rgba(140,196,240,.98));border:none;box-shadow:inset 0 -12px 22px rgba(90,150,210,.25),inset 0 8px 16px rgba(255,255,255,.85)}
+html[data-lay6="ribbon"] #t0 #orb,html[data-lay6="ribbon"] #t0 #flyCv,html[data-lay6="ribbon"] #t0 #tickSvg{clip-path:path('M58 172 C32 172 20 152 27 133 C16 114 28 88 51 85 C53 60 78 45 101 54 C114 33 147 31 163 48 C188 44 206 65 199 88 C217 97 219 124 204 138 C212 159 193 174 172 171 C153 184 124 182 109 171 C93 182 72 182 58 172 Z')}
+html[data-lay6="ribbon"] #t0 .orbw{filter:drop-shadow(0 10px 16px rgba(70,130,190,.35))}
+html[data-lay6="castle"] #t0 #orb{background:radial-gradient(circle at 34% 27%,rgba(196,210,255,.55),rgba(110,104,205,.55) 38%,rgba(52,46,130,.94) 76%,rgba(28,24,84,.98));border:2px solid rgba(205,218,255,.7);box-shadow:inset 0 14px 24px rgba(220,230,255,.28),inset 0 -16px 28px rgba(8,6,40,.5),0 12px 30px rgba(30,26,90,.5)}
+html[data-lay6="yumekawa"] #t0 #orb{background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.97),rgba(240,222,252,.95) 38%,rgba(206,178,246,.96) 72%,rgba(178,146,236,.98));border:none;box-shadow:inset 0 -12px 22px rgba(140,100,210,.25),inset 0 8px 16px rgba(255,255,255,.8)}
+html[data-lay6="yumekawa"] #t0 #orb,html[data-lay6="yumekawa"] #t0 #flyCv,html[data-lay6="yumekawa"] #t0 #tickSvg{clip-path:path('M58 172 C32 172 20 152 27 133 C16 114 28 88 51 85 C53 60 78 45 101 54 C114 33 147 31 163 48 C188 44 206 65 199 88 C217 97 219 124 204 138 C212 159 193 174 172 171 C153 184 124 182 109 171 C93 182 72 182 58 172 Z')}
+html[data-lay6="yumekawa"] #t0 .orbw{filter:drop-shadow(0 10px 16px rgba(140,100,210,.32))}
+html[data-lay6="jirai"] #t0 #orb{background:radial-gradient(circle at 34% 26%,rgba(70,50,62,.95),rgba(28,18,26,.98) 45%,rgba(8,5,9,1) 80%);border:none;box-shadow:inset 0 10px 18px rgba(255,120,160,.18),inset 0 -14px 24px rgba(0,0,0,.7)}
+html[data-lay6="jirai"] #t0 #orb,html[data-lay6="jirai"] #t0 #flyCv,html[data-lay6="jirai"] #t0 #tickSvg{clip-path:path('M112 198 C58 158 24 120 24 80 C24 50 47 32 74 32 C93 32 107 43 112 57 C117 43 131 32 150 32 C177 32 200 50 200 80 C200 120 166 158 112 198 Z')}
+html[data-lay6="jirai"] #t0 .orbw{filter:drop-shadow(0 0 16px rgba(255,92,138,.40)) drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+html[data-lay6="mono"] #t0 #orb{background:radial-gradient(circle at 34% 27%,#ffffff,#f4f4f6 52%,#e3e4e7);border:2px solid #c6c9ce;box-shadow:inset 0 -12px 22px rgba(120,126,134,.16),inset 0 8px 16px rgba(255,255,255,.9),0 12px 26px rgba(90,96,104,.22)}
+/* ---- note name: white letters with a theme-coloured outline (the mock's voice) ---- */
+html[data-lay6="pukki"] #t0 #dialCore #note{color:#fff;-webkit-text-stroke:2px #d6336c;text-shadow:0 2px 0 rgba(214,51,108,.30),0 3px 10px rgba(190,60,110,.35)}
+html[data-lay6="ribbon"] #t0 #dialCore #note{color:#fff;-webkit-text-stroke:2px #2f7fc4;text-shadow:0 2px 0 rgba(47,127,196,.30),0 3px 10px rgba(60,120,190,.35)}
+html[data-lay6="castle"] #t0 #dialCore #note{color:#fff;-webkit-text-stroke:1.5px rgba(150,170,255,.9);text-shadow:0 0 14px rgba(150,170,255,.55),0 2px 8px rgba(10,8,50,.6)}
+html[data-lay6="yumekawa"] #t0 #dialCore #note{color:#fff;-webkit-text-stroke:2px #7c53c9;text-shadow:0 2px 0 rgba(124,83,201,.30),0 3px 10px rgba(120,90,200,.35)}
+html[data-lay6="jirai"] #t0 #dialCore #note{color:#fff;-webkit-text-stroke:1.5px #ff5c8a;text-shadow:0 0 12px rgba(255,92,138,.45),0 2px 8px rgba(0,0,0,.7)}
+html[data-lay6="mono"] #t0 #dialCore #note{color:#2e3237;-webkit-text-stroke:0;text-shadow:0 1px 0 rgba(255,255,255,.9),0 2px 8px rgba(120,126,134,.25)}
+html[data-lay6="pukki"] #t0 #dialCore{color:#7a2b4d}
+html[data-lay6="ribbon"] #t0 #dialCore{color:#1d4e79}
+html[data-lay6="castle"] #t0 #dialCore{color:#e6ebff}
+html[data-lay6="yumekawa"] #t0 #dialCore{color:#4b2d80}
+html[data-lay6="jirai"] #t0 #dialCore{color:#ffd7e4}
+html[data-lay6="mono"] #t0 #dialCore{color:#2e3237}
+/* ---- BPM circle faces ---- */
+html[data-lay6="pukki"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#ff9ec2,#f4629e 55%,#e8437f) !important;color:#fff;border:2px solid rgba(255,255,255,.85) !important;box-shadow:0 8px 20px rgba(190,60,120,.35)}
+html[data-lay6="ribbon"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#7cc0f2,#3f8fd2 55%,#2f74b5) !important;color:#fff;border:2px solid rgba(255,255,255,.85) !important;box-shadow:0 8px 20px rgba(50,110,180,.35)}
+html[data-lay6="castle"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#55529f,#2a2766 55%,#1b1850) !important;color:#fff;border:2px solid rgba(190,205,255,.55) !important;box-shadow:0 8px 20px rgba(20,16,70,.5)}
+html[data-lay6="yumekawa"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#bfa8f2,#8f6fd8 55%,#7553c2) !important;color:#fff;border:2px solid rgba(255,255,255,.85) !important;box-shadow:0 8px 20px rgba(110,80,190,.35)}
+html[data-lay6="jirai"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#241118,#050203 60%) !important;color:#ffd7e4;border:2px solid rgba(255,92,138,.6) !important;box-shadow:0 8px 20px rgba(0,0,0,.55)}
+html[data-lay6="mono"] #t0 #tdial{background:radial-gradient(circle at 34% 28%,#ffffff,#e3e4e7 60%) !important;color:#23262b;border:2px solid #c6c9ce !important;box-shadow:0 8px 20px rgba(90,96,104,.25)}
+/* ---- Tap circle faces ---- */
+html[data-lay6="pukki"] #tapChip{background:radial-gradient(circle at 34% 28%,#ffffff,#ffd3e4 60%,#f9a8c9);color:#b81f5e;border:2px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(190,80,130,.35)}
+html[data-lay6="ribbon"] #tapChip{background:radial-gradient(circle at 34% 28%,#ffffff,#bfe1f8 60%,#93ccf2);color:#1d639f;border:2px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(60,120,190,.35)}
+html[data-lay6="castle"] #tapChip{background:radial-gradient(circle at 34% 28%,#5a55b8,#332e7d 60%,#211d5c);color:#eef1ff;border:2px solid rgba(190,205,255,.6);box-shadow:0 6px 16px rgba(20,16,70,.5)}
+html[data-lay6="yumekawa"] #tapChip{background:radial-gradient(circle at 34% 28%,#ffffff,#e3d2fb 60%,#c3a5f2);color:#5f37a8;border:2px solid rgba(255,255,255,.95);box-shadow:0 6px 16px rgba(120,90,200,.35)}
+html[data-lay6="jirai"] #tapChip{background:radial-gradient(circle at 34% 28%,#3a2430,#170b12 60%,#070308);color:#ff8fb0;border:2px solid rgba(255,92,138,.55);box-shadow:0 6px 16px rgba(0,0,0,.55)}
+html[data-lay6="mono"] #tapChip{background:radial-gradient(circle at 34% 28%,#ffffff,#ececed 60%,#d9dade);color:#23262b;border:2px solid #c6c9ce;box-shadow:0 6px 16px rgba(90,96,104,.28)}
+/* ---- keyboard dyed in theme colour ---- */
+html[data-lay6="pukki"] #tkb .tkW{background:linear-gradient(#fff7fa,#ffd7e7)}
+html[data-lay6="pukki"] #tkb .tkB{background:linear-gradient(#c94f86,#93355f)}
+html[data-lay6="ribbon"] #tkb .tkW{background:linear-gradient(#ffffff,#d9edfb)}
+html[data-lay6="ribbon"] #tkb .tkB{background:linear-gradient(#3d7ab5,#26537e)}
+html[data-lay6="castle"] #tkb .tkW{background:linear-gradient(#eef0ff,#c9cdf2)}
+html[data-lay6="castle"] #tkb .tkB{background:linear-gradient(#2c2a5e,#17143c)}
+html[data-lay6="yumekawa"] #tkb .tkW{background:linear-gradient(#fdfaff,#ecdffc)}
+html[data-lay6="yumekawa"] #tkb .tkB{background:linear-gradient(#7d5cc4,#543a8f)}
+html[data-lay6="jirai"] #tkb .tkW{background:linear-gradient(#fff5f7,#ffd3de)}
+html[data-lay6="jirai"] #tkb .tkB{background:linear-gradient(#241019,#0a0508)}
+html[data-lay6="mono"] #tkb .tkW{background:linear-gradient(#ffffff,#e6e7ea)}
+html[data-lay6="mono"] #tkb .tkB{background:linear-gradient(#3a3f45,#101216)}
+/* BUILD 03:00 readability follow-up: with a tone sounding, JS paints
+   the cents digits (and the state word) inline with the state colour
+   — slate #93a3b5 / amber #b39a67 — which sinks on the bright dials,
+   and the note name is a hairline (weight 200) glyph. The state hue
+   stays untouched; a thin dark edge + white halo on the element side
+   carries the definition, per theme ink. */
+html[data-lay6="mono"] #t0 #dialCore #note{-webkit-text-stroke:1.5px #2e3237}
+html[data-lay6="pukki"] #t0 #dCents #centsV{-webkit-text-stroke:.7px rgba(122,40,80,.55);text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85)}
+html[data-lay6="ribbon"] #t0 #dCents #centsV{-webkit-text-stroke:.7px rgba(22,78,138,.55);text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85)}
+html[data-lay6="yumekawa"] #t0 #dCents #centsV{-webkit-text-stroke:.7px rgba(84,50,150,.55);text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85)}
+html[data-lay6="mono"] #t0 #dCents #centsV{-webkit-text-stroke:.7px rgba(35,38,43,.6);text-shadow:0 1px 2px rgba(255,255,255,.95),0 0 6px rgba(255,255,255,.85)}
+/* BUILD 03:15 readability strengthening (post-verification supplement):
+   theme colours unchanged; the shaped dial's note name and cents get a
+   thicker defining edge and a polarity-matched halo so no theme makes
+   them hard to read. */
+html[data-lay6="pukki"] #t0 #dialCore #note{-webkit-text-stroke:3px #d6336c;text-shadow:0 2px 0 rgba(214,51,108,.35),0 4px 14px rgba(190,60,110,.5)}
+html[data-lay6="ribbon"] #t0 #dialCore #note{-webkit-text-stroke:3px #2f7fc4;text-shadow:0 2px 0 rgba(47,127,196,.35),0 4px 14px rgba(60,120,190,.5)}
+html[data-lay6="yumekawa"] #t0 #dialCore #note{-webkit-text-stroke:3px #7c53c9;text-shadow:0 2px 0 rgba(124,83,201,.35),0 4px 14px rgba(120,90,200,.5)}
+html[data-lay6="mono"] #t0 #dialCore #note{-webkit-text-stroke:2.5px #2e3237}
+html[data-lay6="castle"] #t0 #dialCore #note{-webkit-text-stroke:2.5px rgba(190,205,255,.95);text-shadow:0 0 16px rgba(150,170,255,.6),0 2px 10px rgba(5,4,40,.85)}
+html[data-lay6="jirai"] #t0 #dialCore #note{-webkit-text-stroke:2.5px #ff5c8a;text-shadow:0 0 12px rgba(255,92,138,.45),0 2px 10px rgba(0,0,0,.8)}
+html[data-lay6="pukki"] #t0 #dCents #centsV{-webkit-text-stroke:1px rgba(122,40,80,.9);text-shadow:0 1px 2px rgba(255,255,255,1),0 0 5px rgba(255,255,255,.95)}
+html[data-lay6="ribbon"] #t0 #dCents #centsV{-webkit-text-stroke:1px rgba(22,78,138,.9);text-shadow:0 1px 2px rgba(255,255,255,1),0 0 5px rgba(255,255,255,.95)}
+html[data-lay6="yumekawa"] #t0 #dCents #centsV{-webkit-text-stroke:1px rgba(84,50,150,.9);text-shadow:0 1px 2px rgba(255,255,255,1),0 0 5px rgba(255,255,255,.95)}
+html[data-lay6="mono"] #t0 #dCents #centsV{-webkit-text-stroke:1px rgba(35,38,43,.9);text-shadow:0 1px 2px rgba(255,255,255,1),0 0 5px rgba(255,255,255,.95)}
+html[data-lay6="castle"] #t0 #dCents #centsV{-webkit-text-stroke:.6px rgba(235,240,255,.55);text-shadow:0 0 5px rgba(235,240,255,.95),0 0 10px rgba(235,240,255,.7),0 1px 2px rgba(235,240,255,.9)}
+html[data-lay6="jirai"] #t0 #dCents #centsV{-webkit-text-stroke:.6px rgba(255,215,228,.6);text-shadow:0 0 5px rgba(255,180,205,.55),0 1px 3px rgba(0,0,0,.6)}
+html[data-lay6="pukki"] #t0 #msg{-webkit-text-stroke:.5px rgba(122,40,80,.5);text-shadow:0 1px 2px rgba(255,255,255,.95)}
+html[data-lay6="ribbon"] #t0 #msg{-webkit-text-stroke:.5px rgba(22,78,138,.5);text-shadow:0 1px 2px rgba(255,255,255,.95)}
+html[data-lay6="yumekawa"] #t0 #msg{-webkit-text-stroke:.5px rgba(84,50,150,.5);text-shadow:0 1px 2px rgba(255,255,255,.95)}
+html[data-lay6="mono"] #t0 #msg{-webkit-text-stroke:.5px rgba(35,38,43,.55);text-shadow:0 1px 2px rgba(255,255,255,.95)}
+
+</style>
+<script id="lay60300">
+(function(){
+/* BUILD 03:00: gate for the 6 layout themes. Fires only while the
+   preset pair (accent x base of the same name) is live, mirroring
+   the ppop gate. Moves the BPM dial + ADVANCED pill into the trace
+   card (the reference layout) and restores them untouched when the
+   theme leaves or the INTUNE view replaces the trace card. */
+var LT={pukki:1,ribbon:1,yumekawa:1,mono:1};
+var LCB=['rgba(176,110,32,','rgba(46,140,52,','rgba(38,92,168,'];
+var LCF=[['120,84,40','150,108,54','178,134,70'],['52,128,34','80,152,46','106,174,62'],['40,86,146','58,106,168','78,126,188']];
+var P={
+ pukki:{lc:LCB,comp:'source-over',wave:['rgba(122,62,92,.16)','rgba(96,44,72,.5)','rgba(74,32,56,.45)'],fig:'rgba(122,40,80,.95)',shadow:'rgba(255,255,255,.95)',guide:'rgba(150,60,100,.38)',nearP:'#20509c',nearM:'#8a5c0c',pillTx:'#ffffff',fcls:LCF},
+ ribbon:{lc:LCB,comp:'source-over',wave:['rgba(50,90,140,.15)','rgba(36,84,140,.5)','rgba(28,66,116,.45)'],fig:'rgba(22,78,138,.95)',shadow:'rgba(255,255,255,.95)',guide:'rgba(40,100,170,.36)',nearP:'#20509c',nearM:'#8a5c0c',pillTx:'#ffffff',fcls:LCF},
+ yumekawa:{lc:LCB,comp:'source-over',wave:['rgba(96,66,150,.15)','rgba(84,54,140,.5)','rgba(66,42,116,.45)'],fig:'rgba(84,50,150,.95)',shadow:'rgba(255,255,255,.95)',guide:'rgba(110,70,180,.36)',nearP:'#20509c',nearM:'#8a5c0c',pillTx:'#ffffff',fcls:LCF},
+ mono:{lc:LCB,comp:'source-over',wave:['rgba(70,74,80,.14)','rgba(52,56,62,.5)','rgba(40,44,50,.45)'],fig:'rgba(38,42,48,.95)',shadow:'rgba(255,255,255,.95)',guide:'rgba(60,64,70,.4)',nearP:'#20509c',nearM:'#8a5c0c',pillTx:'#ffffff',fcls:LCF},
+ castle:{wave:['rgba(198,219,244,.13)','rgba(208,228,250,.55)','rgba(230,242,253,.5)'],fig:'rgba(216,226,255,.96)',shadow:'rgba(2,8,16,.95)',guide:'rgba(200,214,255,.34)',nearP:'#c3d2e2',nearM:'#d8c49a',pillTx:'#12240a'},
+ jirai:{wave:['rgba(198,219,244,.13)','rgba(208,228,250,.55)','rgba(230,242,253,.5)'],fig:'rgba(255,216,230,.96)',shadow:'rgba(2,8,16,.95)',guide:'rgba(255,180,205,.32)',nearP:'#c3d2e2',nearM:'#d8c49a',pillTx:'#12240a'}
+};
+var DECO={
+ pukki:'<svg viewBox="0 0 224 224" width="100%" height="100%"><ellipse cx="76" cy="50" rx="42" ry="19" fill="rgba(255,255,255,.55)" transform="rotate(-18 76 50)"/><path d="M170 36l3.4 8.2 8.2 3.4-8.2 3.4-3.4 8.2-3.4-8.2-8.2-3.4 8.2-3.4z" fill="rgba(255,255,255,.85)"/><path d="M190 72l2.3 5.5 5.5 2.3-5.5 2.3-2.3 5.5-2.3-5.5-5.5-2.3 5.5-2.3z" fill="rgba(255,255,255,.65)"/></svg>',
+ castle:'<svg viewBox="0 0 224 224" width="100%" height="100%"><ellipse cx="74" cy="48" rx="40" ry="18" fill="rgba(230,238,255,.30)" transform="rotate(-18 74 48)"/><path d="M172 34l3.4 8.2 8.2 3.4-8.2 3.4-3.4 8.2-3.4-8.2-8.2-3.4 8.2-3.4z" fill="rgba(226,234,255,.9)"/><path d="M192 78l2.3 5.5 5.5 2.3-5.5 2.3-2.3 5.5-2.3-5.5-5.5-2.3 5.5-2.3z" fill="rgba(226,234,255,.7)"/><path d="M36 150l2 4.8 4.8 2-4.8 2-2 4.8-2-4.8-4.8-2 4.8-2z" fill="rgba(226,234,255,.55)"/></svg>',
+ jirai:'<svg viewBox="0 0 224 224" width="100%" height="100%"><ellipse cx="76" cy="50" rx="40" ry="18" fill="rgba(255,255,255,.16)" transform="rotate(-18 76 50)"/><path d="M182 44c-4-7-16-6-18 2-1 6 4 11 18 20 14-9 19-14 18-20-2-8-14-9-18-2z" fill="rgba(255,92,138,.5)"/></svg>',
+ mono:'<svg viewBox="0 0 224 224" width="100%" height="100%"><ellipse cx="76" cy="50" rx="42" ry="19" fill="rgba(255,255,255,.55)" transform="rotate(-18 76 50)"/></svg>'
+};
+function place(){
+ var td=document.getElementById('tdial'),orr=document.getElementById('openRhythm'),
+     tc=document.getElementById('traceCard'),col=document.getElementById('tempoCol');
+ if(!td||!tc||!col)return;
+ var into=!!window.__lay6&&tc.offsetParent!==null;
+ if(into){
+  if(td.parentNode!==tc){tc.appendChild(td);if(orr)tc.appendChild(orr);}
+  td.classList.add('lay6InTrace');if(orr)orr.classList.add('lay6InTrace');
+ }else{
+  if(td.parentNode!==col){col.insertBefore(td,col.firstChild);if(orr)col.appendChild(orr);}
+  td.classList.remove('lay6InTrace');if(orr)orr.classList.remove('lay6InTrace');
+ }
+}
+function deco(){
+ var w=document.querySelector('#t0 .orbw');if(!w)return;
+ var id=document.documentElement.getAttribute('data-lay6');
+ var d=w.querySelector('.lay6Deco');
+ if(!id||!DECO[id]){if(d)d.remove();return;}
+ if(!d){d=document.createElement('div');d.className='lay6Deco';d.setAttribute('aria-hidden','1');w.appendChild(d);}
+ if(d.getAttribute('data-for')!==id){d.innerHTML=DECO[id];d.setAttribute('data-for',id);}
+}
+function sync(){
+ var h=document.documentElement,on=null;
+ var bid=(typeof BASE_ID!=='undefined')?BASE_ID:'',tid=(typeof THEME_ID!=='undefined')?THEME_ID:'';
+ if(P[bid]&&tid===bid)on=bid;
+ if(on){h.setAttribute('data-lay6',on);window.__lay6=P[on];window.__lay6Lt=!!LT[on];}
+ else{h.removeAttribute('data-lay6');window.__lay6=null;window.__lay6Lt=false;}
+ place();deco();
+ if(window.__guard1345&&window.__guard1345.recalc)window.__guard1345.recalc();
+}
+document.addEventListener('thchange',sync);
+document.addEventListener('basechange',sync);
+document.addEventListener('click',function(){setTimeout(place,60);});
+try{
+ var tc0=document.getElementById('traceCard'),ib0=document.getElementById('intuneBox');
+ var mo=new MutationObserver(function(){place();});
+ if(tc0)mo.observe(tc0,{attributes:true,attributeFilter:['hidden','style','class']});
+ if(ib0)mo.observe(ib0,{attributes:true,attributeFilter:['hidden','style','class']});
+}catch(e){}
+sync();
+})();
+</script>
+
+
+<style id="kids0330css">
+/* BUILD 03:30 — kids mode revised: ONE big glass circle on the bare
+   wallpaper. While kids mode is open the app UI hides (html.kidsOn),
+   so the dress-up picture fills the whole screen; the circle is
+   glass and the picture glows through it. Everything lives inside
+   the circle except the small quiet back pill below it. Words only
+   for pitch (no cent numbers); no kanji anywhere in this mode. */
+html.kidsOn main,html.kidsOn #nav,html.kidsOn #vcFab{visibility:hidden}
+#kidsScr{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px calc(16px + env(safe-area-inset-bottom));background:transparent;color:var(--tx);--kInk:#fff;--kMut:rgba(255,255,255,.78);--kGlass:rgba(9,16,28,.44);--kEdge:rgba(255,255,255,.45)}
+html[data-lay6="pukki"] #kidsScr,html[data-lay6="ribbon"] #kidsScr,html[data-lay6="yumekawa"] #kidsScr,html[data-lay6="mono"] #kidsScr,html[data-ppop="1"] #kidsScr{--kInk:#382634;--kMut:rgba(56,38,52,.66);--kGlass:rgba(255,255,255,.42);--kEdge:rgba(255,255,255,.78)}
+#kidsScr[hidden]{display:none}
+#kidsDial{position:relative;width:min(96vw,430px);aspect-ratio:1/1;border-radius:50%;border:3px solid var(--kEdge);background:radial-gradient(circle at 34% 26%,rgba(255,255,255,.20),rgba(255,255,255,.05) 55%,rgba(0,0,0,.08)),var(--kGlass);backdrop-filter:blur(9px) saturate(1.25);-webkit-backdrop-filter:blur(9px) saturate(1.25);box-shadow:0 24px 60px rgba(0,0,0,.30),inset 0 2px 14px rgba(255,255,255,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5% 9%;transition:border-color .18s,box-shadow .18s;flex:none;color:var(--kInk)}
+#kidsDial.ok{border-color:var(--ac);box-shadow:0 0 0 6px rgb(var(--acrgb)/.30),0 0 52px rgb(var(--acrgb)/.50),inset 0 2px 14px rgba(255,255,255,.18)}
+#kidsDial.near{border-color:rgb(var(--acrgb)/.65)}
+#kidsDial.hi{border-color:#93a3b5}
+#kidsDial.lo{border-color:#b39a67}
+#kidsDial.far.hi{border-color:#7e93ad;box-shadow:0 0 0 5px rgba(147,163,181,.35),0 0 40px rgba(147,163,181,.45),inset 0 2px 14px rgba(255,255,255,.18)}
+#kidsDial.far.lo{border-color:#a8894f;box-shadow:0 0 0 5px rgba(179,154,103,.35),0 0 40px rgba(179,154,103,.45),inset 0 2px 14px rgba(255,255,255,.18)}
+#kidsMsg{font-size:clamp(23px,7.2vw,31px);font-weight:800;letter-spacing:.03em;color:var(--kInk);min-height:1.3em;line-height:1.3;text-align:center}
+#kidsNote{font-size:clamp(70px,23.5vw,100px);font-weight:700;line-height:1.05;color:var(--kInk)}
+#kidsNeedle{position:relative;width:58%;height:12px;border-radius:99px;background:rgb(var(--acrgb)/.25);margin-top:10px;flex:none}
+#kidsNeedle::before{content:'';position:absolute;left:50%;top:-3px;width:2px;height:18px;background:var(--kInk);opacity:.55;transform:translateX(-50%)}
+#kidsNeedle i{position:absolute;top:50%;left:50%;width:20px;height:20px;border-radius:50%;background:var(--kInk);transform:translate(-50%,-50%);transition:left .12s}
+.kidsMetroRow{display:flex;align-items:center;gap:14px;margin-top:20px}
+#kidsBpm{font-size:clamp(46px,13.5vw,60px);font-weight:700;line-height:1;color:var(--kInk);min-width:2.1em;text-align:center}
+.kidsStep{width:clamp(56px,16.5vw,66px);height:clamp(56px,16.5vw,66px);border-radius:50%;border:3px solid var(--kEdge);background:rgba(255,255,255,.14);color:var(--kInk);font-size:32px;font-weight:700;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;flex:none}
+.kidsStep:active{transform:translateY(2px)}
+.kidsUnit{font-size:12px;letter-spacing:.3em;text-indent:.3em;color:var(--kMut);margin-top:3px}
+#kidsPlay{margin-top:11px;min-width:188px;height:57px;border:none;border-radius:99px;background:var(--ac);color:#12240a;font-size:22px;font-weight:800;letter-spacing:.05em;cursor:pointer;padding:0 28px;-webkit-tap-highlight-color:transparent}
+html[data-lay6="mono"] #kidsPlay{color:#fff}
+#kidsPlay:active{transform:translateY(2px)}
+#kidsBack{margin-top:20px;height:50px;padding:0 38px;border-radius:99px;border:1.5px solid var(--kEdge);background:var(--kGlass);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);color:var(--kInk);font-size:19px;font-weight:700;letter-spacing:.14em;cursor:pointer;flex:none;-webkit-tap-highlight-color:transparent}
+#kidsBack:active{transform:translateY(2px)}
+#kidsEntry{display:block;width:100%;margin-top:12px;padding:15px 10px;border-radius:16px;border:2px solid var(--ac);background:var(--btnbg);color:var(--tx);font-size:18px;font-weight:800;letter-spacing:.08em;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#kidsEntry small{display:block;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--mut);margin-top:3px}
+</style>
+<script id="kids0330">
+(function(){
+/* BUILD 03:30: kids mode revised — one big glass circle holding the
+   tuner and the metronome together, on the bare dress-up wallpaper
+   (the app UI hides while the mode is open). Pitch is shown as a
+   WORD, never cent numbers. The main word per state is fixed so the
+   mapping is learnable; only the praise words vary now and then.
+   Bands (cents): |c|<=10 right on / <=25 close / <=45 high-low /
+   beyond that way off. The tuner readout mirrors the main dial's
+   DOM (#note / #centsV) — the same pitch engine — and the
+   metronome drives the shared engine (M / mSet / mStart / mStop),
+   so the current sound, LUXUN counting included, is used as-is.
+   No kanji anywhere in this mode (hiragana / katakana only). */
+var KEY='noxsonora_kids';
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+function jp(){return (typeof LANG!=='undefined'&&LANG==='jp')||lsGet('noxsonora_lang')==='jp'}
+var T=jp()?{back:'もどる',start:'▶ スタート',stop:'■ とめる',idle:'おとを だしてみて',
+            ok:'バッチリ！',okV:['ドンピシャ','かみってる'],keep:'そのままキープ！',
+            near:'あとちょっと',nearV:['おしい！','もうちょい'],
+            hi:'たかいかも',lo:'ひくいかも',far:'エグっ',
+            entry:'ちびっこモード',entrySub:'チューナーと メトロノームだけ'}
+          :{back:'BACK',start:'▶ START',stop:'■ STOP',idle:'Make a sound!',
+            ok:'Right on!',okV:['Bullseye!','Amazing!'],keep:'Keep it there!',
+            near:'Almost there',nearV:['So close!','Nearly there!'],
+            hi:'A bit high?',lo:'A bit low?',far:'Way off!',
+            entry:'KIDS MODE',entrySub:'Just the tuner and metronome'};
+var scr=document.createElement('div');
+scr.id='kidsScr';scr.hidden=true;
+scr.innerHTML='<div id="kidsDial"><div id="kidsMsg">'+T.idle+'</div>'
+ +'<div id="kidsNote">—</div><div id="kidsNeedle"><i></i></div>'
+ +'<div class="kidsMetroRow"><button type="button" class="kidsStep" id="kidsMinus" aria-label="BPM -5">−</button>'
+ +'<div id="kidsBpm">120</div>'
+ +'<button type="button" class="kidsStep" id="kidsPlus" aria-label="BPM +5">＋</button></div>'
+ +'<div class="kidsUnit">BPM</div>'
+ +'<button type="button" id="kidsPlay">'+T.start+'</button></div>'
+ +'<button type="button" id="kidsBack">'+T.back+'</button>';
+document.body.appendChild(scr);
+var dial=scr.querySelector('#kidsDial'),noteEl=scr.querySelector('#kidsNote'),
+    needle=scr.querySelector('#kidsNeedle i'),msgEl=scr.querySelector('#kidsMsg'),
+    bpmEl=scr.querySelector('#kidsBpm'),playBtn=scr.querySelector('#kidsPlay');
+var timer=null,curBand='idle',bandWord=T.idle,lastRoll=0,okSince=0;
+function rollFor(band,now){
+ if(band==='ok'){var r=Math.random();bandWord=r<0.70?T.ok:(r<0.85?T.okV[0]:T.okV[1])}
+ else if(band==='near'){var q=Math.random();bandWord=q<0.70?T.near:(q<0.85?T.nearV[0]:T.nearV[1])}
+ lastRoll=now;
+}
+function setDialCls(band,cv){
+ dial.classList.toggle('ok',band==='ok');
+ dial.classList.toggle('near',band==='near');
+ dial.classList.toggle('hi',band==='hi'||(band==='far'&&cv>0));
+ dial.classList.toggle('lo',band==='lo'||(band==='far'&&cv<0));
+ dial.classList.toggle('far',band==='far');
+}
+function mirror(){
+ var n=document.getElementById('note'),c=document.getElementById('centsV');
+ var nt=n?n.textContent.trim():'',cv=c?parseFloat(c.textContent):NaN;
+ if(nt&&nt!=='—'&&nt!=='-'&&!isNaN(cv)){
+  noteEl.textContent=nt;
+  var cl=Math.max(-50,Math.min(50,cv));
+  needle.style.left=(50+cl)+'%';
+  var a=Math.abs(cv),now=Date.now();
+  var band=a<=10?'ok':a<=25?'near':a<=45?(cv>0?'hi':'lo'):'far';
+  if(band!==curBand){
+   curBand=band;okSince=(band==='ok')?now:0;
+   if(band==='ok'||band==='near')rollFor(band,now);
+   else bandWord=(band==='hi')?T.hi:(band==='lo')?T.lo:T.far;
+  }else if(band==='ok'){
+   if(now-okSince>=3000)bandWord=T.keep;
+   else if(now-lastRoll>=2800)rollFor(band,now);
+  }else if(band==='near'&&now-lastRoll>=2800)rollFor(band,now);
+  setDialCls(band,cv);
+  msgEl.textContent=bandWord;
+ }else{
+  noteEl.textContent='—';needle.style.left='50%';
+  curBand='idle';okSince=0;bandWord=T.idle;
+  setDialCls('idle',0);
+  msgEl.textContent=T.idle;
+ }
+ if(typeof M!=='undefined'){
+  bpmEl.textContent=M.bpm;
+  playBtn.textContent=M.on?T.stop:T.start;
+ }
+}
+function openKids(){
+ scr.hidden=false;
+ document.documentElement.classList.add('kidsOn');
+ if(typeof micOn!=='undefined'&&!micOn&&typeof startMic==='function'){try{startMic()}catch(e){}}
+ mirror();
+ if(timer)clearInterval(timer);
+ timer=setInterval(mirror,180);
+}
+function closeKids(){
+ scr.hidden=true;
+ document.documentElement.classList.remove('kidsOn');
+ if(timer){clearInterval(timer);timer=null}
+}
+scr.querySelector('#kidsMinus').addEventListener('click',function(){if(typeof mSet==='function'&&typeof M!=='undefined'){mSet(M.bpm-5);mirror()}});
+scr.querySelector('#kidsPlus').addEventListener('click',function(){if(typeof mSet==='function'&&typeof M!=='undefined'){mSet(M.bpm+5);mirror()}});
+playBtn.addEventListener('click',function(){
+ if(typeof M==='undefined')return;
+ if(M.on){if(typeof mStop==='function')mStop()}else{if(typeof mStart==='function')mStart()}
+ mirror();
+});
+scr.querySelector('#kidsBack').addEventListener('click',function(){lsDel(KEY);closeKids()});
+/* entry button at the foot of the COLOR & SCENE card */
+function addEntry(){
+ var grid=document.getElementById('thmPresets');
+ if(!grid||document.getElementById('kidsEntry'))return;
+ var card=grid.closest('.card')||grid.parentNode;
+ var btn=document.createElement('button');
+ btn.type='button';btn.id='kidsEntry';
+ btn.innerHTML=T.entry+'<small>'+T.entrySub+'</small>';
+ btn.addEventListener('click',function(){lsSet(KEY,'1');openKids()});
+ card.appendChild(btn);
+}
+addEntry();
+setTimeout(addEntry,1200);
+document.addEventListener('click',function(){setTimeout(addEntry,300)});
+if(lsGet(KEY)==='1'){openKids()}
+window.__kids={open:openKids,close:closeKids,state:function(){return{on:!scr.hidden,persist:lsGet(KEY)==='1'}},word:function(){return{band:curBand,word:bandWord}}};
 })();
 </script>
 
