@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>HALL MONITOR — 客席リアルタイムモニター</title>
+<title>SONORA HALL — 客席リアルタイムモニター</title>
 <script src="vendor/peerjs.min.js"></script>
 <script src="vendor/qrcode.min.js"></script>
 <style>
@@ -61,7 +61,7 @@
 </head>
 <body>
 <header>
-  <h1>HALL MONITOR<small>指揮台で客席の音を聴く</small></h1>
+  <h1>SONORA HALL<small>指揮台で客席の音を聴く ・ SONORAシリーズ</small></h1>
   <span id="statusBadge" class="badge">未接続</span>
 </header>
 
@@ -74,6 +74,7 @@
     <button class="btn" onclick="initReceiver()">② 指揮台側（イヤホンで受信・録画）</button>
     <div class="warnbox">指揮台側は<b>有線イヤホン・片耳のみ</b>。Bluetoothイヤホンは200ms前後遅れるので使えません。モニター音は拍に合わせるためではなく、バランスと響きの確認用です。生音と混ざるので音量は小さめに。</div>
     <div class="privacybox">プライバシーについて：音声・映像は2台の間を直接流れ、途中のサーバーには残りません。録画は指揮台の端末の中だけに保存されます。接続は客席側の「許可」がないと始まりません。4桁の番号は鍵です。人に教えたり、QRの写真を共有したりしないでください。録った音は指導目的だけに使ってください。</div>
+    <a class="dl" href="guide.html" target="_blank" rel="noopener">学校・ホール向け A4ガイド（印刷できます）</a>
     <details>
       <summary>当日の手順（タップで開く）</summary>
       <ul>
@@ -158,6 +159,8 @@
         <h2 style="font-size:14px;color:var(--accent)">直前のテイク</h2>
         <video id="playbackVideo" controls playsinline style="margin-top:8px"></video>
         <a id="downloadLink" class="dl" href="#" download="hall-take.webm">このテイクを保存する</a>
+        <a class="dl" href="https://horiis-source.github.io/nox-sonora/studio/" target="_blank" rel="noopener">SONORA STUDIOで開く</a>
+        <p class="note" style="margin-top:6px">保存したテイクは、SONORA STUDIOの「整える」でファイルから選んで読み込めます。波形の確認や書き出しはそちらでどうぞ。</p>
       </div>
     </div>
     <button class="btn" style="margin-top:12px" onclick="location.reload()">終了・戻る</button>

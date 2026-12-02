@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>SONORA HALL 導入ガイド ― 学校・ホールのみなさまへ</title>
+<script src="vendor/qrcode.min.js"></script>
+<style>
+  @page { size: A4; margin: 14mm 14mm 15mm 14mm; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Noto Sans JP",sans-serif; color:#1c2434; font-size:10.3pt; line-height:1.65; background:#fff; }
+  .page { page-break-after: always; } .page:last-child { page-break-after: auto; }
+  .band { background:#0b0e13; color:#fff; border-radius:8px; padding:16px 20px; margin-bottom:14px; }
+  .band h1 { font-size:19pt; letter-spacing:.14em; color:#b8ff00; }
+  .band p { font-size:10pt; color:#cfd6df; margin-top:4px; }
+  h2 { font-size:12.5pt; border-left:5px solid #b8ff00; padding-left:8px; margin:14px 0 7px; }
+  h3 { font-size:11pt; margin:10px 0 4px; }
+  p, li { font-size:10.3pt; }
+  ul, ol { padding-left:18px; }
+  li { margin-bottom:2px; }
+  .cols { display:flex; gap:14px; } .cols > div { flex:1; }
+  .box { border:1.5px solid #2a303c; border-radius:8px; padding:11px 13px; margin-bottom:10px; }
+  .box b.t { display:block; font-size:11pt; margin-bottom:3px; }
+  .flow { display:flex; align-items:stretch; gap:8px; margin:8px 0 4px; }
+  .flow .step { flex:1; background:#f2f5f0; border:1px solid #c9d4bd; border-radius:8px; padding:9px 10px; font-size:9.6pt; }
+  .flow .arr { align-self:center; font-weight:800; color:#5a6b3f; }
+  .warn { background:#fff7e0; border:1px solid #e3c86a; border-radius:8px; padding:10px 13px; margin:10px 0; }
+  .small { font-size:9pt; color:#5a6572; }
+  .urlbox { border:1.5px dashed #2a303c; border-radius:8px; padding:10px 13px; text-align:center; font-weight:700; font-size:11.5pt; letter-spacing:.02em; }
+  #qr { display:flex; justify-content:center; margin-top:8px; }
+  table { width:100%; border-collapse:collapse; margin:6px 0 10px; }
+  th, td { border:1px solid #c4ccd6; padding:5px 8px; font-size:9.8pt; text-align:left; }
+  th { background:#eef1f5; width:32%; }
+  .foot { margin-top:12px; border-top:1px solid #c4ccd6; padding-top:7px; font-size:9pt; color:#5a6572; }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="band">
+    <h1>SONORA HALL</h1>
+    <p>指揮台で客席の音を聴く ― ホール練習のためのリアルタイム・モニター（SONORAシリーズ）</p>
+  </div>
+
+  <h2>これは何ですか</h2>
+  <p>ホール練習で、指揮者が指揮台を離れずに「客席ではどう聴こえているか」をその場で確かめるための道具です。客席に置いたiPhoneと外部マイクの音を、指揮台のiPhoneへ直接送り、有線イヤホンの片耳で聴きます。合奏を止めて客席へ往復する必要がなくなり、バランスや残響の確認が演奏の流れの中でできます。</p>
+  <p>音は拍を合わせるためではなく、<b>バランス・響き・楽器の飛び方の確認</b>に使います。遅延の実測値が画面に出るので、「どれくらい遅れているか」を分かった上で判断できます。</p>
+
+  <div class="flow">
+    <div class="step"><b>客席</b><br>iPhone ＋ Shure MV88+<br>中央・耳の高さに三脚で固定</div>
+    <div class="arr">→</div>
+    <div class="step"><b>直接つなぐ</b><br>指揮台iPhoneの<br>インターネット共有<br>（ホールWi-Fiは使いません）</div>
+    <div class="arr">→</div>
+    <div class="step"><b>指揮台</b><br>iPhone ＋ 有線イヤホン片耳<br>聴きながら指揮／録って即再生</div>
+  </div>
+
+  <h2>用意するもの</h2>
+  <div class="cols">
+    <div class="box"><b class="t">端末</b>iPhone 2台（客席用・指揮台用）。ブラウザで開くだけで動き、アプリのインストールやアカウントは不要です。</div>
+    <div class="box"><b class="t">マイクとイヤホン</b>Shure MV88+ Video Kit（三脚つき）。指揮台側は有線イヤホン。Bluetoothイヤホンは遅延が大きいため使えません。</div>
+  </div>
+
+  <h2>当日の手順</h2>
+  <ol>
+    <li>指揮台iPhone：インターネット共有をONにし、「互換性を優先」をONにします。</li>
+    <li>客席iPhone：指揮台側の共有Wi-Fiに接続します（低データモードはOFF）。</li>
+    <li>客席iPhone：先にShurePlus MOTIVアプリでMV88+を設定し、アプリを完全に終了します（順番が大切です）。</li>
+    <li>両台で下のURLを開き、客席側は「① 客席側」、指揮台側は「② 指揮台側」を選びます。</li>
+    <li>指揮台側で客席の4桁番号を入力して接続し、<b>客席側の画面で「許可する」</b>を押します。許可するまで音は流れません。</li>
+    <li>空のホールで大きな音を1発出し、音割れ（CLIP）が出ないか確認してから始めます。</li>
+  </ol>
+
+  <div class="urlbox">horiis-source.github.io/nox-sonora/hall-monitor/
+    <div id="qr"></div>
+    <div class="small">QRコードからも開けます（客席側の番号は練習ごとに変わります）</div>
+  </div>
+</div>
+
+<div class="page">
+  <h2>設定の要点</h2>
+  <table>
+    <tr><th>MV88+（MOTIVアプリ）</th><td>ステレオ／幅100°前後。ゲインはマニュアル固定で、最大音量でもピークが −12〜−6dB に収まる位置。リミッターON、コンプレッサーOFF、EQフラット。</td></tr>
+    <tr><th>iPhone（両台）</th><td>おやすみモードON／低電力モードOFF／自動ロック「なし」／Bluetooth OFF。客席側は画面を暗転表示にでき、客席で光りません。</td></tr>
+    <tr><th>指揮台での聴き方</th><td>片耳だけ、音量は生音より少し小さめ。ロングトーンやコラールの最中と、曲の切れ目で確認します。客席で音割れすると、指揮台の画面にも警告が届きます。</td></tr>
+    <tr><th>録画・再生</th><td>指揮台側で録ったテイクは、その場で再生確認でき、保存もできます。姉妹アプリ SONORA STUDIO の「整える」で波形確認や書き出しもできます。</td></tr>
+  </table>
+
+  <div class="warn">
+    <b>遅延について（正直にお伝えします）</b><br>
+    音声のみの接続で、体感の遅延は概ね60〜130msです。ホールの距離そのものによる遅れも含め、モニター音でタイミングを判断することはできません。あくまで響きとバランスの確認用です。映像を一緒に送ると、さらに30〜80ms遅れます。
+  </div>
+
+  <h2>プライバシーと安全</h2>
+  <ul>
+    <li>音声・映像は2台の間を直接流れ、途中のサーバーには残りません。録画は指揮台の端末の中だけに保存されます。</li>
+    <li>接続は承認制です。客席側が許可しない限り、誰も音を聞くことはできません。4桁の番号とQRは、人に共有しないでください。</li>
+    <li>録った音は指導目的だけに使ってください。生徒の演奏を外部へ公開する場合は、学校の規定に従ってください。</li>
+    <li>最初の接続のときだけ、指揮台側のモバイル通信を使います。電波の弱いホールでは、入館前に一度接続テストをしておくと安心です。</li>
+  </ul>
+
+  <h2>困ったとき</h2>
+  <table>
+    <tr><th>つながらない</th><td>両台が同じ共有Wi-Fiにいるか確認 → ページを読み直して番号を入れ直す → 指揮台側のモバイル通信が生きているか確認。</td></tr>
+    <tr><th>音が途切れる</th><td>映像をOFF（音声のみ）にする → 2台の間に人が立たない位置へ → 客席iPhoneを指揮台に少し近づける。</td></tr>
+    <tr><th>音が割れる</th><td>MOTIVアプリでゲインを下げる（リミッターが効きっぱなしは下げすぎのサインではなく、ゲイン過多のサインです）。</td></tr>
+  </table>
+
+  <div class="foot">SONORA HALL（SONORAシリーズ）／ 姉妹アプリ：SONORA DUO（楽譜の見開き同期）、SONORA STUDIO（複数台録音）／ 本ガイドは印刷してそのままお使いいただけます。</div>
+</div>
+
+<script>
+  try { new QRCode(document.getElementById('qr'), { text: 'https://horiis-source.github.io/nox-sonora/hall-monitor/', width: 108, height: 108, correctLevel: QRCode.CorrectLevel.M }); } catch(e) {}
+</script>
+</body>
+</html>
