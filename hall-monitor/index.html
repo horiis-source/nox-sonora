@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>HALL MONITOR — 客席リアルタイムモニター</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+  :root{
+    --bg:#0b0e13; --surface:#161a21; --surface2:#1f242e; --line:#2a303c;
+    --accent:#b8ff00; --danger:#ff4757; --warn:#ffa502; --text:#f1f2f6; --muted:#8b98a9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+  body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
+  header{padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+  header h1{font-size:15px;letter-spacing:.12em;color:var(--accent);font-weight:800}
+  header h1 small{display:block;font-size:10px;color:var(--muted);letter-spacing:.05em;font-weight:400;margin-top:2px}
+  .badge{font-size:11px;padding:4px 10px;border-radius:99px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);white-space:nowrap}
+  .badge.on{background:rgba(184,255,0,.12);color:var(--accent);border-color:var(--accent)}
+  .badge.rec{background:rgba(255,71,87,.15);color:var(--danger);border-color:var(--danger)}
+  main{flex:1;padding:16px;max-width:640px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+  h2{font-size:16px;margin-bottom:8px}
+  .desc{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px}
+  .btn{width:100%;padding:16px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;color:var(--text);background:var(--surface2)}
+  .btn-primary{background:var(--accent);color:#000}
+  .btn-danger{background:var(--danger);color:#fff}
+  .btn:active{transform:scale(.99)}
+  .btn:disabled{opacity:.35}
+  .row{display:flex;gap:10px}.row>*{flex:1}
+  select,input[type=text]{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+  .codebox{font-size:38px;font-weight:800;letter-spacing:.35em;text-align:center;padding:14px 0 14px .35em;background:var(--bg);border:1.5px dashed var(--accent);border-radius:10px;color:var(--accent);margin:8px 0 12px}
+  #qrBox{display:flex;justify-content:center;padding:10px;background:#fff;border-radius:10px;width:fit-content;margin:0 auto 12px}
+  video{width:100%;border-radius:10px;background:#000;aspect-ratio:16/9;object-fit:cover}
+  .meter-wrap{height:14px;background:var(--bg);border-radius:7px;overflow:hidden;margin:8px 0 4px;position:relative}
+  .meter-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent) 0 68%,var(--warn) 82%,var(--danger) 96%)}
+  .meter-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
+  .peak-txt b{color:var(--text)} .clip-on{color:var(--danger);font-weight:800}
+  .statgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+  .stat{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px;text-align:center}
+  .stat .v{font-size:17px;font-weight:800;color:var(--accent)}
+  .stat .k{font-size:10px;color:var(--muted);margin-top:2px}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:11px 0;border-top:1px solid var(--line)}
+  .toggle span{font-size:14px}.toggle small{display:block;color:var(--muted);font-size:11px;margin-top:2px}
+  .toggle input{width:26px;height:26px;accent-color:var(--accent)}
+  details{margin-top:6px} summary{font-size:13px;color:var(--accent);cursor:pointer;padding:6px 0}
+  details ul{font-size:12.5px;color:var(--muted);line-height:1.9;padding-left:18px}
+  .hidden{display:none!important}
+  .note{font-size:12px;color:var(--muted);line-height:1.6}
+  .warnbox{background:rgba(255,165,2,.09);border:1px solid rgba(255,165,2,.45);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.7;color:#ffd88a}
+  a.dl{display:block;text-align:center;padding:13px;border-radius:9px;background:var(--surface2);color:var(--accent);text-decoration:none;font-weight:700;margin-top:8px}
+</style>
+</head>
+<body>
+<header>
+  <h1>HALL MONITOR<small>指揮台で客席の音を聴く</small></h1>
+  <span id="statusBadge" class="badge">未接続</span>
+</header>
+
+<main>
+  <!-- モード選択 -->
+  <div id="setupView" class="card">
+    <h2>役割を選んでください</h2>
+    <p class="desc">2台とも同じネットワークにつなぎます。いちばん遅延が小さいのは「指揮台iPhoneのインターネット共有」に客席iPhoneがぶら下がる形です。ホールWi-Fiは使わないでください。</p>
+    <button class="btn btn-primary" onclick="initSender()">① 客席側（MV88+で送信）</button>
+    <button class="btn" onclick="initReceiver()">② 指揮台側（イヤホンで受信・録画）</button>
+    <div class="warnbox">指揮台側は<b>有線イヤホン・片耳のみ</b>。Bluetoothイヤホンは200ms前後遅れるので使えません。モニター音は拍に合わせるためではなく、バランスと響きの確認用です。生音と混ざるので音量は小さめに。</div>
+    <details>
+      <summary>当日の手順（タップで開く）</summary>
+      <ul>
+        <li>両台：おやすみモードON／低電力モードOFF／自動ロック「なし」／Bluetooth OFF／機内モードは共有側だけOFF</li>
+        <li>指揮台側：インターネット共有ON＋「互換性を優先」ON、モバイル通信が生きていることを確認</li>
+        <li>客席側：指揮台側の共有Wi-Fiに接続、低データモードOFF</li>
+        <li>客席側：MOTIVアプリでMV88+を設定してから、このページを開く（順番が逆だとゲインが戻ることがあります）</li>
+        <li>客席マイクは中央・耳の高さ・誰も触らない位置に三脚固定。fffでCLIPが点かないゲインに下げる</li>
+        <li>接続後、指揮台側の「遅延 実測」表示を確認。音声のみで概ね60〜130msが正常範囲</li>
+      </ul>
+    </details>
+  </div>
+
+  <!-- 客席側 -->
+  <div id="senderView" class="card hidden">
+    <h2>客席側：送信中</h2>
+    <p class="desc">指揮台側でこの番号を入れるか、QRを読み取ってください。</p>
+    <div id="myRoomId" class="codebox">----</div>
+    <div id="qrBox" class="hidden"></div>
+
+    <label>マイク（MV88+ を選ぶ）</label>
+    <select id="audioSource"></select>
+    <label>カメラ（映像ONのときだけ使う）</label>
+    <select id="videoSource"></select>
+
+    <div class="meter-wrap"><div id="senderMeter" class="meter-bar"></div></div>
+    <div class="meter-row"><span>入力レベル</span><span class="peak-txt">PEAK <b id="senderPeak">—</b> <span id="senderClip"></span></span></div>
+
+    <div class="toggle"><span>映像も送る<small>OFF（音声のみ）が最速・推奨。映像は+30〜80ms遅れます</small></span><input type="checkbox" id="senderVideoOn"></div>
+    <video id="localVideo" autoplay playsinline muted class="hidden" style="margin-top:10px"></video>
+    <p class="note" style="margin-top:10px">この画面を開いたままにしてください（スリープ防止は自動で働きます）。画面の明るさは最低にすると客席で目立ちません。</p>
+    <button class="btn" style="margin-top:12px" onclick="location.reload()">終了・戻る</button>
+  </div>
+
+  <!-- 指揮台側 -->
+  <div id="receiverView" class="card hidden">
+    <h2>指揮台側：モニタリング</h2>
+    <div id="connectBox">
+      <p class="desc">客席側の4桁番号を入力。有線イヤホンを挿してから接続してください。</p>
+      <input type="text" id="targetRoomId" placeholder="4桁の番号" maxlength="4" inputmode="numeric" autocomplete="off">
+      <button class="btn btn-primary" onclick="connectToSender()">客席と接続する</button>
+    </div>
+
+    <div id="monitorBox" class="hidden">
+      <video id="remoteVideo" autoplay playsinline></video>
+      <div class="meter-wrap"><div id="receiverMeter" class="meter-bar"></div></div>
+      <div class="meter-row"><span>受信レベル</span><span class="peak-txt">PEAK <b id="receiverPeak">—</b> <span id="receiverClip"></span></span></div>
+
+      <div class="statgrid">
+        <div class="stat"><div class="v" id="statRtt">—</div><div class="k">往復遅延 実測 ms</div></div>
+        <div class="stat"><div class="v" id="statJitter">—</div><div class="k">ジッター ms</div></div>
+        <div class="stat"><div class="v" id="statMode">音声のみ</div><div class="k">受信モード</div></div>
+      </div>
+      <p class="note" style="margin-top:6px">体感遅延の目安 = 往復の半分＋マイクとイヤホンの処理。表示は実測値で、ごまかしはありません。</p>
+
+      <div class="toggle"><span>映像を表示<small>OFFにすると描画負荷と発熱が下がります（伝送自体は客席側の設定で決まります）</small></span><input type="checkbox" id="recvVideoOn" checked></div>
+      <div class="toggle"><span>録画は音声のみ<small>ON推奨。ファイルが軽く、再生確認が速い</small></span><input type="checkbox" id="audioOnlyRec" checked></div>
+
+      <div class="row" style="margin-top:8px">
+        <button id="recordBtn" class="btn btn-danger" onclick="toggleRecording()">● 録る</button>
+      </div>
+
+      <div id="playbackArea" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
+        <h2 style="font-size:14px;color:var(--accent)">直前のテイク</h2>
+        <video id="playbackVideo" controls playsinline style="margin-top:8px"></video>
+        <a id="downloadLink" class="dl" href="#" download="hall-take.webm">このテイクを保存する</a>
+      </div>
+    </div>
+    <button class="btn" style="margin-top:12px" onclick="location.reload()">終了・戻る</button>
+  </div>
+</main>
+
+<script>
+'use strict';
+const PREFIX = 'nox-hall-mon-v2-';
+let peer=null, localStream=null, remoteStream=null, currentCall=null;
+let recorder=null, chunks=[], recording=false, wakeLock=null, statsTimer=null;
+
+const badge=document.getElementById('statusBadge');
+function setStatus(t,on,rec){ badge.textContent=t; badge.className='badge'+(rec?' rec':on?' on':''); }
+
+/* 画面スリープ防止（対応ブラウザのみ。iPhoneは自動ロック「なし」も併用） */
+async function keepAwake(){
+  try{ wakeLock=await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release',()=>{wakeLock=null;});
+  }catch(e){}
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&!wakeLock) keepAwake(); });
+}
+
+/* Opusを音楽用に寄せるSDP調整：ステレオ／高ビットレート／DTX無効／最小パケット10ms */
+function tuneSdp(sdp){
+  return sdp.replace(/a=fmtp:(\d+) (.*)/g,(m,pt,rest)=>{
+    if(!/opus/i.test(sdp.split('\n').find(l=>l.includes('a=rtpmap:'+pt))||'')) return m;
+    let p=rest;
+    const set=(k,v)=>{ p = new RegExp(k+'=').test(p) ? p.replace(new RegExp(k+'=[^;\\s]+'), k+'='+v) : p+';'+k+'='+v; };
+    set('stereo','1'); set('sprop-stereo','1'); set('maxaveragebitrate','128000');
+    set('usedtx','0'); set('useinbandfec','1'); set('minptime','10');
+    return 'a=fmtp:'+pt+' '+p;
+  });
+}
+
+/* レベルメーター＋ピーク保持＋CLIPラッチ */
+function setupMeter(stream,barId,peakId,clipId){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  if(ctx.state==='suspended') ctx.resume();
+  const src=ctx.createMediaStreamSource(stream);
+  const an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
+  const buf=new Float32Array(an.fftSize);
+  const bar=document.getElementById(barId), peakEl=document.getElementById(peakId), clipEl=document.getElementById(clipId);
+  let peak=0, peakAt=0;
+  (function loop(){
+    an.getFloatTimeDomainData(buf);
+    let max=0; for(let i=0;i<buf.length;i++){ const v=Math.abs(buf[i]); if(v>max)max=v; }
+    if(max>peak){peak=max;peakAt=Date.now();}
+    if(Date.now()-peakAt>2500){peak=max;}
+    bar.style.width=Math.min(100,max*100)+'%';
+    peakEl.textContent = peak>0 ? (20*Math.log10(peak)).toFixed(1)+' dB' : '—';
+    if(peak>=0.99){ clipEl.textContent='CLIP!'; clipEl.className='clip-on'; }
+    requestAnimationFrame(loop);
+  })();
+}
+
+/* ============ 客席側 ============ */
+async function initSender(){
+  document.getElementById('setupView').classList.add('hidden');
+  document.getElementById('senderView').classList.remove('hidden');
+  keepAwake();
+  const code=Math.floor(1000+Math.random()*9000).toString();
+  document.getElementById('myRoomId').textContent=code;
+  await startSenderMedia();
+  await fillDevices();
+  document.getElementById('senderVideoOn').onchange=()=>startSenderMedia();
+  peer=new Peer(PREFIX+code,{debug:0});
+  peer.on('open',()=>{
+    setStatus('待機中 '+code);
+    const url=location.origin+location.pathname+'?room='+code;
+    const box=document.getElementById('qrBox'); box.classList.remove('hidden'); box.innerHTML='';
+    try{ new QRCode(box,{text:url,width:132,height:132,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ box.classList.add('hidden'); }
+  });
+  peer.on('connection',conn=>{
+    conn.on('open',()=>{
+      setStatus('指揮台と接続中',true);
+      currentCall=peer.call(conn.peer,localStream,{sdpTransform:tuneSdp});
+    });
+  });
+  peer.on('error',e=>setStatus('エラー: '+e.type));
+}
+
+async function startSenderMedia(){
+  const withVideo=document.getElementById('senderVideoOn').checked;
+  const aSel=document.getElementById('audioSource'), vSel=document.getElementById('videoSource');
+  if(localStream) localStream.getTracks().forEach(t=>t.stop());
+  try{
+    localStream=await navigator.mediaDevices.getUserMedia({
+      audio:{ deviceId:aSel&&aSel.value?{exact:aSel.value}:undefined,
+              echoCancellation:false, noiseSuppression:false, autoGainControl:false,
+              channelCount:2, sampleRate:48000 },
+      video: withVideo ? { deviceId:vSel&&vSel.value?{exact:vSel.value}:undefined,
+              width:{ideal:640}, height:{ideal:360}, frameRate:{ideal:30} } : false
+    });
+  }catch(err){ alert('マイク許可が必要です。設定 > Safari > マイク を確認してください。\n'+err.message); return; }
+  const lv=document.getElementById('localVideo');
+  lv.srcObject=localStream; lv.classList.toggle('hidden',!withVideo);
+  setupMeter(localStream,'senderMeter','senderPeak','senderClip');
+  /* 接続中にマイク／映像を切り替えたら送り直す */
+  if(currentCall&&peer){
+    const dest=Object.keys(peer.connections||{})[0];
+    if(dest){ try{currentCall.close();}catch(e){} currentCall=peer.call(dest,localStream,{sdpTransform:tuneSdp}); }
+  }
+}
+
+async function fillDevices(){
+  const devs=await navigator.mediaDevices.enumerateDevices();
+  const aSel=document.getElementById('audioSource'), vSel=document.getElementById('videoSource');
+  const keepA=aSel.value, keepV=vSel.value; aSel.innerHTML=''; vSel.innerHTML='';
+  devs.forEach(d=>{
+    const o=document.createElement('option'); o.value=d.deviceId;
+    o.text=d.label||(d.kind==='audioinput'?'マイク':'カメラ');
+    if(d.kind==='audioinput')aSel.appendChild(o);
+    if(d.kind==='videoinput')vSel.appendChild(o);
+  });
+  if(keepA)aSel.value=keepA; if(keepV)vSel.value=keepV;
+  aSel.onchange=()=>startSenderMedia(); vSel.onchange=()=>startSenderMedia();
+}
+
+/* ============ 指揮台側 ============ */
+function initReceiver(){
+  document.getElementById('setupView').classList.add('hidden');
+  document.getElementById('receiverView').classList.remove('hidden');
+  keepAwake();
+  const q=new URLSearchParams(location.search).get('room');
+  if(q) document.getElementById('targetRoomId').value=q;
+  peer=new Peer({debug:0});
+  peer.on('open',()=>setStatus('接続の準備ができました'));
+  peer.on('call',call=>{
+    currentCall=call;
+    call.answer();
+    /* 受信側のバッファを最小に寄せる（対応ブラウザのみ有効） */
+    call.on('stream',stream=>{
+      remoteStream=stream;
+      const rv=document.getElementById('remoteVideo');
+      rv.srcObject=stream; rv.muted=false;
+      rv.play().catch(()=>{});
+      try{ call.peerConnection.getReceivers().forEach(r=>{ try{r.jitterBufferTarget=0;}catch(e){} try{r.playoutDelayHint=0;}catch(e){} }); }catch(e){}
+      document.getElementById('statMode').textContent = stream.getVideoTracks().length?'映像＋音声':'音声のみ';
+      document.getElementById('remoteVideo').style.display = stream.getVideoTracks().length?'block':'none';
+      setupMeter(stream,'receiverMeter','receiverPeak','receiverClip');
+      setStatus('客席の音を受信中',true);
+      startStats(call);
+    });
+    call.on('close',()=>setStatus('切断されました'));
+  });
+  peer.on('error',e=>setStatus('エラー: '+e.type));
+}
+
+function connectToSender(){
+  const code=document.getElementById('targetRoomId').value.trim();
+  if(code.length!==4){ alert('4桁の番号を入れてください'); return; }
+  setStatus('接続しています…');
+  const conn=peer.connect(PREFIX+code,{reliable:true});
+  conn.on('open',()=>{
+    document.getElementById('connectBox').classList.add('hidden');
+    document.getElementById('monitorBox').classList.remove('hidden');
+  });
+  conn.on('error',()=>setStatus('接続できませんでした'));
+  setTimeout(()=>{ if(!remoteStream) setStatus('待機中…客席側の準備を確認'); },6000);
+}
+
+function startStats(call){
+  if(statsTimer)clearInterval(statsTimer);
+  statsTimer=setInterval(async()=>{
+    try{
+      const stats=await call.peerConnection.getStats();
+      stats.forEach(s=>{
+        if(s.type==='candidate-pair'&&s.state==='succeeded'&&s.currentRoundTripTime!=null)
+          document.getElementById('statRtt').textContent=Math.round(s.currentRoundTripTime*1000);
+        if((s.type==='inbound-rtp'||s.type==='remote-inbound-rtp')&&s.jitter!=null)
+          document.getElementById('statJitter').textContent=Math.round(s.jitter*1000);
+      });
+    }catch(e){}
+  },2000);
+}
+
+document.addEventListener('change',e=>{
+  if(e.target.id==='recvVideoOn'){
+    document.getElementById('remoteVideo').style.display=e.target.checked?'block':'none';
+  }
+});
+
+/* 録画・録音 → そのまま再生確認 */
+function pickMime(){
+  const list=['video/mp4','video/webm;codecs=vp8,opus','video/webm','audio/webm;codecs=opus','audio/mp4'];
+  for(const m of list){ try{ if(MediaRecorder.isTypeSupported(m)) return m; }catch(e){} }
+  return '';
+}
+function toggleRecording(){
+  const btn=document.getElementById('recordBtn');
+  if(!recording){
+    if(!remoteStream){ alert('まだ接続されていません'); return; }
+    const audioOnly=document.getElementById('audioOnlyRec').checked;
+    const src=audioOnly?new MediaStream(remoteStream.getAudioTracks()):remoteStream;
+    const mime=pickMime();
+    chunks=[];
+    try{ recorder=new MediaRecorder(src, mime?{mimeType:mime,audioBitsPerSecond:192000}:undefined); }
+    catch(e){ alert('この端末では録画が使えません: '+e.message); return; }
+    recorder.ondataavailable=e=>{ if(e.data.size)chunks.push(e.data); };
+    recorder.onstop=()=>{
+      const type=mime||'video/webm';
+      const blob=new Blob(chunks,{type});
+      const url=URL.createObjectURL(blob);
+      const pv=document.getElementById('playbackVideo'); pv.src=url;
+      const dl=document.getElementById('downloadLink'); dl.href=url;
+      dl.download='hall-take-'+new Date().toISOString().slice(11,19).replace(/:/g,'')+(type.includes('mp4')?'.mp4':'.webm');
+      document.getElementById('playbackArea').classList.remove('hidden');
+      setStatus('客席の音を受信中',true);
+    };
+    recorder.start(1000);
+    recording=true; btn.textContent='■ 止めて確認する'; setStatus('録っています',false,true);
+  }else{
+    recorder.stop(); recording=false; btn.textContent='● 録る';
+  }
+}
+</script>
+</body>
+</html>
