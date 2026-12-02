@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SonoBus 手順｜SONORA HALL 併用ガイド</title>
+<style>
+:root{--gold:#C79550;--gold-l:#FFD974;--ivory:#F5EEDF;--dim:rgba(245,238,223,.66);--line:rgba(199,149,80,.35)}
+*{box-sizing:border-box}
+body{margin:0;background:#0B0908;color:var(--ivory);font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;line-height:1.85;padding:28px 20px 60px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-family:'Cormorant Garamond','Hiragino Mincho ProN',serif;letter-spacing:.22em;font-weight:500;font-size:24px;text-align:center;margin:6px 0 2px}
+.sub{text-align:center;color:var(--gold-l);letter-spacing:.34em;font-size:11px;margin-bottom:8px}
+.lead{text-align:center;color:var(--dim);font-size:13px;margin-bottom:26px}
+h2{font-size:16px;color:var(--gold-l);letter-spacing:.08em;border-bottom:1px solid var(--line);padding-bottom:6px;margin:30px 0 10px}
+h2 .n{font-family:serif;margin-right:8px}
+ol,ul{margin:6px 0;padding-left:22px;font-size:14.5px}
+li{margin:5px 0}
+small,.note{color:var(--dim);font-size:12.5px}
+.box{border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:12px 0;background:rgba(199,149,80,.06);font-size:13.5px}
+b.k{color:var(--gold-l)}
+.warn{border-color:rgba(233,50,46,.5);background:rgba(233,50,46,.06)}
+table{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+td{border-bottom:1px solid rgba(245,238,223,.1);padding:7px 4px;vertical-align:top}
+td:first-child{color:var(--gold-l);white-space:nowrap;width:42%}
+footer{margin-top:36px;text-align:center;color:var(--dim);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>SONOBUS 手順</h1>
+<div class="sub">FASTEST AUDIO FOR SONORA HALL</div>
+<p class="lead">音だけを最速で届けるための、SonoBus（無料アプリ）の設定手順です。<br>映像と録音はSONORA HALL、速さはSonoBus、という使い分けです。</p>
+
+<h2><span class="n">0</span>準備（両方のiPhone）</h2>
+<ol>
+<li>App Storeで <b class="k">SonoBus</b> を検索して、両台に入れる（無料）。</li>
+<li>指揮台のiPhoneで「インターネット共有」をONにし、客席のiPhoneをそれにつなぐ。<span class="note">（自宅で試す時は、同じWi-Fiにつないでも同じことができます）</span></li>
+<li>客席のiPhoneに MV88+ をつなぎ、MOTIVアプリで向きとゲインを先に設定する。設定が終わったらMOTIVは完全終了する。</li>
+<li>指揮台のiPhoneにイヤホンをつなぐ。</li>
+<li>客席のiPhoneは「設定 → 画面表示と明るさ → 自動ロック → なし」にしておく。</li>
+</ol>
+<div class="box warn"><b>イヤホンは有線で。</b>Bluetoothは約200msの遅延が乗り、SonoBusの速さが消えます。ワイヤレスしかない場合は、遅延が増える前提で使ってください。</div>
+
+<h2><span class="n">1</span>客席側（送るiPhone）</h2>
+<ol>
+<li>SonoBusを開く。初めての時はマイクの許可を出す。</li>
+<li><b class="k">Setup Audio</b> で、サンプルレートを <b class="k">48000 Hz</b> にする。</li>
+<li>オーディオバッファは <b class="k">128 samples</b> から始める。<span class="note">（音が途切れる時は256に戻す。数字が小さいほど速い）</span></li>
+<li><b class="k">Connect</b> → <b class="k">Private Group</b> を選ぶ。</li>
+<li>グループ名を決めて入れる（例：hall-1203）。パスワードも設定する。ユーザー名は「客席」。</li>
+<li><b class="k">Connect to Group!</b> を押す。</li>
+</ol>
+
+<h2><span class="n">2</span>指揮台側（聞くiPhone）</h2>
+<ol>
+<li>SonoBusを開き、Setup Audioで同じ設定（48000 Hz／バッファ128）にする。</li>
+<li><b class="k">Connect</b> → <b class="k">Private Group</b> で、客席側と<b class="k">同じグループ名とパスワード</b>を入れる。ユーザー名は「指揮台」。</li>
+<li><b class="k">Connect to Group!</b> を押す。両方の名前が画面に出れば、つながっています。</li>
+</ol>
+
+<h2><span class="n">3</span>片方向にする（ハウリング防止）</h2>
+<ul>
+<li>指揮台側：自分の行の送信を<b class="k">ミュート</b>にする（指揮台からは送らない）。</li>
+<li>客席側：指揮台の行をミュートにする（念のため）。</li>
+<li>これで音は「客席 → 指揮台」だけに流れます。</li>
+</ul>
+
+<h2><span class="n">4</span>最速の設定（Options）</h2>
+<table>
+<tr><td>Default Send Quality</td><td><b class="k">PCM（無圧縮）</b>。同じネットワーク内ではこれが最速で最高音質。音が重い時だけ Opus 256 kbps/ch に落とす</td></tr>
+<tr><td>Default Jitter Buffer</td><td><b class="k">Manual</b> にして、<b class="k">10ms前後</b>から始める。音切れしたら少しずつ上げる。切れない範囲で一番小さい値が正解</td></tr>
+<tr><td>Send Stereo</td><td>ON（MV88+のステレオをそのまま送る）</td></tr>
+</table>
+<p class="note">接続中は、相手ごとに遅延の実測が画面に出ます。数字を見ながらジッターを詰めるのが確実です。目安として、片道25ms以下なら上出来、40msが音楽的な上限とされています。</p>
+
+<h2><span class="n">5</span>確認</h2>
+<ol>
+<li>客席のマイクの近くで手拍子や声を出す。</li>
+<li>指揮台のイヤホンで聞こえるか、遅延表示が何msかを確認する。</li>
+</ol>
+
+<h2>圏外のホールでは（任意・上級）</h2>
+<p style="font-size:14px">SonoBusは通常、グループの「出会い」だけにインターネット上のサーバーを使います（音そのものは2台の間を直接流れます）。電波の届かないホールでは、Private Groupの接続サーバー欄に、相手のiPhoneのIPアドレス＋「:10999」と入れると、インターネットなしで出会えます（SonoBus自身が各台でサーバーを兼ねています）。</p>
+
+<h2>うまくいかない時</h2>
+<ul>
+<li>音が途切れる → バッファを一段上げる（128→256）、ジッターを少し上げる。</li>
+<li>相手が出てこない → グループ名とパスワードが両台で完全に同じか確認。両台ともSonoBusを開き直す。</li>
+<li>遅延が大きい → Bluetoothになっていないか、両台が同じネットワークかを確認。</li>
+</ul>
+
+<footer>SONORA HALL 併用ガイド ／ SonoBusはSonosaurusの無料・オープンソースアプリです（公式ガイド：sonobus.net）</footer>
+</div>
+</body>
+</html>
