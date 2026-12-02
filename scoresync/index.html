@@ -25,537 +25,168 @@
   <!-- qrcode-generator (ペアリング用QRコード生成・同期生成で確実に描画) -->
   <script src="vendor/qrcode.min.js"></script>
 
-  <style>
-    :root {
+  <style>:root{
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
       --safe-left: env(safe-area-inset-left, 0px);
       --safe-right: env(safe-area-inset-right, 0px);
-    }
-
-    html, body {
+    }html, body{
       font-family: 'Inter', 'Noto Sans JP', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: #050810;
       color: #f3f4f6;
       overscroll-behavior: none;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    /* オーバーレイの滑らかなフェード＆スケールトランジション */
-    .overlay-panel {
+    }/* オーバーレイの滑らかなフェード＆スケールトランジション */.overlay-panel{
       transition: opacity 160ms cubic-bezier(0.16, 1, 0.3, 1), transform 160ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .overlay-hidden {
+    }.overlay-hidden{
       opacity: 0;
       transform: scale(0.985);
       pointer-events: none;
-    }
-    .overlay-visible {
+    }.overlay-visible{
       opacity: 1;
       transform: scale(1);
       pointer-events: auto;
-    }
-
-    /* ステージ暗転モード（白背景の楽譜を黒背景・白音符へ反転） */
-    .night-score-filter {
+    }/* ステージ暗転モード（白背景の楽譜を黒背景・白音符へ反転） */.night-score-filter{
       filter: invert(0.92) hue-rotate(180deg) contrast(1.08);
-    }
-
-    /* 楽譜表示中は余白を最小限にして画面のほぼ100%をスコアに充てる */
-    .fullscreen-score-canvas {
+    }/* 楽譜表示中は余白を最小限にして画面のほぼ100%をスコアに充てる */.fullscreen-score-canvas{
       max-width: 100%;
       max-height: 100%;
-    }
-
-    /* ピンチズーム用トランスフォーム（PDFと書き込みレイヤーを一緒に拡大する） */
-    .zoom-target {
+    }/* ピンチズーム用トランスフォーム（PDFと書き込みレイヤーを一緒に拡大する） */.zoom-target{
       transform-origin: center center;
       will-change: transform;
-    }
-
-    /* ページめくりトランジション */
-    @keyframes pageTurnFlash {
+    }/* ページめくりトランジション */@keyframes pageTurnFlash{
       0% { opacity: 0.78; transform: scale(0.994); }
       100% { opacity: 1; transform: scale(1); }
-    }
-    .page-turn-anim {
+    }.page-turn-anim{
       animation: pageTurnFlash 160ms ease-out;
-    }
-
-    /* 控えめで確実なページめくり方向フィードバック */
-    @keyframes edgePulse {
+    }/* 控えめで確実なページめくり方向フィードバック */@keyframes edgePulse{
       0% { opacity: 0; }
       35% { opacity: 1; }
       100% { opacity: 0; }
-    }
-    .edge-pulse-active {
+    }.edge-pulse-active{
       animation: edgePulse 260ms ease-out forwards;
-    }
-
-    /* カスタムスクロールバー */
-    ::-webkit-scrollbar {
+    }/* カスタムスクロールバー */::-webkit-scrollbar{
       width: 6px;
       height: 6px;
-    }
-    ::-webkit-scrollbar-track {
+    }::-webkit-scrollbar-track{
       background: rgba(15, 23, 42, 0.4);
-    }
-    ::-webkit-scrollbar-thumb {
+    }::-webkit-scrollbar-thumb{
       background: rgba(100, 116, 139, 0.45);
       border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
+    }::-webkit-scrollbar-thumb:hover{
       background: rgba(148, 163, 184, 0.7);
-    }
-
-    /* === SONORA INTELLIGENCE texture === */
-    .btn-gloss{
+    }/* === SONORA INTELLIGENCE texture === */.btn-gloss{
       box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -10px 18px rgba(0,0,0,.28),0 4px 16px rgba(0,0,0,.38) !important;
       border:1px solid rgba(182,255,46,.35) !important;
-    }
-    .btn-dark-gloss{
+    }.btn-dark-gloss{
       box-shadow:inset 0 1px 0 rgba(255,255,255,.10),inset 0 -8px 14px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.30) !important;
       background:linear-gradient(180deg,#111a2e,#0a0f1e) !important;
       border-color:rgba(226,232,240,.14) !important;
-    }
-    .sonora-panel{
-      background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,0) 42%),rgba(10,15,30,.86) !important;
-      border-color:rgba(226,232,240,.13) !important;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 30px rgba(0,0,0,.42) !important;
-      backdrop-filter:blur(3px);
-      -webkit-backdrop-filter:blur(3px);
-    }
-    .logo-disc{position:relative;overflow:hidden;background:radial-gradient(circle at 35% 30%,#16233f,#0a0f1e 68%) !important;border-color:rgba(182,255,46,.35) !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 0 18px rgba(182,255,46,.12)}
-
-    /* === タイトル === */
-    .river-title{
-      font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif;
-      color:#f5f0df !important;
-      -webkit-text-fill-color:#f5f0df;
-      background:none;
-      letter-spacing:.28em;
-      font-weight:500;
-      font-size:clamp(.95rem,4.2vw,1.15rem);
-      text-align:center;
-      white-space:nowrap;
-    }
-    #canvasViewport > #singlePageWrapper,
-    #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}
-    #splitSimWrapper{background:transparent !important;}
-
-    /* === 見開きそのものがメニュー（抜本UI） === */
-    .spread-book,.spread-page,.spread-drop,.spread-action,.spread-room-input,.spread-subbtn,.spread-recent,.spread-labels{box-sizing:border-box;}
-    .spread-subbtn{white-space:nowrap;}
-    .spread-book{
-      display:flex;align-items:stretch;width:100%;max-width:560px;
-      filter:drop-shadow(0 22px 34px rgba(0,0,0,.55));
-    }
-    .spread-page{
-      flex:1 1 0;min-width:0;min-height:318px;
-      display:flex;flex-direction:column;gap:8px;
-      padding:14px 12px 12px;
-      color:#232f4d;
-      background:linear-gradient(168deg,#fdfaf0 0%,#f4edd9 52%,#eae1c6 100%);
-    }
-    .spread-page--left{
-      border-radius:14px 3px 3px 14px;
-      box-shadow:inset -20px 0 26px -20px rgba(24,19,4,.5),inset 0 1px 0 rgba(255,255,255,.75),0 0 42px rgba(245,240,223,.10);
-    }
-    .spread-page--right{
-      border-radius:3px 14px 14px 3px;
-      box-shadow:inset 20px 0 26px -20px rgba(24,19,4,.5),inset 0 1px 0 rgba(255,255,255,.75),0 0 42px rgba(245,240,223,.10);
-    }
-    .spread-seam{
-      flex:0 0 2px;width:2px;margin:12px 0;border-radius:9999px;
-      background:linear-gradient(180deg,rgba(182,255,46,0),rgba(182,255,46,.55) 32%,rgba(182,255,46,.55) 68%,rgba(182,255,46,0));
-      box-shadow:0 0 14px rgba(182,255,46,.4);
-    }
-    .spread-page-head{
-      font-family:Georgia,'Times New Roman','Hiragino Mincho ProN','Yu Mincho',serif;
-      font-size:12px;font-weight:700;letter-spacing:.14em;text-align:center;color:#263354;
-      padding-bottom:7px;border-bottom:1px solid rgba(38,51,84,.16);
-    }
-    .spread-drop{position:relative;overflow:hidden;
-      width:100%;min-height:104px;cursor:pointer;
-      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-      padding:10px 8px;border-radius:9px;text-align:center;
-      border:1.5px dashed rgba(38,51,84,.38);background:rgba(255,255,255,.34);
-      transition:border-color .15s ease,background .15s ease;
-    }
-
-    .spread-drop-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;}
-    .spread-drop:hover{border-color:rgba(101,163,13,.75);background:rgba(255,255,255,.5);}
-    .spread-drop-icon{color:#54658c;}
-    .spread-drop-name{
-      font-size:12px;font-weight:800;color:#1c2742;line-height:1.35;
-      max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-    }
-    .spread-drop-hint{font-size:10px;color:#5b6a8c;}
-    .spread-sample-link{
-      min-height:44px;padding:4px 6px;background:transparent;border:none;cursor:pointer;
-      font-size:11px;font-weight:600;color:#3d5a8f;text-decoration:underline;
-      text-underline-offset:3px;text-decoration-color:rgba(61,90,143,.45);
-    }
-    .spread-action{
-      margin-top:auto;width:100%;min-height:48px;padding:10px 8px;border-radius:9999px;cursor:pointer;
-      font-size:13px;font-weight:800;letter-spacing:.02em;color:#eef2e2;
-      background:linear-gradient(180deg,#141e36,#0a0f1e);
-      border:1px solid rgba(10,15,30,.65);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 5px 16px rgba(10,15,30,.4);
-      transition:filter .15s ease;
-    }
-    .spread-action:hover{filter:brightness(1.18);}
-    .spread-action--primary{
-      border-color:rgba(182,255,46,.8);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -8px 14px rgba(0,0,0,.35),0 5px 16px rgba(10,15,30,.4),0 0 16px rgba(182,255,46,.22);
-    }
-    .spread-room-label{
-      display:block;text-align:center;font-size:10px;font-weight:700;
-      letter-spacing:.18em;color:#5b6a8c;margin-top:2px;
-    }
-    .spread-room-input{
-      width:100%;min-height:62px;text-align:center;
-      font-size:30px;font-weight:800;letter-spacing:.26em;text-indent:.26em;color:#141d33;
-      background:transparent;border:none;border-bottom:2px solid rgba(38,51,84,.32);
-      border-radius:0;outline:none;padding:4px 0 6px;
-      font-family:'Inter','Noto Sans JP',sans-serif;
-    }
-    .spread-room-input::placeholder{color:rgba(38,51,84,.26);}
-    .spread-room-input:focus{
-      border-bottom-color:rgba(101,163,13,.95);
-      box-shadow:0 10px 14px -12px rgba(182,255,46,.65);
-    }
-    .spread-page-note{font-size:10px;line-height:1.65;color:#55637f;text-align:center;padding:0 2px;}
-    .spread-labels{
-      display:flex;width:100%;max-width:560px;margin-top:9px;
-      font-size:10px;letter-spacing:.16em;color:rgba(245,240,223,.62);
-    }
-    .spread-labels span{flex:1 1 0;text-align:center;}
-    .spread-subrow{
-      display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-top:14px;
-    }
-    .spread-subbtn{
-      min-height:44px;padding:8px 15px;border-radius:9999px;cursor:pointer;
-      display:inline-flex;align-items:center;gap:6px;
-      font-size:11px;font-weight:600;color:#cbd5e1;
-      background:linear-gradient(180deg,#111a2e,#0a0f1e);
-      border:1px solid rgba(226,232,240,.14);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.1),inset 0 -8px 14px rgba(0,0,0,.35),0 2px 10px rgba(0,0,0,.3);
-      transition:filter .15s ease;
-    }
-    .spread-subbtn:hover{filter:brightness(1.25);}
-    .spread-recent{
-      width:100%;max-width:560px;margin-top:12px;
-      background:rgba(10,15,30,.74);border:1px solid rgba(226,232,240,.1);
-      border-radius:14px;padding:10px 12px;
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 22px rgba(0,0,0,.35);
-    }
-    .spread-recent-list{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;}
-    .spread-recent-list > button{flex:0 0 auto;max-width:230px;}
-    @media (max-width:380px){
-      .spread-page{min-height:296px;padding:12px 9px 10px;}
-      .spread-room-input{font-size:26px;}
-      .spread-action{font-size:12px;}
-    }
-
-    /* === Quality polish (もう一段) === */
-    /* 1) ペアリングモーダルを見開きの世界へ */
-    #pairModal > div{
+    }/* === タイトル === */#canvasViewport > #singlePageWrapper, #canvasViewport > #splitSimWrapper{position:relative;z-index:1;}#splitSimWrapper{background:transparent !important;}/* === 見開きそのものがメニュー（抜本UI） === */.spread-drop-input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px;}/* === Quality polish (もう一段) === *//* 1) ペアリングモーダルを見開きの世界へ */#pairModal > div{
       background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 42%),rgba(10,15,30,.94) !important;
       border-color:rgba(226,232,240,.14) !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 44px rgba(0,0,0,.55) !important;
       backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    }
-    #pairModal > div::after{
+    }#pairModal > div::after{
       content:"";position:absolute;left:20px;right:20px;bottom:10px;height:2px;border-radius:9999px;
       background:linear-gradient(90deg,rgba(182,255,46,0),rgba(182,255,46,.55) 35%,rgba(182,255,46,.55) 65%,rgba(182,255,46,0));
       box-shadow:0 0 12px rgba(182,255,46,.35);pointer-events:none;
-    }
-    .pair-qr-page{
+    }.pair-qr-page{
       background:linear-gradient(168deg,#fdfaf0 0%,#f4edd9 55%,#eae1c6 100%) !important;
       border:1px solid rgba(245,240,223,.5) !important;
       border-radius:4px 16px 16px 4px !important;
       box-shadow:inset 20px 0 26px -20px rgba(24,19,4,.5),inset 0 1px 0 rgba(255,255,255,.75),0 0 42px rgba(245,240,223,.10),0 14px 30px rgba(0,0,0,.45) !important;
-    }
-    #pairModal .pair-room{
+    }#pairModal .pair-room{
       background:rgba(5,8,16,.6);border-color:rgba(182,255,46,.22);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 24px rgba(182,255,46,.05);
-    }
-    /* 2) コントロールHUD / 描画ツールバーをダークガラスへ */
-    #controlOverlay > div{
+    }/* 2) コントロールHUD / 描画ツールバーをダークガラスへ */#controlOverlay > div{
       background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 40%),rgba(10,15,30,.93) !important;
       border-color:rgba(226,232,240,.14) !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 18px 44px rgba(0,0,0,.5) !important;
       backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    }
-    #controlOverlay .hud-section{
+    }#controlOverlay .hud-section{
       background:rgba(5,8,16,.55);border-color:rgba(226,232,240,.10);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
-    }
-    #controlOverlay button:not(.btn-gloss):not(#btnAddBookmark):not(#btnBackToSetup):not(#btnCancelExit){
+    }#controlOverlay button:not(.btn-gloss):not(#btnAddBookmark):not(#btnBackToSetup):not(#btnCancelExit){
       background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 45%),#101828;
       border-color:rgba(226,232,240,.13);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 2px 8px rgba(0,0,0,.3);
-    }
-    #batteryMonitorBox{background:rgba(5,8,16,.55) !important;border-color:rgba(226,232,240,.10) !important;}
-    #drawToolbar{
+    }#batteryMonitorBox{background:rgba(5,8,16,.55) !important;border-color:rgba(226,232,240,.10) !important;}#drawToolbar{
       background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 45%),rgba(10,15,30,.94) !important;
       border-color:rgba(226,232,240,.16) !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px rgba(182,255,46,.05),0 10px 30px rgba(0,0,0,.5) !important;
       backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    }
-    #drawToolbar button:not(.rounded-full):not(#btnExitDrawMode):not(#btnClearDraw){
+    }#drawToolbar button:not(.rounded-full):not(#btnExitDrawMode):not(#btnClearDraw){
       background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,0) 45%),#101828;
       border:1px solid rgba(226,232,240,.12);color:#e2e8f0;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.07);
-    }
-    .btn-gloss{transition:transform .12s ease,filter .15s ease;}
-    .btn-gloss:active{transform:scale(.98);}
-    /* 3) トップ見開きの紙の実在感 */
-    .spread-book{position:relative;filter:drop-shadow(0 26px 38px rgba(0,0,0,.6));}
-    .spread-book::after{
-      content:"";position:absolute;left:6%;right:6%;bottom:-20px;height:24px;z-index:-1;
-      background:radial-gradient(ellipse at center,rgba(0,0,0,.55),rgba(0,0,0,0) 68%);
-      pointer-events:none;
-    }
-    .spread-page{
-      background-image:
-        radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.5),rgba(255,255,255,0) 55%),
-        repeating-linear-gradient(0deg,rgba(38,51,84,.028) 0,rgba(38,51,84,.028) 1px,transparent 1px,transparent 3px),
-        repeating-linear-gradient(90deg,rgba(38,51,84,.02) 0,rgba(38,51,84,.02) 1px,transparent 1px,transparent 4px),
-        linear-gradient(168deg,#fdfaf0 0%,#f4edd9 52%,#eae1c6 100%);
-      transition:box-shadow .3s ease,filter .3s ease;
-    }
-    .spread-page--left{box-shadow:inset -26px 0 32px -22px rgba(24,19,4,.55),inset 0 1px 0 rgba(255,255,255,.75),0 0 60px rgba(245,240,223,.08);}
-    .spread-page--right{box-shadow:inset 26px 0 32px -22px rgba(24,19,4,.55),inset 0 1px 0 rgba(255,255,255,.75),0 0 60px rgba(245,240,223,.08);}
-    /* 4) マイクロモーション */
-    @keyframes spreadBookIn{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .spread-book{animation:spreadBookIn .6s cubic-bezier(.16,1,.3,1) both;}
-    .spread-page:active{filter:brightness(1.045);}
-    .spread-action{transition:filter .15s ease,transform .12s ease;}
-    .spread-action:active{transform:scale(.98);filter:brightness(1.18);}
-    .spread-subbtn{transition:filter .15s ease,transform .12s ease;}
-    .spread-subbtn:active{transform:scale(.97);}
-    .spread-room-input{
-      background-image:linear-gradient(rgba(101,163,13,.95),rgba(101,163,13,.95));
-      background-repeat:no-repeat;background-position:50% 100%;background-size:0% 2px;
-      transition:background-size .38s cubic-bezier(.16,1,.3,1),border-bottom-color .38s ease,box-shadow .38s ease;
-    }
-    .spread-room-input:focus{
-      background-size:100% 2px;border-bottom-color:rgba(101,163,13,.95);
-      box-shadow:0 12px 16px -12px rgba(182,255,46,.55);
-    }
-    /* 5) サンプルリンクを静かなゴーストピルに（44px確保・順位は開始ピルの下） */
-    .spread-sample-link{
-      display:flex;align-items:center;justify-content:center;
-      border:1px solid rgba(61,90,143,.38);border-radius:9999px;
-      background:rgba(255,255,255,.28);text-decoration:none;
-      transition:background .15s ease,border-color .15s ease;
-    }
-    .spread-sample-link:hover{border-color:rgba(61,90,143,.6);background:rgba(255,255,255,.42);}
-    .spread-sample-link:active{background:rgba(255,255,255,.52);}
-    /* 7) 紙面の小文字を濃く */
-    .spread-drop-hint{color:#4d5d7d;}
-    .spread-room-label{color:#4d5d7d;}
-    .spread-page-note{color:#4a5a78;}
-    /* 6) 短い画面での詰め */
-    #setupScreen footer span{white-space:nowrap;}
-    @media (max-height:740px){
-      .spread-page{min-height:268px;padding-top:11px;padding-bottom:10px;gap:6px;}
-      .spread-drop{min-height:82px;}
-      .spread-labels{margin-top:6px;}
-      .spread-subrow{margin-top:10px;}
-      .spread-recent{margin-top:9px;}
-    }
-    @media (prefers-reduced-motion: reduce){
-      .spread-book{animation:none;}
-      .spread-action,.spread-subbtn,.spread-room-input,.spread-page{transition:none;}
-    }
-
-    /* 8) ステージの波紋（タップした場所に一度だけ） */
-    .stage-ripple{
+    }.btn-gloss{transition:transform .12s ease,filter .15s ease;}.btn-gloss:active{transform:scale(.98);}/* 3) トップ見開きの紙の実在感 *//* 4) マイクロモーション *//* 5) サンプルリンクを静かなゴーストピルに（44px確保・順位は開始ピルの下） *//* 7) 紙面の小文字を濃く *//* 6) 短い画面での詰め */#setupScreen footer span{white-space:nowrap;}/* 8) ステージの波紋（タップした場所に一度だけ） */.stage-ripple{
       position:fixed;z-index:45;border-radius:50%;pointer-events:none;
       border:1.5px solid rgba(182,255,46,.5);
       transform:translate(-50%,-50%) scale(.12);opacity:.85;
       animation:stageRipple .9s cubic-bezier(.16,1,.3,1) forwards;
       will-change:transform,opacity;
-    }
-    @keyframes stageRipple{
+    }@keyframes stageRipple{
       to{transform:translate(-50%,-50%) scale(7);opacity:0;}
-    }
-    @media (prefers-reduced-motion: reduce){ .stage-ripple{display:none;} }
-
-
-    /* === 左スタートの非対称化（基本は左ページから） === */
-    .spread-page{position:relative;}
-    .spread-page--left{
-      flex:1.14 1 0;z-index:2;margin-right:-7px;padding-right:19px;
-    }
-    .spread-page--right{
-      flex:.86 1 0;z-index:1;padding-left:17px;filter:saturate(.82) brightness(.965);
-      background-image:
-        radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.4),rgba(255,255,255,0) 55%),
-        repeating-linear-gradient(0deg,rgba(38,51,84,.028) 0,rgba(38,51,84,.028) 1px,transparent 1px,transparent 3px),
-        repeating-linear-gradient(90deg,rgba(38,51,84,.02) 0,rgba(38,51,84,.02) 1px,transparent 1px,transparent 4px),
-        linear-gradient(168deg,#f3eddb 0%,#e9e1cb 52%,#ddd2b4 100%);
-    }
-    .spread-seam{position:relative;z-index:3;}
-    .spread-page--right .spread-page-head{font-size:11px;letter-spacing:.12em;color:#3a4763;}
-    .spread-step{
-      position:absolute;top:8px;right:10px;width:17px;height:17px;border-radius:50%;
-      background:#b6ff2e;color:#0a0f1e;font-size:10px;font-weight:800;line-height:1;
-      display:flex;align-items:center;justify-content:center;
-      box-shadow:0 0 10px rgba(182,255,46,.45);
-      font-family:'Inter','Noto Sans JP',sans-serif;
-    }
-    .spread-start-note{
-      text-align:center;font-size:9px;font-weight:700;letter-spacing:.2em;color:#5c7200;margin-top:-3px;
-    }
-    .spread-page--right .spread-action{
-      min-height:44px;font-size:12px;font-weight:700;
-      background:linear-gradient(180deg,#232c47,#131a2c);
-      border-color:rgba(226,232,240,.22);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 3px 10px rgba(10,15,30,.3);
-    }
-    .spread-flow{
-      display:flex;align-items:center;width:100%;max-width:560px;margin-top:12px;padding:0 14%;
-    }
-    .spread-flow-line{
-      flex:1 1 auto;height:2px;border-radius:9999px;
-      background:linear-gradient(90deg,rgba(182,255,46,.45),rgba(182,255,46,.45)) no-repeat,rgba(182,255,46,.12);
-      background-size:110px 100%,100% 100%;background-position:-110px 0,0 0;
-      animation:spreadFlowDash 2.8s ease-in-out infinite;
-    }
-    @keyframes spreadFlowDash{
-      0%{background-position:-110px 0,0 0;}
-      65%,100%{background-position:calc(100% + 110px) 0,0 0;}
-    }
-    .spread-flow-arrow{
-      flex:0 0 auto;margin-left:5px;width:0;height:0;
-      border-top:3.5px solid transparent;border-bottom:3.5px solid transparent;
-      border-left:6px solid rgba(182,255,46,.8);
-    }
-    @media (max-width:380px){
-      .spread-room-input{font-size:24px;letter-spacing:.2em;text-indent:.2em;}
-    }
-    @media (prefers-reduced-motion: reduce){
-      .spread-flow-line{animation:none;}
-    }
-
-    /* === 9名会議（2026-12-01）没入感・わかりやすさ === */
-    /* 初回オープン：タイトル→本の順に静かに現れる */
-    #setupScreen header{animation:setupFadeIn .7s ease-out both;}
-    @keyframes setupFadeIn{from{opacity:0}to{opacity:1}}
-    /* 本の接地影が静かに呼吸する（生きている譜面台の気配） */
-    .spread-book::after{animation:bookShadowBreath 7s ease-in-out infinite alternate;}
-    @keyframes bookShadowBreath{from{opacity:.8;transform:scaleX(.985)}to{opacity:1;transform:scaleX(1.015)}}
-    @media (prefers-reduced-motion: reduce){
-      #setupScreen header,.spread-book::after{animation:none !important;}
-    }
-
-    /* === DUAL SPREAD（参考デザイン）トップ画面 === */
-    .ds-screen{
+    }@media (prefers-reduced-motion: reduce){.stage-ripple{display:none;}}/* === 左スタートの非対称化（基本は左ページから） === *//* === 9名会議（2026-12-01）没入感・わかりやすさ === *//* 初回オープン：タイトル→本の順に静かに現れる */#setupScreen header{animation:setupFadeIn .7s ease-out both;}@keyframes setupFadeIn{from{opacity:0}to{opacity:1}}/* 本の接地影が静かに呼吸する（生きている譜面台の気配） */@media (prefers-reduced-motion: reduce){#setupScreen header{animation:none !important;}}/* === DUAL SPREAD（参考デザイン）トップ画面 === */.ds-screen{
       background:
         radial-gradient(120% 60% at 12% -6%,rgba(37,99,235,.03),rgba(37,99,235,0) 55%),
         radial-gradient(120% 60% at 88% -6%,rgba(147,51,234,.025),rgba(147,51,234,0) 55%),
         radial-gradient(100% 46% at 50% 112%,rgba(76,29,149,.08),rgba(76,29,149,0) 60%),
         #010102;
       color:#f4f6ff;
-    }
-    .ds-header{
+    }.ds-header{
       position:relative;z-index:10;width:100%;max-width:64rem;margin:0 auto;
       display:flex;align-items:flex-start;justify-content:space-between;
       padding:0.35rem 1rem 0;
-    }
-    .ds-brand{display:flex;align-items:center;gap:.7rem;min-width:0;}
-    .ds-app-icon{
+    }.ds-brand{display:flex;align-items:center;gap:.7rem;min-width:0;}.ds-app-icon{
       width:44px;height:44px;border-radius:13px;flex-shrink:0;
       display:flex;align-items:center;justify-content:center;
       background:linear-gradient(#0b0e1a,#0b0e1a) padding-box,linear-gradient(135deg,#22d3ee,#2563eb,#a855f7) border-box;
       border:1.5px solid transparent;
       box-shadow:0 0 14px rgba(59,130,246,.32),inset 0 1px 0 rgba(255,255,255,.10);
-    }
-    .ds-app-icon svg{width:25px;height:25px;}
-    .ds-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;}
-    .ds-title{
+    }.ds-app-icon svg{width:25px;height:25px;}.ds-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:.3rem;}.ds-title{
       font-family:'Inter','Noto Sans JP',-apple-system,sans-serif !important;
       color:#ffffff !important;-webkit-text-fill-color:#ffffff;
       letter-spacing:.29em;font-weight:500;font-size:clamp(.98rem,4.7vw,1.16rem);
       text-align:left;white-space:nowrap;line-height:1.15;margin:0;
-    }
-    .ds-subtitle{font-size:9px;font-weight:600;letter-spacing:.52em;color:rgba(226,232,255,.62);white-space:nowrap;}
-    .ds-hamburger{
+    }.ds-subtitle{font-size:9px;font-weight:600;letter-spacing:.52em;color:rgba(226,232,255,.62);white-space:nowrap;}.ds-hamburger{
       position:relative;width:40px;height:40px;border-radius:50%;flex-shrink:0;
       display:flex;align-items:center;justify-content:center;color:#eef1ff;
       background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.10),rgba(255,255,255,.02) 62%);
       border:1px solid rgba(226,232,255,.20);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 18px rgba(0,0,0,.45);
       transition:transform .12s ease,filter .15s ease;
-    }
-    .ds-hamburger:active{transform:scale(.94);filter:brightness(1.3);}
-    .ds-hamburger svg{width:19px;height:19px;}
-    .ds-badge-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#b6ff2e;box-shadow:0 0 8px rgba(182,255,46,.85);}
-    .ds-stage{
+    }.ds-hamburger:active{transform:scale(.94);filter:brightness(1.3);}.ds-hamburger svg{width:19px;height:19px;}.ds-badge-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#b6ff2e;box-shadow:0 0 8px rgba(182,255,46,.85);}.ds-stage{
       position:relative;z-index:10;width:100%;max-width:64rem;margin:0 auto;flex:1;
       display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
       padding:0.4rem 0 0;
-    }
-    .ds-domes{
+    }.ds-domes{
       position:relative;display:flex;width:100%;overflow:visible;
       height:min(47vh,470px);min-height:380px;margin-top:5.8125rem;
       animation:dsDomesIn .7s cubic-bezier(.16,1,.3,1) both;
-    }
-    /* 本家実測に基づくドーム描画（SVG）：内部はほぼ黒、光は縁のリムと継ぎ目中央だけ */
-    .ds-bg{position:absolute;left:0;top:0;width:100%;height:calc(100% + 64px);z-index:0;pointer-events:none;overflow:visible;}
-    @keyframes dsDomesIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
-    .ds-domes::before{
+    }/* 本家実測に基づくドーム描画（SVG）：内部はほぼ黒、光は縁のリムと継ぎ目中央だけ */.ds-bg{position:absolute;left:0;top:0;width:100%;height:calc(100% + 64px);z-index:0;pointer-events:none;overflow:visible;}@keyframes dsDomesIn{from{opacity:0;transform:translateY(16px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}.ds-domes::before{
       content:"";position:absolute;inset:0;z-index:1;pointer-events:none;opacity:.035;
       background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.55 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
-    }
-    .ds-domes::after{
+    }.ds-domes::after{
       display:none;
       content:"";position:absolute;left:50%;bottom:-52px;transform:translateX(-50%);
       width:135%;height:96px;border-radius:50%;pointer-events:none;z-index:0;
       border-top:1.5px solid rgba(140,160,230,.45);
       background:radial-gradient(ellipse at 50% 0%,rgba(90,110,200,.16),rgba(90,110,200,0) 62%);
-    }
-    .ds-dome{position:relative;flex:1 1 0;min-width:0;}
-    /* ドームの光は .ds-bg（SVG）が担う。旧・楕円グロー疑似要素は廃止 */
-    .ds-dome::before,.ds-dome::after{display:none;}
-    /* 起点の合図：左ページ未選択の間だけ、左ドームの継ぎ目グローが静かに明滅する */
-    .ds-domes:not(.ds-has-score) .ds-pulse{animation:dsGlowPulse 2.8s ease-in-out infinite;}
-    @keyframes dsGlowPulse{0%,100%{opacity:.55}50%{opacity:1}}
-    .ds-seam{
+    }.ds-dome{position:relative;flex:1 1 0;min-width:0;}/* ドームの光は .ds-bg（SVG）が担う。旧・楕円グロー疑似要素は廃止 */.ds-dome::before, .ds-dome::after{display:none;}/* 起点の合図：左ページ未選択の間だけ、左ドームの継ぎ目グローが静かに明滅する */.ds-domes:not(.ds-has-score) .ds-pulse{animation:dsGlowPulse 2.8s ease-in-out infinite;}@keyframes dsGlowPulse{0%,100%{opacity:.55}50%{opacity:1}}.ds-seam{
       position:absolute;left:50%;top:-6px;bottom:-58px;width:3px;transform:translateX(-50%);z-index:1;pointer-events:none;
       background:linear-gradient(180deg,rgba(170,205,255,0) 0%,rgba(170,205,255,.01) 12%,rgba(170,205,255,.04) 23%,rgba(170,205,255,.07) 28%,rgba(170,205,255,.20) 33%,rgba(190,220,255,.85) 40%,rgba(255,255,255,1) 47%,rgba(235,245,255,.98) 50%,rgba(200,222,255,.78) 56%,rgba(185,200,250,.70) 63%,rgba(175,195,248,.66) 70%,rgba(170,185,245,.55) 77%,rgba(165,180,240,.46) 84%,rgba(162,185,242,.26) 92%,rgba(160,200,255,0) 100%);
       
       border-radius:9999px;
-    }
-    .ds-seam::after{display:none;}
-    .ds-dome-hit{
+    }.ds-seam::after{display:none;}.ds-dome-hit{
       position:absolute;inset:0;z-index:2;
       display:flex;flex-direction:column;align-items:center;justify-content:center;
       padding:0 10px 74px;cursor:pointer;text-align:center;
       background:none;border:none;color:#fff;
       transition:filter .15s ease;
       -webkit-tap-highlight-color:transparent;
-    }
-    .ds-dome-hit:active{filter:brightness(1.35);}
-    .ds-dome-icon{width:52px;height:52px;color:#ffffff;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));}
-    .ds-dome-head{margin-top:13px;font-size:17px;font-weight:700;letter-spacing:.06em;line-height:1.45;text-shadow:0 2px 12px rgba(0,0,0,.5);}
-    .ds-start-note{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#bef264;text-shadow:0 1px 8px rgba(0,0,0,.55);}
-    .ds-invite-note{margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.05em;color:#f3e8ff;text-shadow:0 1px 8px rgba(0,0,0,.55);}
-    .ds-file-name{display:none;margin-top:5px;max-width:100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5);}
-    /* ファイル名とQRヒントは、楽譜が選択された時だけ出す（ds-has-score が表示条件） */
-    .ds-domes.ds-has-score .ds-file-name{display:block;}
-    .ds-qr-hint{display:none;margin-top:3px;font-size:10px;letter-spacing:.05em;color:rgba(165,205,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.5);}
-    .ds-domes.ds-has-score .ds-qr-hint{display:block;}
-    /* 選択済みの間は「選ぶ」ヒントを消し、QRヒントに譲る（ドームタップ＝QR再表示のため） */
-    .ds-domes.ds-has-score .ds-note-panel--left .ds-dome-hint{display:none;}
-    /* 未選択時は2行（スタート／選ぶ）だけ：間隔はφカスケードの5を踏んで中央に落ち着かせる */
-    .ds-domes:not(.ds-has-score) .ds-note-panel--left .ds-dome-hint{margin-top:5px;}
-    .ds-dome-hint{margin-top:3px;font-size:10px;color:rgba(226,232,255,.68);}
-    .ds-step{
+    }.ds-dome-hit:active{filter:brightness(1.35);}.ds-dome-icon{width:52px;height:52px;color:#ffffff;filter:drop-shadow(0 2px 10px rgba(0,0,0,.45));}.ds-dome-head{margin-top:13px;font-size:17px;font-weight:700;letter-spacing:.06em;line-height:1.45;text-shadow:0 2px 12px rgba(0,0,0,.5);}.ds-start-note{margin-top:8px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#bef264;text-shadow:0 1px 8px rgba(0,0,0,.55);}.ds-invite-note{margin-top:8px;font-size:12px;font-weight:700;letter-spacing:.05em;color:#f3e8ff;text-shadow:0 1px 8px rgba(0,0,0,.55);}.ds-file-name{display:none;margin-top:5px;max-width:100%;font-size:11px;font-weight:600;color:rgba(255,255,255,.92);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 8px rgba(0,0,0,.5);}/* ファイル名とQRヒントは、楽譜が選択された時だけ出す（ds-has-score が表示条件） */.ds-domes.ds-has-score .ds-file-name{display:block;}.ds-qr-hint{display:none;margin-top:3px;font-size:10px;letter-spacing:.05em;color:rgba(165,205,255,.82);text-shadow:0 1px 8px rgba(0,0,0,.5);}.ds-domes.ds-has-score .ds-qr-hint{display:block;}/* 選択済みの間は「選ぶ」ヒントを消し、QRヒントに譲る（ドームタップ＝QR再表示のため） */.ds-domes.ds-has-score .ds-note-panel--left .ds-dome-hint{display:none;}/* 未選択時は2行（スタート／選ぶ）だけ：間隔はφカスケードの5を踏んで中央に落ち着かせる */.ds-domes:not(.ds-has-score) .ds-note-panel--left .ds-dome-hint{margin-top:5px;}.ds-dome-hint{margin-top:3px;font-size:10px;color:rgba(226,232,255,.68);}.ds-step{
       position:absolute;z-index:3;width:22px;height:22px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;
       font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);
@@ -563,28 +194,14 @@
       border:1px solid rgba(205,228,255,.38);
       backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35);
       box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(165,205,255,.22);
-    }
-    /* ステップ数字はパネルの左上に半分重なるタブ型マーカーとして置く（中心＝パネルの角） */
-    .ds-note-panel .ds-step{top:-11px;left:-11px;}
-    /* 積み重ねはドームの質量の下半分へ（主ブロック中心＝約0.565H）。開始ピルを廃した分、
-       空いた下の空間を使って全体をさらに下げ、左右とも中心が一致するよう上下パディングで調整 */
-    .ds-dome--left .ds-dome-hit{padding-top:80px;padding-bottom:28px;}
-    .ds-dome--left .ds-file-name{margin-top:5px;}
-    .ds-dome--right .ds-dome-hit{padding-top:64px;padding-bottom:12px;}
-    .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}
-    .ds-note-panel--right .ds-step{background:rgba(208,165,255,.16);border-color:rgba(233,208,255,.38);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(221,180,255,.22);}
-    /* 説明文ブロックを、薄い磨りガラスの「押せる面」として見せるパネル（実際のタップはドーム全面） */
-    .ds-note-panel{
+    }/* ステップ数字はパネルの左上に半分重なるタブ型マーカーとして置く（中心＝パネルの角） */.ds-note-panel .ds-step{top:-11px;left:-11px;}/* 積み重ねはドームの質量の下半分へ（主ブロック中心＝約0.565H）。開始ピルを廃した分、
+       空いた下の空間を使って全体をさらに下げ、左右とも中心が一致するよう上下パディングで調整 */.ds-dome--left .ds-dome-hit{padding-top:80px;padding-bottom:28px;}.ds-dome--left .ds-file-name{margin-top:5px;}.ds-dome--right .ds-dome-hit{padding-top:64px;padding-bottom:12px;}.ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}.ds-note-panel--right .ds-step{background:rgba(208,165,255,.16);border-color:rgba(233,208,255,.38);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(221,180,255,.22);}/* 説明文ブロックを、薄い磨りガラスの「押せる面」として見せるパネル（実際のタップはドーム全面） */.ds-note-panel{
       position:relative;
       margin-top:8px;display:flex;flex-direction:column;align-items:center;max-width:100%;
       padding:9px 15px 10px;border-radius:18px;pointer-events:none;
       backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
-    }
-    .ds-note-panel--left{background:rgba(96,150,255,.07);border:1px solid rgba(165,205,255,.16);}
-    .ds-note-panel--right{background:rgba(190,130,255,.07);border:1px solid rgba(221,180,255,.16);}
-    .ds-note-panel .ds-start-note,.ds-note-panel .ds-invite-note{margin-top:0;}
-    .ds-demo-pill{
+    }.ds-note-panel--left{background:rgba(96,150,255,.07);border:1px solid rgba(165,205,255,.16);}.ds-note-panel--right{background:rgba(190,130,255,.07);border:1px solid rgba(221,180,255,.16);}.ds-note-panel .ds-start-note, .ds-note-panel .ds-invite-note{margin-top:0;}.ds-demo-pill{
       margin-top:2px;min-height:56px;padding:.7rem 1.4rem;border-radius:9999px;
       display:flex;align-items:center;gap:.7rem;
       font-size:15px;font-weight:600;letter-spacing:.05em;color:#f1f4ff;
@@ -592,169 +209,111 @@
       border:1px solid rgba(226,232,255,.26);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 10px 26px rgba(0,0,0,.45);
       transition:transform .12s ease,filter .15s ease;
-    }
-    .ds-demo-pill:active{transform:scale(.98);filter:brightness(1.25);}
-    .ds-bottom-row{
+    }.ds-demo-pill:active{transform:scale(.98);filter:brightness(1.25);}.ds-bottom-row{
       position:relative;z-index:2;
       display:flex;gap:.55rem;width:100%;max-width:36rem;box-sizing:border-box;
       padding:0 .9rem;margin-top:41px;
-    }
-    .ds-bottom-row .ds-demo-pill{
+    }.ds-bottom-row .ds-demo-pill{
       flex:1 1 0;min-width:0;justify-content:center;margin-top:0;
       padding:.65rem .55rem;gap:.45rem;
       font-size:13.5px;letter-spacing:.03em;white-space:nowrap;
-    }
-    .ds-bottom-row .ds-demo-icon{width:20px;height:20px;flex-shrink:0;}
-    .ds-bottom-row .ds-chevron{margin-left:.1rem;font-size:17px;}
-    .ds-demo-icon{width:24px;height:24px;color:rgba(226,232,255,.85);}
-    .ds-chevron{margin-left:.35rem;font-size:20px;color:rgba(226,232,255,.6);line-height:1;}
-    .ds-tagline{
+    }.ds-bottom-row .ds-demo-icon{width:20px;height:20px;flex-shrink:0;}.ds-bottom-row .ds-chevron{margin-left:.1rem;font-size:17px;}.ds-demo-icon{width:24px;height:24px;color:rgba(226,232,255,.85);}.ds-chevron{margin-left:.35rem;font-size:20px;color:rgba(226,232,255,.6);line-height:1;}.ds-tagline{
       margin-top:auto;padding-top:26px;
       font-size:10px;font-weight:600;letter-spacing:.5em;color:rgba(203,213,245,.55);text-align:center;white-space:nowrap;
-    }
-    @media (max-height:740px){
-      .ds-domes{height:46vh;min-height:336px;margin-top:2.125rem;}
-      .ds-dome-hit{padding-bottom:59px;}
-      .ds-dome--left .ds-dome-hit{padding-top:72px;padding-bottom:28px;}
-      .ds-dome--right .ds-dome-hit{padding-top:58px;padding-bottom:14px;}
-      .ds-bottom-row{margin-top:20px;}
-    }
-    @media (prefers-reduced-motion: reduce){
-      .ds-domes{animation:none;}
-      .ds-domes:not(.ds-has-score) .ds-pulse{animation:none;}
-    }
-
-    /* === DUAL SPREAD：接続シート／メニューパネル === */
-    .ds-layer{
+    }@media (max-height:740px){.ds-domes{height:46vh;min-height:336px;margin-top:2.125rem;}.ds-dome-hit{padding-bottom:59px;}.ds-dome--left .ds-dome-hit{padding-top:72px;padding-bottom:28px;}.ds-dome--right .ds-dome-hit{padding-top:58px;padding-bottom:14px;}.ds-bottom-row{margin-top:20px;}}@media (prefers-reduced-motion: reduce){.ds-domes{animation:none;}.ds-domes:not(.ds-has-score) .ds-pulse{animation:none;}}/* === DUAL SPREAD：接続シート／メニューパネル === */.ds-layer{
       position:fixed;inset:0;z-index:30;
       display:flex;align-items:flex-end;justify-content:center;
       background:rgba(2,3,10,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
       padding:0 0 calc(0.75rem + var(--safe-bottom));
-    }
-    .ds-layer.hidden{display:none;}
-    .ds-sheet-card,.ds-menu-card{
+    }.ds-layer.hidden{display:none;}.ds-sheet-card, .ds-menu-card{
       position:relative;width:100%;max-width:30rem;max-height:86vh;overflow-y:auto;
       margin:0 .75rem;border-radius:22px;padding:1.15rem 1.15rem 1.25rem;
       background:linear-gradient(180deg,rgba(130,150,255,.08),rgba(255,255,255,0) 40%),rgba(7,8,17,.96);
       border:1px solid rgba(148,163,255,.26);
       box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 40px rgba(99,102,241,.14),inset 0 1px 0 rgba(255,255,255,.07);
       animation:dsSheetIn .28s cubic-bezier(.16,1,.3,1) both;
-    }
-    @keyframes dsSheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
-    .ds-layer-close{
+    }@keyframes dsSheetIn{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}.ds-layer-close{
       position:absolute;top:.6rem;right:.6rem;width:38px;height:38px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;color:rgba(226,232,255,.75);
       background:rgba(255,255,255,.05);border:1px solid rgba(226,232,255,.14);cursor:pointer;
-    }
-    .ds-layer-close svg{width:16px;height:16px;}
-    .ds-layer-close--inline{position:static;flex-shrink:0;}
-    .ds-sheet-title{font-size:16px;font-weight:800;letter-spacing:.05em;color:#fff;margin-bottom:.5rem;}
-    .ds-sheet-note{font-size:11.5px;line-height:1.7;color:rgba(203,213,245,.8);margin-bottom:1rem;}
-    .ds-room-label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:rgba(203,213,245,.78);margin-bottom:.4rem;}
-    .ds-room-input{
+    }.ds-layer-close svg{width:16px;height:16px;}.ds-layer-close--inline{position:static;flex-shrink:0;}.ds-sheet-title{font-size:16px;font-weight:800;letter-spacing:.05em;color:#fff;margin-bottom:.5rem;}.ds-sheet-note{font-size:11.5px;line-height:1.7;color:rgba(203,213,245,.8);margin-bottom:1rem;}.ds-room-label{display:block;font-size:11px;font-weight:700;letter-spacing:.14em;color:rgba(203,213,245,.78);margin-bottom:.4rem;}.ds-room-input{
       width:100%;min-height:62px;text-align:center;box-sizing:border-box;
       font-size:30px;font-weight:800;letter-spacing:.3em;color:#fff;
       background:rgba(255,255,255,.05);border:1px solid rgba(148,163,255,.35);border-radius:14px;
       outline:none;transition:border-color .2s ease,box-shadow .2s ease;
-    }
-    .ds-room-input::placeholder{color:rgba(203,213,245,.3);letter-spacing:.15em;}
-    .ds-room-input:focus{border-color:rgba(165,205,255,.85);box-shadow:0 0 0 3px rgba(96,165,250,.22);}
-    .ds-join-btn{
+    }.ds-room-input::placeholder{color:rgba(203,213,245,.3);letter-spacing:.15em;}.ds-room-input:focus{border-color:rgba(165,205,255,.85);box-shadow:0 0 0 3px rgba(96,165,250,.22);}.ds-join-btn{
       margin-top:.9rem;width:100%;min-height:52px;border-radius:9999px;cursor:pointer;
       font-size:14px;font-weight:800;letter-spacing:.05em;color:#17102e;
       background:linear-gradient(135deg,#c4b5fd,#93c5fd);
       border:1px solid rgba(255,255,255,.5);
       box-shadow:0 8px 22px rgba(147,51,234,.30),inset 0 1px 0 rgba(255,255,255,.55);
       transition:transform .12s ease,filter .15s ease;
-    }
-    .ds-join-btn:active{transform:scale(.98);filter:brightness(1.1);}
-    .ds-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}
-    .ds-menu-title{font-size:15px;font-weight:800;letter-spacing:.1em;color:#fff;}
-    .ds-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem;}
-    .ds-shortcut{
+    }.ds-join-btn:active{transform:scale(.98);filter:brightness(1.1);}.ds-menu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:.9rem;}.ds-menu-title{font-size:15px;font-weight:800;letter-spacing:.1em;color:#fff;}.ds-shortcuts{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem;margin-bottom:1rem;}.ds-shortcut{
       display:flex;flex-direction:column;align-items:center;gap:.4rem;
       font-size:10.5px;font-weight:700;color:rgba(226,232,255,.88);
       background:none;border:none;padding:.2rem 0;cursor:pointer;
-    }
-    .ds-shortcut-ic{
+    }.ds-shortcut-ic{
       width:52px;height:52px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;color:#e6ebff;
       background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.12),rgba(255,255,255,.03) 64%);
       border:1px solid rgba(148,163,255,.35);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 6px 16px rgba(0,0,0,.4);
       transition:transform .12s ease,filter .15s ease;
-    }
-    .ds-shortcut:active .ds-shortcut-ic{transform:scale(.93);filter:brightness(1.35);}
-    .ds-shortcut-ic svg{width:23px;height:23px;}
-    .ds-menu-item{
+    }.ds-shortcut:active .ds-shortcut-ic{transform:scale(.93);filter:brightness(1.35);}.ds-shortcut-ic svg{width:23px;height:23px;}.ds-menu-item{
       width:100%;min-height:50px;padding:.7rem .9rem;margin-bottom:.55rem;border-radius:14px;box-sizing:border-box;
       display:flex;align-items:center;justify-content:space-between;gap:.6rem;cursor:pointer;
       font-size:13.5px;font-weight:700;color:#eef1ff;text-align:left;
       background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
       border:1px solid rgba(226,232,255,.13);
       transition:filter .15s ease,transform .12s ease;
-    }
-    .ds-menu-item:active{transform:scale(.99);filter:brightness(1.25);}
-    .ds-menu-item .ds-chevron{margin-left:0;}
-    .ds-recent{margin:.35rem 0 .9rem;border-radius:14px;transition:box-shadow .45s ease,background .45s ease;}
-    .ds-recent--flash{box-shadow:0 0 0 1.5px rgba(182,255,46,.75),0 0 24px rgba(182,255,46,.22);background:rgba(182,255,46,.05);}
-    .ds-recent-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.5rem;}
-    .ds-recent-title{font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(226,232,255,.88);}
-    .ds-recent-count{font-weight:400;color:rgba(148,163,184,.9);}
-    .ds-clear-btn{min-height:36px;padding:.3rem .6rem;font-size:11px;color:rgba(203,213,245,.78);border-radius:9px;background:none;border:none;cursor:pointer;}
-    .ds-clear-btn:hover{color:#fda4af;}
-    .ds-recent-list{display:flex;flex-direction:column;gap:8px;}
-    .ds-recent-list > button{max-width:none;width:100%;box-sizing:border-box;}
-    .ds-info{
+    }.ds-menu-item:active{transform:scale(.99);filter:brightness(1.25);}.ds-menu-item .ds-chevron{margin-left:0;}.ds-recent{margin:.35rem 0 .9rem;border-radius:14px;transition:box-shadow .45s ease,background .45s ease;}.ds-recent--flash{box-shadow:0 0 0 1.5px rgba(182,255,46,.75),0 0 24px rgba(182,255,46,.22);background:rgba(182,255,46,.05);}.ds-recent-head{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin-bottom:.5rem;}.ds-recent-title{font-size:11px;font-weight:700;letter-spacing:.06em;color:rgba(226,232,255,.88);}.ds-recent-count{font-weight:400;color:rgba(148,163,184,.9);}.ds-clear-btn{min-height:36px;padding:.3rem .6rem;font-size:11px;color:rgba(203,213,245,.78);border-radius:9px;background:none;border:none;cursor:pointer;}.ds-clear-btn:hover{color:#fda4af;}.ds-recent-list{display:flex;flex-direction:column;gap:8px;}.ds-recent-list > button{max-width:none;width:100%;box-sizing:border-box;}.ds-info{
       margin:.2rem 0 .8rem;padding:.8rem .9rem;border-radius:14px;
       background:rgba(255,255,255,.04);border:1px solid rgba(226,232,255,.10);
       font-size:11.5px;line-height:1.7;color:rgba(203,213,245,.82);
-    }
-    .ds-menu-note{font-size:10.5px;line-height:1.7;color:rgba(148,163,184,.78);text-align:center;margin-top:.4rem;}
-
-    /* === DUAL SPREAD：ペアリング／承認を黒ガラスの世界へ === */
-    #pairModal > div{
+    }.ds-menu-note{font-size:11px;line-height:1.7;color:rgba(203,213,225,.92);text-align:center;margin-top:.4rem;}/* === DUAL SPREAD：ペアリング／承認を黒ガラスの世界へ === */#pairModal > div{
       background:linear-gradient(180deg,rgba(120,140,255,.07),rgba(255,255,255,0) 42%),rgba(6,7,14,.95) !important;
       border-color:rgba(148,163,255,.30) !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.6),0 0 44px rgba(99,102,241,.16) !important;
       backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    }
-    #pairModal > div::after{
+    }#pairModal > div::after{
       background:linear-gradient(90deg,rgba(56,189,248,0),rgba(56,189,248,.6) 35%,rgba(192,132,252,.6) 65%,rgba(192,132,252,0));
       box-shadow:0 0 12px rgba(129,140,248,.4);
-    }
-    #pairModal .pair-room{
+    }#pairModal .pair-room{
       border-color:rgba(148,163,255,.30);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.05),inset 0 0 24px rgba(99,102,241,.07);
-    }
-    #joinApprovalPrompt > div{
+    }#joinApprovalPrompt > div{
       background:linear-gradient(180deg,rgba(120,140,255,.08),rgba(255,255,255,0) 45%),rgba(6,7,14,.96) !important;
       border-color:rgba(148,163,255,.42) !important;
       box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 44px rgba(0,0,0,.6),0 0 36px rgba(99,102,241,.20) !important;
       backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-    }
-
-    /* === 本番モード === */
-    #perfExitZone{display:none;position:fixed;right:0;bottom:0;width:92px;height:92px;z-index:34;}
-    body.perf-mode #perfExitZone{display:block;}
-    #perfExitZone.pressing::after{
+    }/* === 本番モード === */#perfExitZone{display:none;position:fixed;right:0;bottom:0;width:92px;height:92px;z-index:34;}body.perf-mode #perfExitZone{display:block;}#perfExitZone.pressing::after{
       content:"";position:absolute;right:16px;bottom:calc(16px + var(--safe-bottom));width:42px;height:42px;border-radius:50%;
       border:2px solid rgba(182,255,46,.75);animation:perfRing .9s linear forwards;
-    }
-    @keyframes perfRing{from{transform:scale(.35);opacity:.95}to{transform:scale(1.05);opacity:.2}}
-    #perfHint{
+    }@keyframes perfRing{from{transform:scale(.35);opacity:.95}to{transform:scale(1.05);opacity:.2}}#perfHint{
       position:fixed;left:50%;bottom:calc(1.3rem + var(--safe-bottom));transform:translateX(-50%);z-index:34;
       background:rgba(5,8,16,.85);border:1px solid rgba(226,232,240,.18);color:#e2e8f0;
       font-size:11px;padding:.5rem .85rem;border-radius:9999px;pointer-events:none;white-space:nowrap;
       box-shadow:0 8px 24px rgba(0,0,0,.5);
-    }
-    body.perf-mode #drawToolbar,
-    body.perf-mode #firstTimeHint,
-    body.perf-mode #toastContainer,
-    body.perf-mode #joinApprovalPrompt,
-    body.perf-mode #bezelAdjustPanel{display:none !important;}
-
-  </style>
+    }body.perf-mode #drawToolbar, body.perf-mode #firstTimeHint, body.perf-mode #toastContainer, body.perf-mode #joinApprovalPrompt, body.perf-mode #bezelAdjustPanel{display:none !important;}/* === ビューア内の常設UI（見つけられる導線・同期ズレ表示・蛍キュー） === */#btnViewerMenu{
+      position:fixed;top:calc(0.65rem + var(--safe-top));right:calc(0.65rem + var(--safe-right));z-index:30;
+      width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+      background:rgba(5,8,16,.55);border:1px solid rgba(226,232,240,.16);color:rgba(226,232,240,.75);
+      backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      transition:filter .15s ease,transform .12s ease;
+    }#btnViewerMenu:active{transform:scale(.94);filter:brightness(1.35);}body.perf-mode #btnViewerMenu{display:none !important;}#syncLatencyBadge{
+      position:fixed;right:calc(0.7rem + var(--safe-right));bottom:calc(0.7rem + var(--safe-bottom));z-index:20;
+      font-size:10px;font-family:ui-monospace,Menlo,monospace;color:rgba(190,242,100,.85);
+      background:rgba(5,8,16,.5);border:1px solid rgba(182,255,46,.18);border-radius:9999px;
+      padding:.18rem .55rem;pointer-events:none;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+    }body.perf-mode #syncLatencyBadge{display:none !important;}#cueGlow{
+      position:fixed;top:50%;width:120px;height:120px;margin-top:-60px;z-index:25;pointer-events:none;opacity:0;
+      border-radius:50%;
+      background:radial-gradient(circle,rgba(214,255,120,.95) 0%,rgba(182,255,46,.55) 26%,rgba(182,255,46,.16) 55%,rgba(182,255,46,0) 72%);
+      filter:blur(1px);
+    }#cueGlow.cue-glow--right{right:-52px;}#cueGlow.cue-glow--left{left:-52px;}#cuePressRing{
+      position:fixed;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;z-index:25;pointer-events:none;
+      border:2px solid rgba(214,255,120,.85);border-radius:50%;opacity:0;
+    }#cuePressRing.pressing{animation:cuePressGrow .62s linear forwards;}@keyframes cuePressGrow{from{transform:scale(.3);opacity:.95;}to{transform:scale(1);opacity:.3;}}</style>
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-[#050810] text-slate-100">
 
@@ -789,7 +348,7 @@
           </svg>
         </div>
         <div class="ds-wordmark">
-          <h1 class="river-title ds-title">SONORA DUO</h1>
+          <h1 class="ds-title">SONORA DUO</h1>
           <span class="ds-subtitle">DUAL SPREAD</span>
         </div>
       </div>
@@ -1082,11 +641,17 @@
           <span class="ds-chevron" aria-hidden="true">›</span>
         </button>
 
+        <button id="btnOpenPrivacy" type="button" class="ds-menu-item">
+          <span>プライバシーポリシー</span>
+          <span class="ds-chevron" aria-hidden="true">›</span>
+        </button>
+
         <div id="appInfoBlock" class="ds-info hidden">
           <p>ソノラデュオ（SONORA DUO） — 2台見開き楽譜ビューアー</p>
           <p>2台のスマホで楽譜PDFを左右見開き・リアルタイム同期</p>
         </div>
-        <p class="ds-menu-note">PDFはサーバーに保存されず、端末間で直接同期されます</p>
+        <p id="envCheckMenuText" class="ds-menu-note">接続環境: 未確認</p>
+        <p class="ds-menu-note">PDFはサーバーに保存されず、端末間で同期されます（環境により中継サーバー経由）</p>
       </div>
     </div>
   </div>
@@ -1148,6 +713,75 @@
     </div>
   </div>
 
+  <!-- ==================== プライバシーポリシーモーダル ==================== -->
+  <div id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle" class="fixed inset-0 z-[80] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-[#0a0f1e] border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl relative max-h-[90vh] overflow-y-auto">
+      <button id="btnClosePrivacy" type="button" aria-label="閉じる" class="absolute top-3.5 right-3.5 w-10 h-10 rounded-full text-slate-400 hover:text-white hover:bg-slate-800 flex items-center justify-center">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+
+      <h3 id="privacyTitle" class="text-base font-extrabold text-white mb-1">プライバシーポリシー</h3>
+      <p class="text-[11px] text-slate-400 mb-2">運営: NOX ／ 制定: 2026年12月2日</p>
+      <p class="text-xs text-slate-400 mb-4">ソノラデュオ（SONORA DUO）の個人情報の扱いについて</p>
+
+      <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">基本方針</div>
+          <p>このアプリはアカウント登録が不要で、アクセス解析や広告などの追跡の仕組みは入れていません。アプリ自体が、あなたの個人情報を集めて当方のサーバーに送ることはありません。</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">楽譜と書き込みの扱い</div>
+          <p>楽譜PDFと書き込みは、接続した2台の端末の間で暗号化してやり取りされます。ふだんは端末同士が直接つながりますが、つながりにくい環境では中継サーバーを経由する場合があります。その場合も、楽譜が中継サーバーに保存されることはありません。保存されるのは、この端末の中（ブラウザの保存領域）だけです。ライブラリから履歴を削除すれば、書き込みも含めてこの端末から消えます。</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">接続の仕組みと外部サービス</div>
+          <p>2台をつなぐために、接続の取り次ぎ役として PeerJS の公開サーバーを、接続先を探すために Google の STUN サーバーを使います。表示には Google Fonts を読み込みます。また、つながりにくい環境では、公開の中継サーバー（TURN）を経由する場合があります。このページ自体は GitHub Pages から配信されています。これらの通信では、仕組み上、あなたのIPアドレスがそれらの運営者に見える状態になります。当方がそれらを取得・保存することはありません。なお、起動時やペアリング画面を開いた時に「接続環境」を確認するため、これらのサーバーへの到達確認の通信を行うことがあります。</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">接続相手について</div>
+          <p>端末同士をつなぐ仕組み（WebRTC）の性質上、接続した相手の端末にはあなたのIPアドレスが見える場合があります。左ページ側の承認がなければ、楽譜が送られることはありません（接続の確認や承認のやり取り自体は、その前に行われます）。また、接続した相手には、バッテリー残量と、同じ楽譜かどうかを確認するための楽譜の識別情報（ファイル名・容量など）が送られます。番号は、知らない相手に伝わらないようご注意ください。</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">通信の暗号化</div>
+          <p>端末間の通信は、WebRTCの標準機能によって暗号化されます。</p>
+        </div>
+
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-bold text-lime-300 mb-1.5">お問い合わせ</div>
+          <p>このポリシーについてのご連絡は、NOX お問い合わせフォーム（<a href="https://forms.gle/ukJAcXuLDiCqE33T9" target="_blank" rel="noopener" class="text-lime-300 underline">forms.gle/ukJAcXuLDiCqE33T9</a>）からお願いします。</p>
+        </div>
+      </div>
+
+      <button id="btnConfirmPrivacy" type="button" class="mt-5 w-full min-h-[44px] py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-extrabold text-sm transition">
+        閉じる
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== 初回起動時の案内（1回だけ表示） ==================== -->
+  <div id="firstLaunchNotice" role="dialog" aria-modal="true" aria-labelledby="firstNoticeTitle" class="fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-[#0a0f1e] border border-slate-700 rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <h3 id="firstNoticeTitle" class="text-base font-extrabold text-white mb-3">はじめにお読みください</h3>
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <p>このアプリはアカウント不要で、当方のサーバーにあなたの情報を送ることはありません。楽譜は端末の間で暗号化してやり取りされ、当方のサーバーに保存されることはありません。</p>
+        <p>接続の取り次ぎには外部の公開サーバーを使うため、仕組み上、IPアドレスがその運営者や接続相手に見える場合があります。</p>
+        <p class="text-slate-200 font-semibold">楽譜の共有は、権利者の許諾のある楽譜のみで行ってください。</p>
+      </div>
+      <button id="btnNoticeOpenPrivacy" type="button" class="mt-4 w-full min-h-[42px] py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+        プライバシーポリシーを読む
+      </button>
+      <button id="btnAckFirstNotice" type="button" class="mt-2 w-full min-h-[44px] py-2.5 rounded-xl bg-lime-500 hover:bg-lime-400 text-slate-950 font-extrabold text-sm transition">
+        わかりました
+      </button>
+    </div>
+  </div>
+
   <!-- ==================== ペアリングQR / ルーム番号モーダル ==================== -->
   <div id="pairModal" role="dialog" aria-modal="true" aria-labelledby="pairModalTitle" class="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm hidden flex items-center justify-center p-4">
     <div class="bg-[#0a0f1e] border border-slate-700 rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-2xl text-center relative">
@@ -1175,6 +809,9 @@
       </button>
 
       <p id="pairStatusText" class="text-xs text-lime-300/90 animate-pulse">向こう岸の到着を待っています</p>
+      <p id="pairLatencyText" class="hidden text-[11px] text-slate-400 mt-2"></p>
+      <p id="envCheckPairText" class="text-[11px] text-slate-400 mt-1">接続環境: 未確認</p>
+      <p class="text-[11px] text-slate-400 mt-1">共有は権利者の許諾のある楽譜のみ</p>
       <p class="text-[11px] leading-relaxed text-slate-500 mt-2">つながらない時は、4桁番号が合っているか、両方の端末が同じWi-Fiにつながっているか確かめてみてください。</p>
     </div>
   </div>
@@ -1257,10 +894,24 @@
     <div id="edgeFlashLeft" class="pointer-events-none fixed inset-y-0 left-0 w-10 z-20 opacity-0 bg-gradient-to-r from-lime-400/20 to-transparent"></div>
     <div id="edgeFlashRight" class="pointer-events-none fixed inset-y-0 right-0 w-10 z-20 opacity-0 bg-gradient-to-l from-lime-400/20 to-transparent"></div>
 
+    <!-- 見つけられる導線：常設の小さなメニューボタン（中央ダブルタップ等と同じメニューを開く） -->
+    <button id="btnViewerMenu" type="button" aria-label="メニューを開く">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+        <path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h16" />
+      </svg>
+    </button>
+
+    <!-- 同期ズレの実測表示（接続中のみ・控えめに） -->
+    <div id="syncLatencyBadge" class="hidden">同期ズレ 約--ms</div>
+
+    <!-- 指揮者の合図「蛍」：本番モード中に相手から届く無音の光キュー -->
+    <div id="cueGlow" class="cue-glow--right" aria-hidden="true"></div>
+    <div id="cuePressRing" aria-hidden="true"></div>
+
     <!-- 初回起動時のみ表示され、すぐ消える控えめな操作ヒント -->
     <div id="firstTimeHint" class="pointer-events-none fixed bottom-6 left-1/2 -translate-x-1/2 z-20 hidden transition-opacity duration-500 px-3.5 py-2 rounded-full bg-slate-900/75 backdrop-blur-sm border border-slate-700/60 text-[11px] text-slate-300 whitespace-nowrap"
       style="margin-bottom: var(--safe-bottom);">
-      左右端タップで譜めくり・中央ダブルタップでメニュー
+      左右端タップで譜めくり・右上のボタンでメニュー
     </div>
 
     <!-- 赤ペン書き込みサブツールバー（ペンモード有効時のみ画面上部に最小表示） -->
@@ -1383,6 +1034,10 @@
               QR / 接続確認
             </button>
 
+            <button id="btnToggleZoomSync" type="button" class="min-h-[44px] p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-lime-300 flex items-center justify-center transition">
+              ズーム同期: ON
+            </button>
+
             <button id="btnToggleCrop" type="button" class="min-h-[44px] p-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-xs font-bold text-slate-300 flex items-center justify-center transition">
               余白カット拡大
             </button>
@@ -1420,6 +1075,10 @@
 
             <button id="btnPerfMode" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
               本番モード
+            </button>
+
+            <button id="btnCuePreview" type="button" class="min-h-[42px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">
+              合図（蛍）を試す
             </button>
           </div>
 
@@ -1493,7 +1152,8 @@
   <div id="joinApprovalPrompt" class="fixed left-1/2 -translate-x-1/2 z-[70] hidden w-full max-w-sm px-4" style="top: calc(0.75rem + var(--safe-top));">
     <div class="bg-[#0a0f1e]/95 border border-lime-500/40 rounded-2xl shadow-2xl p-4 backdrop-blur-md">
       <p class="text-sm font-bold text-white mb-1">右ページが接続を求めています</p>
-      <p class="text-[11px] leading-relaxed text-slate-400 mb-3">許可すると、この端末の楽譜が相手に送られます。心当たりのない接続は断ってください。</p>
+      <p class="text-[11px] leading-relaxed text-slate-400 mb-2">許可すると、この端末の楽譜が相手に送られます。心当たりのない接続は断ってください。</p>
+      <p id="joinApprovalCode" class="text-[11px] leading-relaxed text-lime-200/90 mb-3 hidden"></p>
       <div class="flex gap-2">
         <button id="btnApproveJoin" type="button" class="btn-gloss flex-1 min-h-[44px] px-3 py-2 rounded-full bg-lime-400 hover:bg-lime-300 text-slate-950 text-xs font-extrabold transition">許可する</button>
         <button id="btnDenyJoin" type="button" class="flex-1 min-h-[44px] px-3 py-2 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700 transition">断る</button>
@@ -1541,7 +1201,6 @@
       bookmarks: [],
 
       localBattery: null,
-      remoteBattery: null,
       lastPingTime: 0,
       pingInterval: null,
 
@@ -1553,7 +1212,6 @@
       incomingChunks: [],
       incomingTotalChunks: 0,
       incomingFileName: '',
-      incomingScoreKey: null,
       incomingLastProgressAt: 0,
       incomingStallTimer: null,
       lastDrawnPage: null,
@@ -1576,7 +1234,13 @@
 
       zoom: { scale: 1, x: 0, y: 0 },
       pinchActive: false,
-      suppressTapUntil: 0
+      suppressTapUntil: 0,
+
+      zoomSync: true,
+      partnerZoomSync: null,
+      lastCueAt: 0,
+      lastPongAt: null,
+      syncLatencyMs: null
     };
 
     // ==================== DOM要素キャッシュ ====================
@@ -1611,7 +1275,26 @@
       displayRoomCode: document.getElementById('displayRoomCode'),
       btnCopyRoomUrl: document.getElementById('btnCopyRoomUrl'),
       pairStatusText: document.getElementById('pairStatusText'),
+      pairLatencyText: document.getElementById('pairLatencyText'),
+      envCheckPairText: document.getElementById('envCheckPairText'),
+      envCheckMenuText: document.getElementById('envCheckMenuText'),
+
+      privacyModal: document.getElementById('privacyModal'),
+      btnOpenPrivacy: document.getElementById('btnOpenPrivacy'),
+      btnClosePrivacy: document.getElementById('btnClosePrivacy'),
+      btnConfirmPrivacy: document.getElementById('btnConfirmPrivacy'),
+      firstLaunchNotice: document.getElementById('firstLaunchNotice'),
+      btnAckFirstNotice: document.getElementById('btnAckFirstNotice'),
+      btnNoticeOpenPrivacy: document.getElementById('btnNoticeOpenPrivacy'),
+
+      btnViewerMenu: document.getElementById('btnViewerMenu'),
+      syncLatencyBadge: document.getElementById('syncLatencyBadge'),
+      cueGlow: document.getElementById('cueGlow'),
+      cuePressRing: document.getElementById('cuePressRing'),
+      btnCuePreview: document.getElementById('btnCuePreview'),
+      btnToggleZoomSync: document.getElementById('btnToggleZoomSync'),
       joinApprovalPrompt: document.getElementById('joinApprovalPrompt'),
+      joinApprovalCode: document.getElementById('joinApprovalCode'),
       btnApproveJoin: document.getElementById('btnApproveJoin'),
       btnDenyJoin: document.getElementById('btnDenyJoin'),
 
@@ -2116,7 +1799,6 @@
 
     function updateRemoteBatteryUI(remoteBat) {
       if (!remoteBat) return;
-      state.remoteBattery = remoteBat;
       els.batteryMonitorBox.classList.remove('hidden');
       els.remoteBatteryDivider.classList.remove('hidden');
       els.remoteBatteryBadge.classList.remove('hidden');
@@ -2496,8 +2178,8 @@
     }
 
     // ==================== ピンチズーム＆パン ====================
-    // ズームはこの端末だけの表示状態で、相手とは同期しない（各自が自分の半ページを見るため）。
     // PDFキャンバスと書き込みレイヤーを包む要素ごと変形するので、線はずれない。
+    // ズーム同期がONの時は、自分のズーム／パンを相手へ送り「1枚の楽譜」として一緒に動く。
     const ZOOM_MIN = 1;
     const ZOOM_MAX = 3;
 
@@ -2520,6 +2202,7 @@
     }
 
     function setZoom(scale, x, y) {
+      cancelZoomFollow();
       const clamped = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, scale));
       if (clamped <= 1.001) {
         state.zoom = { scale: 1, x: 0, y: 0 };
@@ -2527,15 +2210,116 @@
         state.zoom = { scale: clamped, x, y };
       }
       applyZoomTransform();
+      broadcastZoom();
     }
 
     function resetZoom() {
+      cancelZoomFollow();
       state.zoom = { scale: 1, x: 0, y: 0 };
       applyZoomTransform();
+      broadcastZoom();
     }
 
     function isZoomed() {
       return state.zoom.scale > 1.01;
+    }
+
+    // ==================== ズーム同期（2台で「1枚の楽譜」） ====================
+    // 自分のピンチ／パンを相手へ送り、相手はなめらかに追随する。移動量は画面サイズで
+    // 割った割合で送るので、画面の大きさが違う端末同士でも同じ場所が拡大される。
+    // 書き込みはページ座標でキャンバスごと変形するため、両側ともずれない。
+    const ZOOM_SYNC_STORAGE_KEY = 'scoresync_zoom_sync_v1';
+    let zoomBroadcastQueued = false;
+    let zoomFollowTarget = null;
+    let zoomFollowRaf = null;
+
+    function broadcastZoom() {
+      if (!state.zoomSync || state.role === 'demo' || !state.isConnected) return;
+      if (zoomBroadcastQueued) return;
+      zoomBroadcastQueued = true;
+      requestAnimationFrame(() => {
+        zoomBroadcastQueued = false;
+        if (!state.zoomSync || !state.conn || !state.conn.open) return;
+        const vw = els.canvasViewport.clientWidth || window.innerWidth;
+        const vh = els.canvasViewport.clientHeight || window.innerHeight;
+        const z = state.zoom;
+        sendPeerMessage({
+          type: 'ZOOM_STATE',
+          scale: z.scale,
+          nx: vw ? z.x / vw : 0,
+          ny: vh ? z.y / vh : 0
+        });
+      });
+    }
+
+    function cancelZoomFollow() {
+      zoomFollowTarget = null;
+      if (zoomFollowRaf) {
+        cancelAnimationFrame(zoomFollowRaf);
+        zoomFollowRaf = null;
+      }
+    }
+
+    function startZoomFollow(target) {
+      const clampedScale = Math.max(ZOOM_MIN, Math.min(ZOOM_MAX, target.scale));
+      zoomFollowTarget = clampedScale <= 1.001
+        ? { scale: 1, x: 0, y: 0 }
+        : { scale: clampedScale, x: target.x, y: target.y };
+      if (zoomFollowRaf) return;
+      const step = () => {
+        zoomFollowRaf = null;
+        const t = zoomFollowTarget;
+        if (!t) return;
+        const z = state.zoom;
+        const f = 0.32;
+        const ns = z.scale + (t.scale - z.scale) * f;
+        const nx = z.x + (t.x - z.x) * f;
+        const ny = z.y + (t.y - z.y) * f;
+        if (Math.abs(t.scale - ns) < 0.002 && Math.abs(t.x - nx) < 0.6 && Math.abs(t.y - ny) < 0.6) {
+          state.zoom = { scale: t.scale, x: t.x, y: t.y };
+          zoomFollowTarget = null;
+        } else {
+          state.zoom = { scale: ns, x: nx, y: ny };
+          zoomFollowRaf = requestAnimationFrame(step);
+        }
+        applyZoomTransform();
+      };
+      zoomFollowRaf = requestAnimationFrame(step);
+    }
+
+    function updateZoomSyncButton() {
+      if (els.btnToggleZoomSync) {
+        let label = `ズーム同期: ${state.zoomSync ? 'ON' : 'OFF'}`;
+        if (state.partnerZoomSync !== null && state.partnerZoomSync !== state.zoomSync) {
+          label += `（相手は${state.partnerZoomSync ? 'ON' : 'OFF'}）`;
+        }
+        els.btnToggleZoomSync.textContent = label;
+      }
+    }
+
+    function setZoomSyncDemoDisabled(disabled) {
+      if (!els.btnToggleZoomSync) return;
+      if (disabled) {
+        els.btnToggleZoomSync.classList.remove('hidden');
+        els.btnToggleZoomSync.disabled = true;
+        els.btnToggleZoomSync.classList.add('opacity-50');
+        els.btnToggleZoomSync.textContent = 'ズーム同期（2台接続時のみ）';
+      } else {
+        els.btnToggleZoomSync.disabled = false;
+        els.btnToggleZoomSync.classList.remove('opacity-50');
+        els.btnToggleZoomSync.classList.remove('hidden');
+        updateZoomSyncButton();
+      }
+    }
+
+    function restoreZoomSyncSetting() {
+      try {
+        const v = localStorage.getItem(ZOOM_SYNC_STORAGE_KEY);
+        state.zoomSync = v === null ? true : v === '1';
+      } catch (_) {
+        state.zoomSync = true;
+      }
+      updateZoomSyncButton();
     }
 
     // ==================== ページ送り & 同期制御 ====================
@@ -3012,7 +2796,12 @@
       state.pingInterval = setInterval(() => {
         if (state.conn && state.conn.open) {
           state.lastPingTime = performance.now();
-          sendPeerMessage({ type: 'PING', ts: state.lastPingTime });
+          sendPeerMessage({ type: 'PING', ts: state.lastPingTime, zoomSync: state.zoomSync });
+          // 応答が12秒以上途絶えたら、古い測定値を「現在値」として出し続けない
+          if (state.lastPongAt && performance.now() - state.lastPongAt > 12000 && state.syncLatencyMs !== null) {
+            state.syncLatencyMs = null;
+            updateLatencyUI();
+          }
         }
       }, 3000);
     }
@@ -3022,6 +2811,147 @@
         clearInterval(state.pingInterval);
         state.pingInterval = null;
       }
+    }
+
+    // 同期ズレ表示の更新。数値はPING/PONGの実測（往復→片道換算の推定）だけを使い、
+    // 測れていない時は推測の数字を出さない。
+    function updateLatencyUI() {
+      const v = state.syncLatencyMs;
+      if (!state.isConnected || state.role === 'demo') {
+        els.syncLatencyBadge.classList.add('hidden');
+        els.pairLatencyText.classList.add('hidden');
+        return;
+      }
+      if (v == null) {
+        els.pingBadge.textContent = '同期ズレ 計測中';
+        els.pingBadge.classList.remove('hidden');
+        els.syncLatencyBadge.classList.add('hidden');
+        els.pairLatencyText.classList.add('hidden');
+        return;
+      }
+      els.pingBadge.textContent = `同期ズレ 約${v}ms（推定）`;
+      els.pingBadge.title = '相手との往復時間を実測し、片道分に換算した推定値です';
+      els.pingBadge.classList.remove('hidden');
+      els.syncLatencyBadge.textContent = `同期ズレ 約${v}ms（推定）`;
+      els.syncLatencyBadge.classList.remove('hidden');
+      els.pairLatencyText.textContent = `同期ズレ 約${v}ms（往復の実測からの推定）`;
+      els.pairLatencyText.classList.remove('hidden');
+    }
+
+    // ==================== 接続環境の事前チェック ====================
+    // 本番前に「この会場のネットワークでつながりそうか」を確かめるための軽い点検。
+    // 接続サーバー（PeerJSクラウド）への到達と、中継サーバー（TURN）候補が取れるかだけを見て、
+    // 分からないものは「未確認」と正直に出す。
+    const envCheckState = { at: 0, broker: null, relay: null, running: null };
+
+    function checkBrokerReachable() {
+      if (state.peer && !state.peer.destroyed && !state.peer.disconnected) {
+        return Promise.resolve(true);
+      }
+      if (!window.Peer) return Promise.resolve(null);
+      return new Promise((resolve) => {
+        let done = false;
+        let tp = null;
+        const finish = (v) => {
+          if (done) return;
+          done = true;
+          if (tp) { try { tp.destroy(); } catch (_) {} }
+          resolve(v);
+        };
+        try {
+          tp = new Peer(PEER_OPTIONS);
+        } catch (_) {
+          resolve(null);
+          return;
+        }
+        tp.on('open', () => finish(true));
+        tp.on('error', (err) => {
+          const t = err && err.type;
+          finish(t === 'network' || t === 'server-error' || t === 'socket-error' ? false : null);
+        });
+        setTimeout(() => finish(null), 6000);
+      });
+    }
+
+    function checkRelayReachable() {
+      return new Promise((resolve) => {
+        let pc = null;
+        let settled = false;
+        let sawSrflx = false;
+        const finish = (v) => {
+          if (settled) return;
+          settled = true;
+          if (pc) { try { pc.close(); } catch (_) {} }
+          resolve(v);
+        };
+        try {
+          pc = new RTCPeerConnection({ iceServers: PEER_OPTIONS.config.iceServers });
+        } catch (_) {
+          resolve(null);
+          return;
+        }
+        pc.onicecandidate = (e) => {
+          if (!e.candidate) {
+            finish(sawSrflx ? false : null);
+            return;
+          }
+          const cand = e.candidate.candidate || '';
+          if (cand.includes(' typ relay')) finish(true);
+          else if (cand.includes(' typ srflx')) sawSrflx = true;
+        };
+        pc.onicegatheringstatechange = () => {
+          if (pc.iceGatheringState === 'complete') finish(sawSrflx ? false : null);
+        };
+        try {
+          pc.createDataChannel('envcheck');
+          pc.createOffer()
+            .then((offer) => pc.setLocalDescription(offer))
+            .catch(() => finish(null));
+        } catch (_) {
+          finish(null);
+        }
+        setTimeout(() => finish(sawSrflx ? false : null), 5000);
+      });
+    }
+
+    function renderEnvCheck() {
+      const { broker, relay } = envCheckState;
+      let text;
+      if (envCheckState.running) {
+        text = '接続環境: 確認中…';
+      } else if (broker === false) {
+        text = '接続環境: 注意 — 接続サーバーに届いていません。ネットワークを確認してください';
+      } else if (broker === true && relay === true) {
+        text = '接続環境: OK（中継サーバーにも到達できます）';
+      } else if (broker === true && relay === false) {
+        text = '接続環境: OK（直接接続の見込み。中継サーバーへの到達は確認できませんでした）';
+      } else if (broker === true) {
+        text = '接続環境: OK（直接接続の見込み。中継サーバーは未確認）';
+      } else {
+        text = '接続環境: 確認できませんでした（ネットワーク状態をご確認ください）';
+      }
+      if (els.envCheckPairText) els.envCheckPairText.textContent = text;
+      if (els.envCheckMenuText) els.envCheckMenuText.textContent = text;
+    }
+
+    function runEnvCheck(force = false) {
+      const now = Date.now();
+      if (envCheckState.running) return envCheckState.running;
+      if (!force && envCheckState.at && now - envCheckState.at < 30000) {
+        renderEnvCheck();
+        return Promise.resolve();
+      }
+      envCheckState.running = (async () => {
+        renderEnvCheck();
+        const [broker, relay] = await Promise.all([checkBrokerReachable(), checkRelayReachable()]);
+        envCheckState.broker = broker;
+        envCheckState.relay = relay;
+        envCheckState.at = Date.now();
+        envCheckState.running = null;
+        renderEnvCheck();
+      })();
+      renderEnvCheck();
+      return envCheckState.running;
     }
 
     async function sendPdfInChunks(conn, arrayBuffer, fileName) {
@@ -3144,6 +3074,7 @@
       if (!state.roomCode) state.roomCode = generateRoomCode();
       els.displayRoomCode.textContent = state.roomCode;
       updateConnectionUI(false, `ルーム ${state.roomCode} 待機中`);
+      runEnvCheck();
       renderScannableQrCode(state.roomCode);
 
       state.peer = new Peer(PEER_PREFIX + state.roomCode, PEER_OPTIONS);
@@ -3154,6 +3085,11 @@
       });
 
       state.peer.on('connection', (conn) => {
+        // 接続中の相手がいる間は、新しい接続で上書きしない（接続の乗っ取り防止）
+        if (state.conn && state.conn.open && state.conn !== conn) {
+          try { conn.close(); } catch (_) {}
+          return;
+        }
         state.conn = conn;
         setupConnectionHandlers(conn, 'host');
       });
@@ -3269,7 +3205,15 @@
       let token = null;
       try { token = sessionStorage.getItem('scoresync_client_token_v1'); } catch (_) {}
       if (!token) {
-        token = `tok-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+        let randPart;
+        if (window.crypto && crypto.getRandomValues) {
+          const arr = new Uint32Array(2);
+          crypto.getRandomValues(arr);
+          randPart = arr[0].toString(36) + arr[1].toString(36);
+        } else {
+          randPart = Math.random().toString(36).slice(2, 10);
+        }
+        token = `tok-${randPart}${Date.now().toString(36)}`;
         try { sessionStorage.setItem('scoresync_client_token_v1', token); } catch (_) {}
       }
       state.clientToken = token;
@@ -3299,6 +3243,7 @@
 
     // 承認が済んだ後に行う、従来どおりの接続後処理（同じ楽譜なら再送省略／違えば全量送信）
     async function proceedWithClientAfterApproval(conn, hello) {
+      conn.__joinApproved = true;
       if (hello) {
         const sameScore = !!hello.hasPdf && !!hello.scoreKey && !!state.scoreKey && hello.scoreKey === state.scoreKey;
         if (sameScore) {
@@ -3364,6 +3309,11 @@
       }
       try { conn.send({ type: 'JOIN_PENDING' }); } catch (_) {}
       updateConnectionUI(true, '右ページが接続を求めています');
+      if (els.joinApprovalCode) {
+        const code = token.replace(/^tok-/, '').slice(0, 4).toUpperCase();
+        els.joinApprovalCode.textContent = `確認コード: ${code}（相手の画面に出ているコードと同じか確かめてください）`;
+        els.joinApprovalCode.classList.remove('hidden');
+      }
       els.joinApprovalPrompt.classList.remove('hidden');
       if (!els.pairModal.classList.contains('hidden')) {
         els.pairStatusText.textContent = '右ページが接続を求めています';
@@ -3375,6 +3325,27 @@
         }
       }, JOIN_APPROVAL_TIMEOUT_MS);
       state.pendingApproval = { conn, hello, timer };
+    }
+
+    // 相手から受け取る書き込みデータの検証（形の壊れたデータや過大なデータを弾く）
+    function sanitizeAnnotations(input) {
+      if (!input || typeof input !== 'object') return null;
+      const out = {};
+      let total = 0;
+      for (const page of Object.keys(input)) {
+        const strokes = input[page];
+        if (!Array.isArray(strokes)) continue;
+        const clean = [];
+        for (const s of strokes) {
+          if (s && Array.isArray(s.points) && s.points.length > 0) {
+            clean.push(s);
+            total++;
+            if (total > 20000) return out;
+          }
+        }
+        if (clean.length) out[page] = clean.slice(0, 5000);
+      }
+      return out;
     }
 
     function setupConnectionHandlers(conn, role) {
@@ -3426,15 +3397,37 @@
       conn.on('data', async (msg) => {
         if (!msg || !msg.type) return;
 
+        // 承認ゲート：親機側では、承認が済むまで接続の申告と疎通確認以外を受け付けない
+        // （未承認の相手からの楽譜注入・書き込み上書き・ページ操作を防ぐ）
+        if (role === 'host' && !conn.__joinApproved) {
+          const t = msg.type;
+          if (t !== 'CLIENT_HELLO' && t !== 'PING' && t !== 'PONG' && t !== 'BATTERY_STATUS') return;
+        }
+
         switch (msg.type) {
           case 'PING':
-            sendPeerMessage({ type: 'PONG', ts: msg.ts });
+            if (typeof msg.zoomSync === 'boolean' && state.partnerZoomSync !== msg.zoomSync) {
+              state.partnerZoomSync = msg.zoomSync;
+              updateZoomSyncButton();
+            }
+            sendPeerMessage({ type: 'PONG', ts: msg.ts, zoomSync: state.zoomSync });
             break;
 
           case 'PONG': {
+            if (typeof msg.zoomSync === 'boolean' && state.partnerZoomSync !== msg.zoomSync) {
+              state.partnerZoomSync = msg.zoomSync;
+              updateZoomSyncButton();
+            }
+            // 往復時間の実測から、片道分の「同期ズレ」を推定する（平滑化して表示を安定させる）
+            state.lastPongAt = performance.now();
             const rtt = Math.round(performance.now() - msg.ts);
-            els.pingBadge.textContent = `${rtt}ms`;
-            els.pingBadge.classList.remove('hidden');
+            if (rtt >= 0 && rtt < 60000) {
+              const oneWay = Math.max(1, Math.round(rtt / 2));
+              state.syncLatencyMs = state.syncLatencyMs == null
+                ? oneWay
+                : Math.round(state.syncLatencyMs * 0.6 + oneWay * 0.4);
+              updateLatencyUI();
+            }
             break;
           }
 
@@ -3467,16 +3460,26 @@
             break;
           }
 
-          case 'PDF_META':
-            state.incomingChunks = new Array(msg.totalChunks);
-            state.incomingTotalChunks = msg.totalChunks;
+          case 'PDF_META': {
+            // 受信上限の検証（異常な申告でメモリを使い切らないため）
+            const totalChunks = msg.totalChunks;
+            if (!Number.isInteger(totalChunks) || totalChunks < 1 || totalChunks > 2048) {
+              console.warn('PDF_META: totalChunks が不正なため受信を中止', totalChunks);
+              setLoading(false);
+              break;
+            }
+            state.incomingChunks = new Array(totalChunks);
+            state.incomingTotalChunks = totalChunks;
             state.incomingFileName = msg.fileName || 'SyncedScore.pdf';
-            state.incomingScoreKey = msg.scoreKey || null;
             setLoading(true, `楽譜を受信中 (${msg.fileName})...`, 5);
             armIncomingStallWatchdog();
             break;
+          }
 
           case 'PDF_CHUNK': {
+            if (!Array.isArray(state.incomingChunks)) break;
+            if (!Number.isInteger(msg.index) || msg.index < 0 || msg.index >= state.incomingTotalChunks) break;
+            if (!msg.data || typeof msg.data.byteLength !== 'number' || msg.data.byteLength > 262144) break;
             state.incomingChunks[msg.index] = new Uint8Array(msg.data);
             state.incomingLastProgressAt = Date.now();
             const receivedCount = state.incomingChunks.filter(Boolean).length;
@@ -3487,6 +3490,7 @@
 
           case 'PDF_COMPLETE': {
             clearIncomingStallWatchdog();
+            if (!Array.isArray(state.incomingChunks)) { setLoading(false); break; }
             setLoading(true, '楽譜を展開中...', 98);
             const totalLen = state.incomingChunks.reduce((acc, c) => acc + (c ? c.byteLength : 0), 0);
             const merged = new Uint8Array(totalLen);
@@ -3505,7 +3509,8 @@
             }
             // 自分の書き込みが端末内に残っている場合は、相手の状態で上書きしない
             if (msg.annotations && Object.keys(state.annotations || {}).length === 0) {
-              state.annotations = msg.annotations;
+              const cleanPdfAnnotations = sanitizeAnnotations(msg.annotations);
+              if (cleanPdfAnnotations) state.annotations = cleanPdfAnnotations;
             }
             if (msg.bookmarks && (!state.bookmarks || state.bookmarks.length === 0)) {
               state.bookmarks = msg.bookmarks;
@@ -3533,8 +3538,36 @@
             }
             break;
 
+          case 'ZOOM_STATE': {
+            // 相手のズーム／パンを、自分の画面サイズに換算してなめらかに追随する
+            if (!state.zoomSync || state.role === 'demo' || state.perfMode) break;
+            if (typeof msg.scale !== 'number' || !Number.isFinite(msg.scale)) break;
+            const nx = (typeof msg.nx === 'number' && Number.isFinite(msg.nx)) ? msg.nx : 0;
+            const ny = (typeof msg.ny === 'number' && Number.isFinite(msg.ny)) ? msg.ny : 0;
+            const vw = els.canvasViewport.clientWidth || window.innerWidth;
+            const vh = els.canvasViewport.clientHeight || window.innerHeight;
+            startZoomFollow({
+              scale: Math.min(3, Math.max(1, msg.scale)),
+              x: nx * vw,
+              y: ny * vh
+            });
+            break;
+          }
+
+          case 'FIREFLY_CUE': {
+            // 合図は親機→子機の一方向だけ（子機からの偽装送信は受け付けない）。連打も間引く
+            if (state.role !== 'client') break;
+            const cueNow = Date.now();
+            if (state.lastCueAt && cueNow - state.lastCueAt < 1200) break;
+            state.lastCueAt = cueNow;
+            // 指揮者の合図「蛍」：本番モード中の時だけ、無音の光で知らせる
+            // （「合図を試す」プレビューの時だけ、本番モード外でも光る）
+            if (state.perfMode || msg.preview) showCueGlow();
+            break;
+          }
+
           case 'ADD_STROKE':
-            if (msg.pageNum && msg.stroke) {
+            if (msg.pageNum && msg.stroke && Array.isArray(msg.stroke.points) && msg.stroke.points.length > 0) {
               if (!state.annotations[msg.pageNum]) state.annotations[msg.pageNum] = [];
               state.annotations[msg.pageNum].push(msg.stroke);
               state.lastDrawnPage = msg.pageNum;
@@ -3543,21 +3576,23 @@
             }
             break;
 
-          case 'SYNC_ANNOTATIONS':
-            if (msg.annotations) {
-              state.annotations = msg.annotations;
+          case 'SYNC_ANNOTATIONS': {
+            const cleanAnnotations = sanitizeAnnotations(msg.annotations);
+            if (cleanAnnotations) {
+              state.annotations = cleanAnnotations;
               redrawVisibleAnnotations();
               schedulePersistAnnotations();
             }
             break;
+          }
 
           case 'JOIN_PENDING':
             if (role === 'client') {
+              const myCode = getClientToken().replace(/^tok-/, '').slice(0, 4).toUpperCase();
               if (!state.pdfDoc) {
                 setLoading(true, '親機の承認を待っています', 5);
-              } else {
-                showToast('親機の承認を待っています', 'info');
               }
+              showToast(`親機の承認を待っています（確認コード: ${myCode}）`, 'info');
             }
             break;
 
@@ -3602,6 +3637,7 @@
 
       conn.on('close', () => {
         state.isConnected = false;
+        cancelZoomFollow();
         stopPingMonitor();
         clearIncomingStallWatchdog();
         if (conn.__pdfTimer) { clearTimeout(conn.__pdfTimer); conn.__pdfTimer = null; }
@@ -3636,6 +3672,7 @@
         clearTimeout(state.reconnectTimer);
         state.reconnectTimer = null;
       }
+      cancelZoomFollow();
       if (state.conn) {
         try { state.conn.close(); } catch (_) {}
         state.conn = null;
@@ -3649,12 +3686,16 @@
 
     function updateConnectionUI(connected, subText) {
       state.isConnected = connected;
+      if (!connected) state.syncLatencyMs = null;
+      updateLatencyUI();
       if (state.role === 'demo') {
         els.statusDot.className = 'w-2.5 h-2.5 rounded-full bg-slate-400';
         els.roleBadgeText.textContent = '1台で見開きを試す';
         els.connectionSubText.textContent = '左右2画面プレビュー';
+        setZoomSyncDemoDisabled(true);
         return;
       }
+      setZoomSyncDemoDisabled(false);
 
       els.roleBadgeText.textContent = state.role === 'client' ? '右ページ (子機)' : '左ページ (親機)';
       if (connected) {
@@ -3742,6 +3783,7 @@
         enterViewerMode('host');
         els.displayRoomCode.textContent = state.roomCode;
         renderScannableQrCode(state.roomCode);
+        runEnvCheck();
         els.pairModal.classList.remove('hidden');
         return;
       }
@@ -3804,6 +3846,7 @@
     els.btnClosePairModal.addEventListener('click', () => els.pairModal.classList.add('hidden'));
     els.btnOpenPairFromHud.addEventListener('click', () => {
       setControlOverlayOpen(false);
+      runEnvCheck();
       if (state.role === 'host') {
         if (!state.peer || state.peer.destroyed) {
           initHostPeer();
@@ -4201,8 +4244,13 @@
       if (els.viewerScreen.classList.contains('hidden')) return;
       if (!els.bookmarkModal.classList.contains('hidden')) return;
 
-      // 本番モード中はペダル（ページ送り）だけを受け付ける
+      // 本番モード中はペダル（ページ送り）と合図キーだけを受け付ける
       if (state.perfMode) {
+        if ((e.key === 'c' || e.key === 'C') && state.role === 'host') {
+          e.preventDefault();
+          sendFireflyCue();
+          return;
+        }
         if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
           e.preventDefault();
           nextSpread();
@@ -4268,8 +4316,9 @@
     els.btnClearHistory.addEventListener('click', async () => {
       try {
         const db = await openScoreDb();
-        const tx = db.transaction(STORE_NAME, 'readwrite');
+        const tx = db.transaction([STORE_NAME, ANNOT_STORE_NAME], 'readwrite');
         tx.objectStore(STORE_NAME).clear();
+        tx.objectStore(ANNOT_STORE_NAME).clear();
         await new Promise((res) => { tx.oncomplete = res; });
         renderRecentScoresList();
         showToast('川はまた静かになりました', 'info');
@@ -4331,7 +4380,7 @@
     const openLayer = (el) => { if (el) el.classList.remove('hidden'); };
     const closeLayer = (el) => { if (el) el.classList.add('hidden'); };
     function closeTopLayers() { closeLayer(joinSheetEl); closeLayer(menuPanelEl); }
-    document.getElementById('btnOpenMenu').addEventListener('click', () => openLayer(menuPanelEl));
+    document.getElementById('btnOpenMenu').addEventListener('click', () => { openLayer(menuPanelEl); runEnvCheck(); });
     document.getElementById('btnCloseMenu').addEventListener('click', () => closeLayer(menuPanelEl));
     document.getElementById('btnOpenJoin').addEventListener('click', () => openLayer(joinSheetEl));
     document.getElementById('btnCloseJoinSheet').addEventListener('click', () => closeLayer(joinSheetEl));
@@ -4369,6 +4418,140 @@
       document.getElementById('appInfoBlock').classList.toggle('hidden');
     });
 
+    // ==================== プライバシー／初回案内／ビューア常設ボタン／ズーム同期トグル ====================
+    els.btnOpenPrivacy.addEventListener('click', () => {
+      closeLayer(menuPanelEl);
+      els.privacyModal.classList.remove('hidden');
+      if (els.btnConfirmPrivacy && els.btnConfirmPrivacy.focus) els.btnConfirmPrivacy.focus();
+    });
+    els.btnClosePrivacy.addEventListener('click', () => els.privacyModal.classList.add('hidden'));
+    els.btnConfirmPrivacy.addEventListener('click', () => els.privacyModal.classList.add('hidden'));
+    els.privacyModal.addEventListener('click', (e) => {
+      if (e.target === els.privacyModal) els.privacyModal.classList.add('hidden');
+    });
+
+    els.btnNoticeOpenPrivacy.addEventListener('click', () => {
+      els.privacyModal.classList.remove('hidden');
+      if (els.btnConfirmPrivacy && els.btnConfirmPrivacy.focus) els.btnConfirmPrivacy.focus();
+    });
+    els.btnAckFirstNotice.addEventListener('click', () => {
+      try { localStorage.setItem('sonora_duo_notice_v2', '1'); } catch (_) {}
+      els.firstLaunchNotice.classList.add('hidden');
+      runEnvCheck();
+    });
+    function isFirstLaunchNoticeAcked() {
+      try { return localStorage.getItem('sonora_duo_notice_v2') === '1'; } catch (_) { return false; }
+    }
+    function maybeShowFirstLaunchNotice() {
+      if (isFirstLaunchNoticeAcked()) return;
+      // 招待リンク（?r=）で初めて開いた子機は、参加フローを先に通す（案内は次回以降の起動で出す）
+      try { if (new URLSearchParams(location.search).has('r')) return; } catch (_) {}
+      els.firstLaunchNotice.classList.remove('hidden');
+      if (els.btnAckFirstNotice && els.btnAckFirstNotice.focus) els.btnAckFirstNotice.focus();
+    }
+
+    // ビューア右上の常設メニューボタン（隠しジェスチャの見つけられる代替導線）
+    els.btnViewerMenu.addEventListener('click', () => {
+      if (state.perfMode || state.drawMode) return;
+      if (!els.loadingOverlay.classList.contains('hidden')) return;
+      setControlOverlayOpen(true);
+    });
+
+    els.btnToggleZoomSync.addEventListener('click', () => {
+      state.zoomSync = !state.zoomSync;
+      try { localStorage.setItem(ZOOM_SYNC_STORAGE_KEY, state.zoomSync ? '1' : '0'); } catch (_) {}
+      updateZoomSyncButton();
+      if (state.zoomSync) {
+        broadcastZoom();
+        showToast('ズーム同期: ON（2台で一緒に拡大します）', 'info');
+      } else {
+        cancelZoomFollow();
+        showToast('ズーム同期: OFF（この端末だけ拡大します）', 'info');
+      }
+    });
+
+    // ==================== 指揮者の合図「蛍」キュー ====================
+    // 本番モード中だけ使える無音の合図。親機が中央を長押し（620ms）すると、
+    // 両画面の継ぎ目側の端に小さな光が一瞬灯る。通常タップはページ送りと競合しない
+    // 中央ゾーンの長押しに限定し、子機からは送れない。
+    function showCueGlow() {
+      const el = els.cueGlow;
+      if (!el) return;
+      el.classList.remove('cue-glow--left', 'cue-glow--right');
+      el.classList.add(state.role === 'client' ? 'cue-glow--left' : 'cue-glow--right');
+      if (!el.animate) return;
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        el.animate(
+          [{ opacity: 0 }, { opacity: 0.85, offset: 0.35 }, { opacity: 0 }],
+          { duration: 900, easing: 'ease-out' }
+        );
+      } else {
+        // 2回灯す（見逃しにくくするため）
+        el.animate(
+          [
+            { opacity: 0, transform: 'scale(0.65)' },
+            { opacity: 0.95, transform: 'scale(1)', offset: 0.14 },
+            { opacity: 0.06, transform: 'scale(1.05)', offset: 0.38 },
+            { opacity: 0.85, transform: 'scale(1.02)', offset: 0.55 },
+            { opacity: 0, transform: 'scale(1.12)' }
+          ],
+          { duration: 1500, easing: 'ease-out' }
+        );
+      }
+    }
+
+    function sendFireflyCue(preview) {
+      if (preview) {
+        // 「合図を試す」：本番モード外でも両画面で光り方を確認できる
+        if (state.isConnected) sendPeerMessage({ type: 'FIREFLY_CUE', preview: true });
+        showCueGlow();
+        return;
+      }
+      if (!state.perfMode || state.role !== 'host' || !state.isConnected) return;
+      sendPeerMessage({ type: 'FIREFLY_CUE' });
+      showCueGlow();
+    }
+
+    if (els.btnCuePreview) {
+      els.btnCuePreview.addEventListener('click', () => {
+        setControlOverlayOpen(false);
+        sendFireflyCue(true);
+      });
+    }
+
+    let cuePressTimer = null;
+    let cuePressOrigin = null;
+    function cancelCuePress() {
+      if (cuePressTimer) { clearTimeout(cuePressTimer); cuePressTimer = null; }
+      cuePressOrigin = null;
+      if (els.cuePressRing) els.cuePressRing.classList.remove('pressing');
+    }
+    els.tapZoneCenter.addEventListener('pointerdown', (e) => {
+      if (!state.perfMode || state.role !== 'host' || !state.isConnected) return;
+      cuePressOrigin = { x: e.clientX, y: e.clientY };
+      if (cuePressTimer) clearTimeout(cuePressTimer);
+      // 押し続けている間、輪が広がって「あと少しで合図」を知らせる
+      if (els.cuePressRing) {
+        els.cuePressRing.classList.remove('pressing');
+        void els.cuePressRing.offsetWidth;
+        els.cuePressRing.classList.add('pressing');
+      }
+      cuePressTimer = setTimeout(() => {
+        cuePressTimer = null;
+        if (els.cuePressRing) els.cuePressRing.classList.remove('pressing');
+        sendFireflyCue();
+      }, 620);
+    });
+    els.tapZoneCenter.addEventListener('pointermove', (e) => {
+      if (cuePressOrigin && Math.hypot(e.clientX - cuePressOrigin.x, e.clientY - cuePressOrigin.y) > 22) {
+        cancelCuePress();
+      }
+    });
+    ['pointerup', 'pointerleave', 'pointercancel'].forEach((evName) => {
+      els.tapZoneCenter.addEventListener(evName, cancelCuePress);
+    });
+
     // ==================== 本番モード ====================
     let perfHintTimer = null;
     let perfExitTimer = null;
@@ -4381,6 +4564,9 @@
       document.body.classList.add('perf-mode');
       state.wakeLockWanted = true;
       acquireWakeLock();
+      els.perfHint.textContent = (state.role === 'host' && state.isConnected)
+        ? '本番モード中です。中央長押しで合図、終了は右下を長押し'
+        : '本番モード中です。終了するには右下を長押し';
       els.perfHint.classList.remove('hidden');
       if (perfHintTimer) clearTimeout(perfHintTimer);
       perfHintTimer = setTimeout(() => { els.perfHint.classList.add('hidden'); }, 3800);
@@ -4412,8 +4598,12 @@
       initBatteryMonitor();
       restoreBezelOffset();
       restorePenWidthLevel();
+      restoreZoomSyncSetting();
       els.canvasViewport.style.touchAction = 'none';
       renderRecentScoresList();
+      // 初回案内を確認するまでは、外部への到達確認（接続環境チェック）を行わない
+      if (isFirstLaunchNoticeAcked()) runEnvCheck();
+      maybeShowFirstLaunchNotice();
 
       bindDrawingEvents(els.drawCanvasSingle, getActivePageNumberForSingle);
       bindDrawingEvents(els.drawCanvasSimLeft, () => getSpreadPages(state.spreadIndex).leftPage);
