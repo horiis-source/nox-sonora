@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>HALL MONITOR — 客席リアルタイムモニター</title>
-<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/qrcode.min.js"></script>
 <style>
   :root{
     --bg:#0b0e13; --surface:#161a21; --surface2:#1f242e; --line:#2a303c;
-    --accent:#b8ff00; --danger:#ff4757; --warn:#ffa502; --text:#f1f2f6; --muted:#8b98a9;
+    --accent:#b8ff00; --danger:#ff4757; --warn:#ffa502; --text:#f1f2f6; --muted:#9aa7b8;
   }
   *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
   body{background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column}
@@ -26,15 +26,16 @@
   .btn{width:100%;padding:16px;border:none;border-radius:10px;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:10px;color:var(--text);background:var(--surface2)}
   .btn-primary{background:var(--accent);color:#000}
   .btn-danger{background:var(--danger);color:#fff}
+  .btn-big{padding:22px;font-size:19px}
   .btn:active{transform:scale(.99)}
   .btn:disabled{opacity:.35}
   .row{display:flex;gap:10px}.row>*{flex:1}
   select,input[type=text]{width:100%;padding:13px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--text);font-size:16px;margin-bottom:12px}
-  label{font-size:12px;color:var(--muted);display:block;margin-bottom:5px}
+  input[type=range]{width:100%;accent-color:var(--accent);height:32px}
   .codebox{font-size:38px;font-weight:800;letter-spacing:.35em;text-align:center;padding:14px 0 14px .35em;background:var(--bg);border:1.5px dashed var(--accent);border-radius:10px;color:var(--accent);margin:8px 0 12px}
   #qrBox{display:flex;justify-content:center;padding:10px;background:#fff;border-radius:10px;width:fit-content;margin:0 auto 12px}
   video{width:100%;border-radius:10px;background:#000;aspect-ratio:16/9;object-fit:cover}
-  .meter-wrap{height:14px;background:var(--bg);border-radius:7px;overflow:hidden;margin:8px 0 4px;position:relative}
+  .meter-wrap{height:14px;background:var(--bg);border-radius:7px;overflow:hidden;margin:8px 0 4px}
   .meter-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--accent) 0 68%,var(--warn) 82%,var(--danger) 96%)}
   .meter-row{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}
   .peak-txt b{color:var(--text)} .clip-on{color:var(--danger);font-weight:800}
@@ -49,7 +50,12 @@
   details ul{font-size:12.5px;color:var(--muted);line-height:1.9;padding-left:18px}
   .hidden{display:none!important}
   .note{font-size:12px;color:var(--muted);line-height:1.6}
-  .warnbox{background:rgba(255,165,2,.09);border:1px solid rgba(255,165,2,.45);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.7;color:#ffd88a}
+  .warnbox{background:rgba(255,165,2,.09);border:1px solid rgba(255,165,2,.45);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.7;color:#ffd88a;margin-bottom:12px}
+  .privacybox{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px;font-size:12.5px;line-height:1.7;color:var(--muted)}
+  .approvebox{background:rgba(184,255,0,.08);border:1.5px solid var(--accent);border-radius:10px;padding:14px;margin-bottom:12px}
+  .clipbanner{background:var(--danger);color:#fff;font-weight:800;text-align:center;padding:12px;border-radius:10px;font-size:15px;margin-bottom:10px}
+  #dimOverlay{position:fixed;inset:0;background:#000;z-index:99;display:flex;align-items:flex-end;justify-content:center;padding-bottom:34px}
+  #dimOverlay span{color:#2c2c2c;font-size:12px;letter-spacing:.1em}
   a.dl{display:block;text-align:center;padding:13px;border-radius:9px;background:var(--surface2);color:var(--accent);text-decoration:none;font-weight:700;margin-top:8px}
 </style>
 </head>
@@ -67,6 +73,7 @@
     <button class="btn btn-primary" onclick="initSender()">① 客席側（MV88+で送信）</button>
     <button class="btn" onclick="initReceiver()">② 指揮台側（イヤホンで受信・録画）</button>
     <div class="warnbox">指揮台側は<b>有線イヤホン・片耳のみ</b>。Bluetoothイヤホンは200ms前後遅れるので使えません。モニター音は拍に合わせるためではなく、バランスと響きの確認用です。生音と混ざるので音量は小さめに。</div>
+    <div class="privacybox">プライバシーについて：音声・映像は2台の間を直接流れ、途中のサーバーには残りません。録画は指揮台の端末の中だけに保存されます。接続は客席側の「許可」がないと始まりません。4桁の番号は鍵です。人に教えたり、QRの写真を共有したりしないでください。録った音は指導目的だけに使ってください。</div>
     <details>
       <summary>当日の手順（タップで開く）</summary>
       <ul>
@@ -75,6 +82,7 @@
         <li>客席側：指揮台側の共有Wi-Fiに接続、低データモードOFF</li>
         <li>客席側：MOTIVアプリでMV88+を設定してから、このページを開く（順番が逆だとゲインが戻ることがあります）</li>
         <li>客席マイクは中央・耳の高さ・誰も触らない位置に三脚固定。fffでCLIPが点かないゲインに下げる</li>
+        <li>指揮台側が接続したら、客席側の画面で「許可する」を押す（許可するまで音は流れません）</li>
         <li>接続後、指揮台側の「遅延 実測」表示を確認。音声のみで概ね60〜130msが正常範囲</li>
       </ul>
     </details>
@@ -82,7 +90,17 @@
 
   <!-- 客席側 -->
   <div id="senderView" class="card hidden">
-    <h2>客席側：送信中</h2>
+    <h2>客席側：送信待機</h2>
+
+    <div id="approveBox" class="approvebox hidden">
+      <p style="font-weight:700;margin-bottom:6px">指揮台から接続の要求が来ています</p>
+      <p class="note" style="margin-bottom:10px">許可するまで、音も映像も流れません。心当たりがない要求は拒否してください。</p>
+      <div class="row">
+        <button class="btn btn-primary" style="margin:0" onclick="approveConnection()">許可する</button>
+        <button class="btn" style="margin:0" onclick="denyConnection()">拒否する</button>
+      </div>
+    </div>
+
     <p class="desc">指揮台側でこの番号を入れるか、QRを読み取ってください。</p>
     <div id="myRoomId" class="codebox">----</div>
     <div id="qrBox" class="hidden"></div>
@@ -97,7 +115,8 @@
 
     <div class="toggle"><span>映像も送る<small>OFF（音声のみ）が最速・推奨。映像は+30〜80ms遅れます</small></span><input type="checkbox" id="senderVideoOn"></div>
     <video id="localVideo" autoplay playsinline muted class="hidden" style="margin-top:10px"></video>
-    <p class="note" style="margin-top:10px">この画面を開いたままにしてください（スリープ防止は自動で働きます）。画面の明るさは最低にすると客席で目立ちません。</p>
+    <button class="btn" style="margin-top:12px" onclick="showDim()">暗転する（送信は続きます）</button>
+    <p class="note">客席で画面が光らないようにする表示です。送信は止まりません。タップで戻ります。</p>
     <button class="btn" style="margin-top:12px" onclick="location.reload()">終了・戻る</button>
   </div>
 
@@ -105,15 +124,25 @@
   <div id="receiverView" class="card hidden">
     <h2>指揮台側：モニタリング</h2>
     <div id="connectBox">
-      <p class="desc">客席側の4桁番号を入力。有線イヤホンを挿してから接続してください。</p>
+      <p class="desc">客席側の4桁番号を入力。有線イヤホンを挿してから接続してください。接続のあと、客席側の画面で「許可する」が押されるまで音は流れません。</p>
+      <button class="btn" onclick="testEarphone()">イヤホン確認（テスト音を鳴らす）</button>
       <input type="text" id="targetRoomId" placeholder="4桁の番号" maxlength="4" inputmode="numeric" autocomplete="off">
       <button class="btn btn-primary" onclick="connectToSender()">客席と接続する</button>
+      <p id="waitNote" class="note hidden">客席側の承認を待っています。客席のiPhoneで「許可する」を押してください。</p>
     </div>
 
     <div id="monitorBox" class="hidden">
+      <div id="remoteClip" class="clipbanner hidden">客席側で音割れ（CLIP）しました — マイクのゲインを下げてください</div>
       <video id="remoteVideo" autoplay playsinline></video>
       <div class="meter-wrap"><div id="receiverMeter" class="meter-bar"></div></div>
       <div class="meter-row"><span>受信レベル</span><span class="peak-txt">PEAK <b id="receiverPeak">—</b> <span id="receiverClip"></span></span></div>
+
+      <label style="margin-top:12px">モニター音量（生音より少し小さめが基準）</label>
+      <input type="range" id="monVolume" min="0" max="100" value="70">
+      <div class="row">
+        <button id="muteBtn" class="btn" onclick="toggleMute()">モニターを消す</button>
+        <button id="recordBtn" class="btn btn-danger" onclick="toggleRecording()">● 録る</button>
+      </div>
 
       <div class="statgrid">
         <div class="stat"><div class="v" id="statRtt">—</div><div class="k">往復遅延 実測 ms</div></div>
@@ -125,10 +154,6 @@
       <div class="toggle"><span>映像を表示<small>OFFにすると描画負荷と発熱が下がります（伝送自体は客席側の設定で決まります）</small></span><input type="checkbox" id="recvVideoOn" checked></div>
       <div class="toggle"><span>録画は音声のみ<small>ON推奨。ファイルが軽く、再生確認が速い</small></span><input type="checkbox" id="audioOnlyRec" checked></div>
 
-      <div class="row" style="margin-top:8px">
-        <button id="recordBtn" class="btn btn-danger" onclick="toggleRecording()">● 録る</button>
-      </div>
-
       <div id="playbackArea" class="hidden" style="margin-top:14px;border-top:1px solid var(--line);padding-top:14px">
         <h2 style="font-size:14px;color:var(--accent)">直前のテイク</h2>
         <video id="playbackVideo" controls playsinline style="margin-top:8px"></video>
@@ -139,27 +164,29 @@
   </div>
 </main>
 
+<div id="dimOverlay" class="hidden" onclick="hideDim()"><span>送信中 — タップで戻る</span></div>
+
 <script>
 'use strict';
 const PREFIX = 'nox-hall-mon-v2-';
 let peer=null, localStream=null, remoteStream=null, currentCall=null;
 let recorder=null, chunks=[], recording=false, wakeLock=null, statsTimer=null;
+let pendingConn=null, dataConn=null, receiverConn=null, muted=false;
+let meterCtx={};
 
 const badge=document.getElementById('statusBadge');
 function setStatus(t,on,rec){ badge.textContent=t; badge.className='badge'+(rec?' rec':on?' on':''); }
 
-/* 画面スリープ防止（対応ブラウザのみ。iPhoneは自動ロック「なし」も併用） */
 async function keepAwake(){
-  try{ wakeLock=await navigator.wakeLock.request('screen');
-    wakeLock.addEventListener('release',()=>{wakeLock=null;});
-  }catch(e){}
-  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&!wakeLock) keepAwake(); });
+  try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){}
+  document.addEventListener('visibilitychange',async()=>{ if(document.visibilityState==='visible'){ try{ wakeLock=await navigator.wakeLock.request('screen'); }catch(e){} } });
 }
 
 /* Opusを音楽用に寄せるSDP調整：ステレオ／高ビットレート／DTX無効／最小パケット10ms */
 function tuneSdp(sdp){
   return sdp.replace(/a=fmtp:(\d+) (.*)/g,(m,pt,rest)=>{
-    if(!/opus/i.test(sdp.split('\n').find(l=>l.includes('a=rtpmap:'+pt))||'')) return m;
+    const rtp=(sdp.split('\n').find(l=>l.indexOf('a=rtpmap:'+pt)===0)||'');
+    if(!/opus/i.test(rtp)) return m;
     let p=rest;
     const set=(k,v)=>{ p = new RegExp(k+'=').test(p) ? p.replace(new RegExp(k+'=[^;\\s]+'), k+'='+v) : p+';'+k+'='+v; };
     set('stereo','1'); set('sprop-stereo','1'); set('maxaveragebitrate','128000');
@@ -168,25 +195,36 @@ function tuneSdp(sdp){
   });
 }
 
-/* レベルメーター＋ピーク保持＋CLIPラッチ */
-function setupMeter(stream,barId,peakId,clipId){
+/* レベルメーター＋ピーク保持＋CLIPラッチ。前のAudioContextは必ず閉じる */
+function setupMeter(key,stream,barId,peakId,clipId,onClip){
+  if(meterCtx[key]){ try{ meterCtx[key].close(); }catch(e){} }
   const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  meterCtx[key]=ctx;
   if(ctx.state==='suspended') ctx.resume();
   const src=ctx.createMediaStreamSource(stream);
   const an=ctx.createAnalyser(); an.fftSize=512; src.connect(an);
   const buf=new Float32Array(an.fftSize);
   const bar=document.getElementById(barId), peakEl=document.getElementById(peakId), clipEl=document.getElementById(clipId);
-  let peak=0, peakAt=0;
+  let peak=0, peakAt=0, lastClipSent=0;
   (function loop(){
+    if(meterCtx[key]!==ctx) return; /* 古いループは止める */
     an.getFloatTimeDomainData(buf);
     let max=0; for(let i=0;i<buf.length;i++){ const v=Math.abs(buf[i]); if(v>max)max=v; }
     if(max>peak){peak=max;peakAt=Date.now();}
     if(Date.now()-peakAt>2500){peak=max;}
     bar.style.width=Math.min(100,max*100)+'%';
     peakEl.textContent = peak>0 ? (20*Math.log10(peak)).toFixed(1)+' dB' : '—';
-    if(peak>=0.99){ clipEl.textContent='CLIP!'; clipEl.className='clip-on'; }
+    if(peak>=0.99){
+      clipEl.textContent='CLIP!'; clipEl.className='clip-on';
+      if(onClip && Date.now()-lastClipSent>3000){ lastClipSent=Date.now(); onClip(); }
+    }
     requestAnimationFrame(loop);
   })();
+}
+
+function bindPeerRecovery(){
+  peer.on('disconnected',()=>{ setStatus('再接続しています…'); try{ peer.reconnect(); }catch(e){} });
+  peer.on('error',e=>setStatus('エラー: '+e.type));
 }
 
 /* ============ 客席側 ============ */
@@ -200,19 +238,37 @@ async function initSender(){
   await fillDevices();
   document.getElementById('senderVideoOn').onchange=()=>startSenderMedia();
   peer=new Peer(PREFIX+code,{debug:0});
+  bindPeerRecovery();
   peer.on('open',()=>{
     setStatus('待機中 '+code);
     const url=location.origin+location.pathname+'?room='+code;
     const box=document.getElementById('qrBox'); box.classList.remove('hidden'); box.innerHTML='';
     try{ new QRCode(box,{text:url,width:132,height:132,correctLevel:QRCode.CorrectLevel.M}); }catch(e){ box.classList.add('hidden'); }
   });
+  /* 承認制：要求が来ても、許可するまで音も映像も送らない */
   peer.on('connection',conn=>{
     conn.on('open',()=>{
-      setStatus('指揮台と接続中',true);
-      currentCall=peer.call(conn.peer,localStream,{sdpTransform:tuneSdp});
+      if(dataConn){ try{conn.close();}catch(e){} return; } /* 接続は1台だけ */
+      pendingConn=conn;
+      document.getElementById('approveBox').classList.remove('hidden');
+      setStatus('接続の要求が来ています');
+      if(navigator.vibrate) navigator.vibrate(120);
     });
   });
-  peer.on('error',e=>setStatus('エラー: '+e.type));
+}
+
+function approveConnection(){
+  if(!pendingConn) return;
+  dataConn=pendingConn; pendingConn=null;
+  document.getElementById('approveBox').classList.add('hidden');
+  setStatus('指揮台と接続中',true);
+  currentCall=peer.call(dataConn.peer,localStream,{sdpTransform:tuneSdp});
+  dataConn.on('close',()=>{ dataConn=null; setStatus('切断されました'); });
+}
+function denyConnection(){
+  if(pendingConn){ try{pendingConn.close();}catch(e){} pendingConn=null; }
+  document.getElementById('approveBox').classList.add('hidden');
+  setStatus('待機中');
 }
 
 async function startSenderMedia(){
@@ -230,11 +286,13 @@ async function startSenderMedia(){
   }catch(err){ alert('マイク許可が必要です。設定 > Safari > マイク を確認してください。\n'+err.message); return; }
   const lv=document.getElementById('localVideo');
   lv.srcObject=localStream; lv.classList.toggle('hidden',!withVideo);
-  setupMeter(localStream,'senderMeter','senderPeak','senderClip');
-  /* 接続中にマイク／映像を切り替えたら送り直す */
-  if(currentCall&&peer){
-    const dest=Object.keys(peer.connections||{})[0];
-    if(dest){ try{currentCall.close();}catch(e){} currentCall=peer.call(dest,localStream,{sdpTransform:tuneSdp}); }
+  setupMeter('sender',localStream,'senderMeter','senderPeak','senderClip',()=>{
+    /* 音割れを指揮台へ知らせる（客席の画面は誰も見ていないため） */
+    if(dataConn&&dataConn.open){ try{ dataConn.send({type:'clip'}); }catch(e){} }
+  });
+  if(currentCall&&dataConn){
+    try{currentCall.close();}catch(e){}
+    currentCall=peer.call(dataConn.peer,localStream,{sdpTransform:tuneSdp});
   }
 }
 
@@ -252,6 +310,9 @@ async function fillDevices(){
   aSel.onchange=()=>startSenderMedia(); vSel.onchange=()=>startSenderMedia();
 }
 
+function showDim(){ document.getElementById('dimOverlay').classList.remove('hidden'); }
+function hideDim(){ document.getElementById('dimOverlay').classList.add('hidden'); }
+
 /* ============ 指揮台側 ============ */
 function initReceiver(){
   document.getElementById('setupView').classList.add('hidden');
@@ -260,40 +321,77 @@ function initReceiver(){
   const q=new URLSearchParams(location.search).get('room');
   if(q) document.getElementById('targetRoomId').value=q;
   peer=new Peer({debug:0});
+  bindPeerRecovery();
   peer.on('open',()=>setStatus('接続の準備ができました'));
   peer.on('call',call=>{
     currentCall=call;
-    call.answer();
-    /* 受信側のバッファを最小に寄せる（対応ブラウザのみ有効） */
+    call.answer(); /* こちらからは送らない片方向。ハウリングの心配がない */
     call.on('stream',stream=>{
       remoteStream=stream;
       const rv=document.getElementById('remoteVideo');
-      rv.srcObject=stream; rv.muted=false;
+      rv.srcObject=stream; rv.muted=false; rv.volume=document.getElementById('monVolume').value/100;
       rv.play().catch(()=>{});
       try{ call.peerConnection.getReceivers().forEach(r=>{ try{r.jitterBufferTarget=0;}catch(e){} try{r.playoutDelayHint=0;}catch(e){} }); }catch(e){}
       document.getElementById('statMode').textContent = stream.getVideoTracks().length?'映像＋音声':'音声のみ';
-      document.getElementById('remoteVideo').style.display = stream.getVideoTracks().length?'block':'none';
-      setupMeter(stream,'receiverMeter','receiverPeak','receiverClip');
+      rv.style.display = stream.getVideoTracks().length?'block':'none';
+      document.getElementById('connectBox').classList.add('hidden');
+      document.getElementById('monitorBox').classList.remove('hidden');
+      setupMeter('receiver',stream,'receiverMeter','receiverPeak','receiverClip',null);
       setStatus('客席の音を受信中',true);
       startStats(call);
     });
-    call.on('close',()=>setStatus('切断されました'));
+    call.on('close',()=>{
+      setStatus('切断されました',false,true);
+      if(navigator.vibrate) navigator.vibrate(250);
+    });
   });
-  peer.on('error',e=>setStatus('エラー: '+e.type));
+}
+
+/* イヤホン確認：短い2音を鳴らして、有線出力と音量を接続前に確かめる */
+function testEarphone(){
+  const ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const g=ctx.createGain(); g.gain.value=0.12; g.connect(ctx.destination);
+  [523,784].forEach((f,i)=>{
+    const o=ctx.createOscillator(); o.frequency.value=f; o.connect(g);
+    o.start(ctx.currentTime+i*0.22); o.stop(ctx.currentTime+i*0.22+0.18);
+  });
+  setTimeout(()=>ctx.close(),900);
 }
 
 function connectToSender(){
   const code=document.getElementById('targetRoomId').value.trim();
   if(code.length!==4){ alert('4桁の番号を入れてください'); return; }
   setStatus('接続しています…');
-  const conn=peer.connect(PREFIX+code,{reliable:true});
-  conn.on('open',()=>{
-    document.getElementById('connectBox').classList.add('hidden');
-    document.getElementById('monitorBox').classList.remove('hidden');
+  receiverConn=peer.connect(PREFIX+code,{reliable:true});
+  receiverConn.on('open',()=>{
+    document.getElementById('waitNote').classList.remove('hidden');
+    setStatus('客席側の承認を待っています');
   });
-  conn.on('error',()=>setStatus('接続できませんでした'));
-  setTimeout(()=>{ if(!remoteStream) setStatus('待機中…客席側の準備を確認'); },6000);
+  receiverConn.on('data',msg=>{
+    if(msg&&msg.type==='clip'){
+      const b=document.getElementById('remoteClip');
+      b.classList.remove('hidden');
+      if(navigator.vibrate) navigator.vibrate(120);
+      setTimeout(()=>b.classList.add('hidden'),4000);
+    }
+  });
+  receiverConn.on('error',()=>setStatus('接続できませんでした'));
 }
+
+function toggleMute(){
+  const rv=document.getElementById('remoteVideo');
+  muted=!muted; rv.muted=muted;
+  document.getElementById('muteBtn').textContent = muted?'モニターを出す':'モニターを消す';
+}
+document.addEventListener('input',e=>{
+  if(e.target.id==='monVolume'){
+    const rv=document.getElementById('remoteVideo');
+    if(rv&&remoteStream) rv.volume=e.target.value/100;
+  }
+  if(e.target.id==='recvVideoOn'){
+    document.getElementById('remoteVideo').style.display=e.target.checked?'block':'none';
+  }
+});
 
 function startStats(call){
   if(statsTimer)clearInterval(statsTimer);
@@ -303,18 +401,12 @@ function startStats(call){
       stats.forEach(s=>{
         if(s.type==='candidate-pair'&&s.state==='succeeded'&&s.currentRoundTripTime!=null)
           document.getElementById('statRtt').textContent=Math.round(s.currentRoundTripTime*1000);
-        if((s.type==='inbound-rtp'||s.type==='remote-inbound-rtp')&&s.jitter!=null)
+        if((s.type==='inbound-rtp'||s.type==='remote-inbound-rtp')&&s.jitter!=null&&s.kind!=='video')
           document.getElementById('statJitter').textContent=Math.round(s.jitter*1000);
       });
     }catch(e){}
   },2000);
 }
-
-document.addEventListener('change',e=>{
-  if(e.target.id==='recvVideoOn'){
-    document.getElementById('remoteVideo').style.display=e.target.checked?'block':'none';
-  }
-});
 
 /* 録画・録音 → そのまま再生確認 */
 function pickMime(){
