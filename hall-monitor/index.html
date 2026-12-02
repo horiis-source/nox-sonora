@@ -70,11 +70,20 @@
   <div id="setupView" class="card">
     <h2>役割を選んでください</h2>
     <p class="desc">2台とも同じネットワークにつなぎます。いちばん遅延が小さいのは「指揮台iPhoneのインターネット共有」に客席iPhoneがぶら下がる形です。ホールWi-Fiは使わないでください。</p>
-    <button class="btn btn-primary" onclick="initSender()">① 客席側（MV88+で送信）</button>
-    <button class="btn" onclick="initReceiver()">② 指揮台側（イヤホンで受信・録画）</button>
+    <button id="modeSenderBtn" class="btn btn-primary" onclick="initSender()">① 客席側（MV88+で送信）</button>
+    <button id="modeReceiverBtn" class="btn" onclick="initReceiver()">② 指揮台側（イヤホンで受信・録画）</button>
     <div class="warnbox">指揮台側は<b>有線イヤホン・片耳のみ</b>。Bluetoothイヤホンは200ms前後遅れるので使えません。モニター音は拍に合わせるためではなく、バランスと響きの確認用です。生音と混ざるので音量は小さめに。</div>
     <div class="privacybox">プライバシーについて：音声・映像は2台の間を直接流れ、途中のサーバーには残りません。録画は指揮台の端末の中だけに保存されます。接続は客席側の「許可」がないと始まりません。4桁の番号は鍵です。人に教えたり、QRの写真を共有したりしないでください。録った音は指導目的だけに使ってください。</div>
     <a class="dl" href="guide.html" target="_blank" rel="noopener">学校・ホール向け A4ガイド（印刷できます）</a>
+    <div id="licenseStatus" class="privacybox" style="margin-top:12px">ライセンス状態を確認しています…</div>
+    <button class="btn" style="margin-top:10px" onclick="toggleLicensePanel()">ライセンスキー入力・確認</button>
+    <div id="licensePanel" class="hidden">
+      <label>ライセンスキー（購入後に届く、SNR- から始まるキー）</label>
+      <input type="text" id="licenseKeyInput" placeholder="SNR-XXXXX-XXXXX-XXXXX" autocomplete="off">
+      <button class="btn btn-primary" onclick="activateLicense()">有効化する</button>
+      <p id="licenseMsg" class="note"></p>
+      <p class="note">無料体験は、この端末で初めて開いてから7日間です。有効化した端末では、以後ずっと使えます（指揮台＋客席の2台まで）。</p>
+    </div>
     <details>
       <summary>当日の手順（タップで開く）</summary>
       <ul>
@@ -232,6 +241,7 @@ function bindPeerRecovery(){
 
 /* ============ 客席側 ============ */
 async function initSender(){
+  if(!licenseGateOpen()) return;
   document.getElementById('setupView').classList.add('hidden');
   document.getElementById('senderView').classList.remove('hidden');
   keepAwake();
@@ -318,6 +328,7 @@ function hideDim(){ document.getElementById('dimOverlay').classList.add('hidden'
 
 /* ============ 指揮台側 ============ */
 function initReceiver(){
+  if(!licenseGateOpen()) return;
   document.getElementById('setupView').classList.add('hidden');
   document.getElementById('receiverView').classList.remove('hidden');
   keepAwake();
@@ -444,6 +455,114 @@ function toggleRecording(){
     recorder.stop(); recording=false; btn.textContent='● 録る';
   }
 }
+</script>
+
+<script>
+'use strict';
+/* ===== ライセンス（SONORAと同じ方式：署名付きキー／オフライン照合／7日間体験） =====
+   アプリは署名の秘密を持たない。判定は「発行済みキーのSHA-256ハッシュ一覧」との照合だけ。
+   登録簿（オンライン有効化・2台までの端末結びつけ）は設置後に REGISTRY_URL を入れると有効になる。
+   それまではオフライン照合で有効化する（台数制限は登録簿の設置後に効く）。 */
+const HALL_POOL = {"version":1,"key_hashes":["5e10f5f77b70823391785040b342aa5a"],"revoked_serials":[]};
+const HALL_REGISTRY_URL = '';
+const HALL_LICENSE = (function(){
+  const CROCKFORD='0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const LS={deviceId:'hall_device_id_v1',trialStart:'hall_trial_start_v1',trialMaxSeen:'hall_trial_max_seen_v1',license:'hall_license_v1'};
+  const TRIAL_DAYS=7;
+  function normalize(key){ let k=String(key||'').toUpperCase().replace(/[-\s]/g,''); if(k.indexOf('SNR')===0)k=k.slice(3); return k.replace(/O/g,'0').replace(/[IL]/g,'1'); }
+  function parse(key){ const k=normalize(key); if(k.length!==15)return null; for(let i=0;i<k.length;i++){ if(CROCKFORD.indexOf(k[i])<0)return null; } return {normalized:k,serial:k.slice(0,5),sig:k.slice(5)}; }
+  function displayFormat(n){ return 'SNR-'+n.slice(0,5)+'-'+n.slice(5,10)+'-'+n.slice(10,15); }
+  async function sha256Hex(text){ const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)); return Array.from(new Uint8Array(buf)).map(b=>('0'+b.toString(16)).slice(-2)).join(''); }
+  async function offlineCheck(key,pool){
+    const p=parse(key); if(!p) return {ok:false,reason:'bad_format'};
+    if(pool&&pool.revoked_serials&&pool.revoked_serials.indexOf(p.serial)>=0) return {ok:false,reason:'revoked'};
+    const hex=await sha256Hex(p.normalized); const h=hex.slice(0,32);
+    if(pool&&pool.key_hashes&&pool.key_hashes.indexOf(h)>=0) return {ok:true,parsed:p,keyHash:h};
+    return {ok:false,reason:'unknown_key'};
+  }
+  function getDeviceId(){ let id=localStorage.getItem(LS.deviceId); if(!id){ id='dev-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,6); localStorage.setItem(LS.deviceId,id); } return id; }
+  function trialState(nowMs){
+    let start=parseInt(localStorage.getItem(LS.trialStart)||'0',10);
+    if(!start){ start=nowMs; localStorage.setItem(LS.trialStart,String(start)); }
+    let maxSeen=parseInt(localStorage.getItem(LS.trialMaxSeen)||'0',10);
+    if(nowMs>maxSeen){ maxSeen=nowMs; localStorage.setItem(LS.trialMaxSeen,String(maxSeen)); }
+    const elapsed=Math.floor((Math.max(nowMs,maxSeen)-start)/86400000);
+    const remaining=Math.max(0,TRIAL_DAYS-elapsed);
+    return {remainingDays:remaining,expired:remaining<=0};
+  }
+  function getLicense(){ try{ return JSON.parse(localStorage.getItem(LS.license)||'null'); }catch(e){ return null; } }
+  function saveLicense(lic){ localStorage.setItem(LS.license,JSON.stringify(lic)); }
+  return {normalize,parse,displayFormat,offlineCheck,getDeviceId,trialState,getLicense,saveLicense,TRIAL_DAYS};
+})();
+
+function currentLicenseState(){
+  const lic=HALL_LICENSE.getLicense();
+  if(lic){
+    if(HALL_POOL.revoked_serials.indexOf(lic.serial)>=0) return {state:'revoked'};
+    return {state:'licensed',license:lic};
+  }
+  const t=HALL_LICENSE.trialState(Date.now());
+  return t.expired ? {state:'expired'} : {state:'trial',remainingDays:t.remainingDays};
+}
+function licenseGateOpen(){
+  const st=currentLicenseState();
+  if(st.state==='licensed'||st.state==='trial') return true;
+  document.getElementById('licensePanel').classList.remove('hidden');
+  document.getElementById('licenseMsg').textContent = st.state==='revoked'
+    ? 'この端末のライセンスは無効化されています。販売元にお問い合わせください。'
+    : '無料体験が終了しました。続けて使うにはライセンスキーが必要です。';
+  window.scrollTo({top:0,behavior:'smooth'});
+  return false;
+}
+function refreshLicenseUI(){
+  const st=currentLicenseState();
+  const box=document.getElementById('licenseStatus');
+  const sb=document.getElementById('modeSenderBtn'), rb=document.getElementById('modeReceiverBtn');
+  if(st.state==='licensed'){
+    box.textContent = st.license.name ? ('ライセンス：'+st.license.name+' 様') : 'ライセンス：有効化済みです。この端末でずっと使えます。';
+    sb.disabled=false; rb.disabled=false;
+  }else if(st.state==='trial'){
+    box.textContent='無料体験中：あと '+st.remainingDays+' 日使えます。購入済みの方は、下のボタンからキーを入れてください。';
+    sb.disabled=false; rb.disabled=false;
+  }else if(st.state==='revoked'){
+    box.textContent='この端末のライセンスは無効化されています。';
+    sb.disabled=true; rb.disabled=true;
+  }else{
+    box.textContent='無料体験は終了しました。下のボタンからライセンスキーを入れてください。';
+    sb.disabled=true; rb.disabled=true;
+  }
+}
+function toggleLicensePanel(){ document.getElementById('licensePanel').classList.toggle('hidden'); }
+async function activateLicense(){
+  const input=document.getElementById('licenseKeyInput').value;
+  const msg=document.getElementById('licenseMsg');
+  const res=await HALL_LICENSE.offlineCheck(input,HALL_POOL);
+  if(!res.ok){
+    msg.textContent = res.reason==='bad_format' ? 'キーの形式が違います。SNR- から始まる15文字で入れてください。'
+      : res.reason==='revoked' ? 'このキーは無効化されています。販売元にお問い合わせください。'
+      : 'このキーは見つかりませんでした。打ち間違いがないか確認してください。';
+    return;
+  }
+  if(HALL_REGISTRY_URL){
+    msg.textContent='登録簿に確認しています…';
+    try{
+      const r=await fetch(HALL_REGISTRY_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'activate',key:HALL_LICENSE.displayFormat(res.parsed.normalized),deviceId:HALL_LICENSE.getDeviceId()})});
+      const data=await r.json();
+      if(!data||!data.ok){
+        msg.textContent = data&&data.reason==='already_used' ? 'このキーは、すでに別の端末（2台分）で使われています。'
+          : data&&data.reason==='revoked' ? 'このキーは無効化されています。販売元にお問い合わせください。'
+          : '有効化できませんでした。時間をおいて試してください。';
+        return;
+      }
+      HALL_LICENSE.saveLicense({keyHash:res.keyHash,serial:res.parsed.serial,name:data.name||'',deviceId:HALL_LICENSE.getDeviceId(),activatedAt:Date.now()});
+    }catch(e){ msg.textContent='通信できませんでした。ネットにつながる場所で試してください。'; return; }
+  }else{
+    HALL_LICENSE.saveLicense({keyHash:res.keyHash,serial:res.parsed.serial,name:'',offline:true,deviceId:HALL_LICENSE.getDeviceId(),activatedAt:Date.now()});
+  }
+  msg.textContent='有効化しました。この端末でずっと使えます。';
+  refreshLicenseUI();
+}
+refreshLicenseUI();
 </script>
 </body>
 </html>
