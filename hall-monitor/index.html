@@ -375,6 +375,7 @@ let peerConnected = false, mediaAlive = false;
 let senderPeerId = '';       // receiver: target
 let pendingCall = null;      // sender: incoming call awaiting approval
 let audioCtx = null;
+let rxGain = null;           // receiver: Web Audio gain for remote audio
 
 /* ---------- generic UI helpers ---------- */
 function setConn(state, text){
@@ -441,10 +442,19 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- audio viz: meter + real waveform ---------- */
 let viz = null; // {analyser, buf, peak, holdUntil, clip, raf, side}
+function ensureCtx(){
+  if (!audioCtx){
+    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive', sampleRate: 48000 }); }
+    catch(e){ try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e2){} }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  return audioCtx;
+}
+document.addEventListener('pointerdown', () => { if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume(); });
 function startViz(stream, side){
   stopViz();
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx = ensureCtx();
     const src = audioCtx.createMediaStreamSource(stream);
     const an = audioCtx.createAnalyser(); an.fftSize = 2048;
     src.connect(an);
@@ -678,7 +688,10 @@ function startReceiver(){
   keepAwake();
 }
 function tuneSdp(sdp){
-  return sdp.replace('useinbandfec=1', 'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000;usedtx=0;minptime=10');
+  let out = sdp.replace('useinbandfec=1', 'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000;usedtx=0;minptime=10');
+  const m = out.match(/a=rtpmap:(\d+) opus\/48000\/2/);
+  if (m) out = out.replace('a=fmtp:' + m[1] + ' ', 'a=ptime:10\r\na=fmtp:' + m[1] + ' ');
+  return out;
 }
 let dummyCtx = null, connectHintTimer = null;
 function makeCallStream(){
@@ -699,9 +712,12 @@ function makeCallStream(){
 function connectToSender(){
   const code = $('codeInput').value.trim();
   if (!/^\d{4}$/.test(code)){ setConn('amber', 'ENTER CODE'); return; }
+  ensureCtx();
   senderPeerId = PEER_PREFIX + code;
   setConn('amber', 'CONNECTING');
   setRoleStates(['amber', 'Waiting'], ['amber', 'Waiting for approval']);
+  // 音声の再生口を、タップの瞬間に作って開いておく（後から届く音をiOSの自動再生規制で止めさせないため）
+  try { audioCtx = ensureCtx(); if (audioCtx.state === 'suspended') audioCtx.resume(); } catch(e){}
   mediaConn = peer.call(senderPeerId, makeCallStream(), { sdpTransform: tuneSdp });
   clearTimeout(connectHintTimer);
   connectHintTimer = setTimeout(() => {
@@ -712,11 +728,14 @@ function connectToSender(){
     remoteStream = stream;
     const hasVideo = stream.getVideoTracks().length > 0;
     $('bgVideo').srcObject = stream;
-    $('bgVideo').volume = $('volSlider').value / 100;
-    $('bgVideo').muted = muted;
+    $('bgVideo').muted = true;   // 音はWeb Audio側で鳴らす（この要素で二重再生しない）
+    $('bgVideo').play().catch(() => {});
+    routeRemoteAudio(stream);
     if (hasVideo && $('chkVideoBg').checked){ $('bgVideo').classList.add('on'); $('liveTag').textContent = '● LIVE VIDEO'; $('liveTag').classList.add('on'); }
     else { $('bgVideo').classList.remove('on'); $('liveTag').classList.remove('on'); }
     startViz(stream, 'receiver');
+    const tuneRx = () => { try { mediaConn.peerConnection.getReceivers().forEach(r => { try { r.jitterBufferTarget = 0; } catch(e){} try { r.playoutDelayHint = 0; } catch(e){} }); } catch(e){} };
+    tuneRx(); setTimeout(tuneRx, 3000);
     onConnected();
     startStats(mediaConn.peerConnection);
   });
@@ -734,12 +753,23 @@ $('codeInput').addEventListener('keydown', e => { if (e.key === 'Enter') connect
 
 /* ---------- receiver controls ---------- */
 let muted = false;
+function routeRemoteAudio(stream){
+  try {
+    audioCtx = ensureCtx();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    if (rxGain) { try { rxGain.disconnect(); } catch(e){} }
+    const src = audioCtx.createMediaStreamSource(stream);
+    rxGain = audioCtx.createGain();
+    rxGain.gain.value = muted ? 0 : ($('volSlider').value / 100);
+    src.connect(rxGain); rxGain.connect(audioCtx.destination);
+  } catch(e){}
+}
 function toggleMute(){
   muted = !muted;
-  $('bgVideo').muted = muted;
+  if (rxGain) rxGain.gain.value = muted ? 0 : ($('volSlider').value / 100);
   setRoleStates(null, muted ? ['amber', 'Muted'] : ['green', 'Monitoring']);
 }
-$('volSlider').addEventListener('input', e => { $('bgVideo').volume = e.target.value / 100; if (muted && e.target.value > 0) toggleMute(); });
+$('volSlider').addEventListener('input', e => { if (rxGain) rxGain.gain.value = e.target.value / 100; if (muted && e.target.value > 0) toggleMute(); });
 $('chkVideoBg').addEventListener('change', e => {
   const hasVideo = remoteStream && remoteStream.getVideoTracks().length > 0;
   if (hasVideo && e.target.checked){ $('bgVideo').classList.add('on'); $('liveTag').textContent = '● LIVE VIDEO'; $('liveTag').classList.add('on'); }
@@ -747,7 +777,7 @@ $('chkVideoBg').addEventListener('change', e => {
 });
 function testEarphone(){
   try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    audioCtx = ensureCtx();
     const t = audioCtx.currentTime;
     [440, 660].forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + i * 0.35); g.gain.exponentialRampToValueAtTime(0.18, t + i * 0.35 + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.35 + 0.3); o.connect(g); g.connect(audioCtx.destination); o.start(t + i * 0.35); o.stop(t + i * 0.35 + 0.32); });
   } catch(e){}
