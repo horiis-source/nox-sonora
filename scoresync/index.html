@@ -556,7 +556,7 @@
     .ds-domes:not(.ds-has-score) .ds-note-panel--left .ds-dome-hint{margin-top:5px;}
     .ds-dome-hint{margin-top:3px;font-size:10px;color:rgba(226,232,255,.68);}
     .ds-step{
-      position:absolute;top:12px;z-index:3;width:22px;height:22px;border-radius:50%;
+      position:absolute;z-index:3;width:22px;height:22px;border-radius:50%;
       display:flex;align-items:center;justify-content:center;
       font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.5);
       background:rgba(150,190,255,.16);
@@ -564,16 +564,18 @@
       backdrop-filter:blur(6px) saturate(1.35);-webkit-backdrop-filter:blur(6px) saturate(1.35);
       box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(165,205,255,.22);
     }
-    .ds-dome--left .ds-step{left:12px;top:37px;}
+    /* ステップ数字はパネルの左上に半分重なるタブ型マーカーとして置く（中心＝パネルの角） */
+    .ds-note-panel .ds-step{top:-11px;left:-11px;}
     /* 積み重ねはドームの質量の下半分へ（主ブロック中心＝約0.565H）。開始ピルを廃した分、
        空いた下の空間を使って全体をさらに下げ、左右とも中心が一致するよう上下パディングで調整 */
     .ds-dome--left .ds-dome-hit{padding-top:80px;padding-bottom:28px;}
     .ds-dome--left .ds-file-name{margin-top:5px;}
     .ds-dome--right .ds-dome-hit{padding-top:64px;padding-bottom:12px;}
     .ds-dome--right .ds-dome-hint{color:rgba(235,238,255,.78);margin-top:5px;}
-    .ds-dome--right .ds-step{right:12px;top:37px;background:rgba(208,165,255,.16);border-color:rgba(233,208,255,.38);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(221,180,255,.22);}
+    .ds-note-panel--right .ds-step{background:rgba(208,165,255,.16);border-color:rgba(233,208,255,.38);box-shadow:0 2px 8px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 0 8px rgba(221,180,255,.22);}
     /* 説明文ブロックを、薄い磨りガラスの「押せる面」として見せるパネル（実際のタップはドーム全面） */
     .ds-note-panel{
+      position:relative;
       margin-top:8px;display:flex;flex-direction:column;align-items:center;max-width:100%;
       padding:9px 15px 10px;border-radius:18px;pointer-events:none;
       backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px);
@@ -939,7 +941,6 @@
 
         <!-- 左ドーム（親機・ホスト） -->
         <section class="ds-dome ds-dome--left" aria-label="左ページで始める（親機）">
-          <span class="ds-step" aria-hidden="true">1</span>
           <label for="pdfFileInput" id="pdfDropLabel" class="ds-dome-hit">
             <svg class="ds-dome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8l-5-5z" />
@@ -948,6 +949,7 @@
             </svg>
             <span class="ds-dome-head">左ページではじめる</span>
             <span class="ds-note-panel ds-note-panel--left">
+              <span class="ds-step" aria-hidden="true">1</span>
               <span class="ds-start-note">基本はここからスタート</span>
               <span id="selectedFileName" class="ds-file-name"></span>
               <span id="qrTapHint" class="ds-qr-hint">タップでQR表示</span>
@@ -961,7 +963,6 @@
 
         <!-- 右ドーム（子機・クライアント） -->
         <section class="ds-dome ds-dome--right" aria-label="右ページでつなぐ（子機）">
-          <span class="ds-step" aria-hidden="true">2</span>
           <button id="btnOpenJoin" type="button" class="ds-dome-hit">
             <svg class="ds-dome-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.54.54l3-3a5 5 0 00-7.07-7.07l-1.72 1.71" />
@@ -969,6 +970,7 @@
             </svg>
             <span class="ds-dome-head">右ページでつなぐ</span>
             <span class="ds-note-panel ds-note-panel--right">
+              <span class="ds-step" aria-hidden="true">2</span>
               <span class="ds-invite-note">招待された機専用です</span>
               <span class="ds-dome-hint">番号またはQRで接続します</span>
             </span>
