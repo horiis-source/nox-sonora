@@ -544,6 +544,7 @@ function stopStats(){ if (statsTimer) clearInterval(statsTimer); statsTimer = nu
 /* ---------- connection state transitions ---------- */
 function onConnected(){
   peerConnected = true; mediaAlive = false;
+  if (typeof connectHintTimer !== 'undefined' && connectHintTimer) clearTimeout(connectHintTimer);
   circleView('L', 'gauge'); circleView('R', 'gauge');
   setConn('amber', 'CONNECTING');
   if (role === 'sender') setRoleStates(['green', 'Sending'], ['amber', 'Waiting']);
@@ -679,14 +680,33 @@ function startReceiver(){
 function tuneSdp(sdp){
   return sdp.replace('useinbandfec=1', 'useinbandfec=1;stereo=1;sprop-stereo=1;maxaveragebitrate=128000;usedtx=0;minptime=10');
 }
+let dummyCtx = null, connectHintTimer = null;
+function makeCallStream(){
+  // Offerに音声・映像の線を必ず作るための無音ストリーム（線がないと相手の音が戻ってこない）
+  const ms = new MediaStream();
+  try {
+    dummyCtx = dummyCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (dummyCtx.state === 'suspended') dummyCtx.resume();
+    const dest = dummyCtx.createMediaStreamDestination();
+    dest.stream.getAudioTracks().forEach(t => ms.addTrack(t));
+  } catch(e){}
+  try {
+    const c = document.createElement('canvas'); c.width = 2; c.height = 2;
+    c.captureStream().getVideoTracks().forEach(t => ms.addTrack(t));
+  } catch(e){}
+  return ms;
+}
 function connectToSender(){
   const code = $('codeInput').value.trim();
   if (!/^\d{4}$/.test(code)){ setConn('amber', 'ENTER CODE'); return; }
   senderPeerId = PEER_PREFIX + code;
   setConn('amber', 'CONNECTING');
   setRoleStates(['amber', 'Waiting'], ['amber', 'Waiting for approval']);
-  const empty = new MediaStream();
-  mediaConn = peer.call(senderPeerId, empty, { sdpTransform: tuneSdp });
+  mediaConn = peer.call(senderPeerId, makeCallStream(), { sdpTransform: tuneSdp });
+  clearTimeout(connectHintTimer);
+  connectHintTimer = setTimeout(() => {
+    if (!peerConnected) { setConn('amber', 'CHECK AUDIENCE'); setRoleStates(null, ['amber', '客席側で「許可する」を押してください']); }
+  }, 25000);
   dataConn = peer.connect(senderPeerId, { reliable: true });
   mediaConn.on('stream', stream => {
     remoteStream = stream;
