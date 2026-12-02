@@ -437,8 +437,15 @@ $('roleCon').addEventListener('click', () => { if (role === 'receiver' && remote
 
 /* ---------- wake lock ---------- */
 let wakeLock = null;
-async function keepAwake(){ try { wakeLock = await navigator.wakeLock.request('screen'); } catch(e){} }
+async function keepAwake(){
+  try {
+    if (!navigator.wakeLock || wakeLock) return;
+    wakeLock = await navigator.wakeLock.request('screen');
+    wakeLock.addEventListener('release', () => { wakeLock = null; if (document.visibilityState === 'visible' && role) keepAwake(); });
+  } catch(e){}
+}
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && role) keepAwake(); });
+document.addEventListener('pointerdown', () => { if (role && !wakeLock) keepAwake(); });
 
 /* ---------- audio viz: meter + real waveform ---------- */
 let viz = null; // {analyser, buf, peak, holdUntil, clip, raf, side}
@@ -581,6 +588,7 @@ function onDisconnected(reason){
 /* ================= SENDER ================= */
 async function startSender(){
   role = 'sender';
+  keepAwake();
   $('setupView').classList.remove('on');
   $('secSender').classList.remove('hidden');
   deckForSender();
@@ -675,6 +683,7 @@ $('denyBtn').addEventListener('click', () => {
 /* ================= RECEIVER ================= */
 function startReceiver(){
   role = 'receiver';
+  keepAwake();
   $('setupView').classList.remove('on');
   $('secReceiver').classList.remove('hidden');
   deckForReceiver();
