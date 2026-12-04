@@ -2189,7 +2189,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 04:30';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 04:45';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -11944,6 +11944,11 @@ stage.addEventListener('pointermove',function(e){
  /* BUILD 2026-11-23 00:15: per-event travel, for the star
     confirmation below */
  var mvStep=Math.hypot(p.x-(pDown.lx==null?pDown.x:pDown.lx),p.y-(pDown.ly==null?pDown.y:pDown.ly));pDown.lx=p.x;pDown.ly=p.y;
+ /* BUILD 2026-11-23 04:45: a star gesture's TOTAL travel,
+    counted from the touch itself (the pre-slop steps
+    included) — the confirmation below reads this, so the
+    first 9px are no longer spent twice. */
+ if(pDown.mode==='star')pDown.travelAll=(pDown.travelAll||0)+mvStep;
  if(pDown.phase==='pending'&&Math.hypot(p.x-pDown.x,p.y-pDown.y)>GX_SLOP){
   /* BUILD 06:00: the gesture's one decision. Past the slop
      it is a drag for the rest of its life — never a tap,
@@ -11975,31 +11980,51 @@ stage.addEventListener('pointermove',function(e){
       the agogic arm and the star begin to move. The held
       star's swell (frame()) burns from the first frame of
       the touch either way, so the hand always sees what it
-      holds. */
-   var stX=lastStars[pDown.star];
+      holds. (BUILD 2026-11-23 04:45: the confirmation test
+      itself — the 12px count and the 36px Euclidean escape
+      — is rebuilt below on measured evidence; the shape
+      principle above survives as the radial band test.) */
    if(!pDown.starOk){
-    var dSt=stX?Math.hypot(p.x-stX.x,p.y-stX.y):99;
     /* BUILD 2026-11-23 00:45: the mode gate. The agogic is
        entered and left by its button alone — touching a star
        no longer switches anything. In steady mode a star
        drag is re-judged a ring spin from its first moved
-       event (not merely once it leaves the star's
-       neighbourhood), so the ladder answers a star start
-       exactly as it answers a ring start. Only inside
-       agogic mode does staying near the star confirm the
-       pull, switch the source to DRAW and arm the draw —
-       as before, minus the old ensureAgogic() call that
-       used to flip the mode itself from here. */
+       event, so the ladder answers a star start exactly as
+       it answers a ring start.
+       BUILD 2026-11-23 04:45: the confirmation geometry is
+       rebuilt on measured evidence (measure_agogic.py, run
+       against the 00:15/00:45 rule). That rule raced
+       itself: the star does not move until the pull
+       confirms, so a true pull along the rim walks away
+       from the unmoved star exactly as fast as it travels,
+       and the 36px Euclidean escape fired on pulls it
+       should have confirmed. Measured on the old rule:
+       the star first moved after 22px of finger travel
+       (9 slop + 12 confirm, counted twice over); a first
+       delivered step past ~36px — one folded iOS event on
+       a brisk pull — killed the gesture outright (neither
+       draw nor spin answered); and a grab starting 20px
+       ahead of the star along the rim could never confirm
+       at all. The new test judges the one thing that
+       separates a pull from a departure: the finger's
+       RADIUS. Travel along the band is the pull, however
+       fast it comes; only leaving the band radially
+       (±38px of Ro) before confirmation re-judges the
+       gesture a spin. Confirmation counts ALL travel from
+       the touch (travelAll, 10px), so the star starts
+       moving at ~10px instead of ~22px. Inside agogic
+       mode a confirmed pull switches the source to DRAW
+       and arms the draw, as before. */
     var rbG=RB(),inAgo=!!(rbG&&rbG.mode==='rubato');
-    if(!inAgo||dSt>36){
+    var radN=Math.hypot(p.x-cx,p.y-cy);
+    if(!inAgo||Math.abs(radN-Ro)>38){
      pDown.mode='ring';pDown.star=-1;
      pDown.p0=(typeof M!=='undefined')?fracOf(M.bpm):pDown.p0;
      pDown.lastAng=angOf(p);pDown.lastRad=Math.hypot(p.x-cx,p.y-cy);
      pDown.cAng=pDown.accAng;pDown.spinOn=false;
      /* fall through into the spin handling below */
     }else{
-     pDown.starTravel=(pDown.starTravel||0)+mvStep;
-     if(pDown.starTravel>=12){pDown.starOk=true;if(rbG.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip();starDragApply(p)}
+     if((pDown.travelAll||0)>=10){pDown.starOk=true;if(rbG.src!=='draw')srcBtn('draw');pDown.armed=true;hideStrip();starDragApply(p)}
      return;
     }
    }else{
