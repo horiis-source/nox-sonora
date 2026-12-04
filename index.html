@@ -882,10 +882,18 @@ raf=requestAnimationFrame(frame);
 <section class="tab" id="t2">
  <div class="card glass" id="nxCard"><div class="lab">NOXUN</div><div id="nxHome"><div id="nxWrap"><div id="nxGlow"></div><img id="nxImg" src="noxun_egg2.webp" alt="" draggable="false"></div></div></div>
   <div class="card"><div class="lab">DIRECTOR KEYBOARD</div>
-  <div class="seg" id="kbTemp"><button class="btn sm act" data-k="link">USE SETTINGS</button><button class="btn sm" data-k="eq">EQUAL</button><button class="btn sm" data-k="just">JUST</button><button class="btn sm" data-k="chord">CHORD</button></div>
+  <!-- BUILD 2026-11-23 05:00: the temperament seg (#kbTemp:
+       USE SETTINGS / EQUAL / JUST / CHORD) and the HOLD / STOP
+       row under the keyboard are gone from the markup. Both had
+       been display:none since BUILD 10:00 yet stayed alive in
+       the DOM — the JUST toggle worked by clicking these hidden
+       buttons, and HOLD / CLEAR existed twice (hidden + the
+       visible #kbHold2 / #kbClear2 pair), a standing invitation
+       to split state. The visible controls now drive kbMode /
+       kbHold directly; see the kbToggle rewrite and the b0500
+       note in the DIRECTOR pack. -->
   <div id="hdRow" style="display:flex;align-items:center;gap:5px;margin-top:6px"><div class="seg" id="hdTrans" style="flex:1;margin:0"><button class="btn sm act" data-t="0">C</button><button class="btn sm" data-t="-2">B♭</button><button class="btn sm" data-t="3">E♭</button><button class="btn sm" data-t="-7">F</button></div><button class="btn sm" id="hdtDn" style="flex:none;width:34px;padding:0">−</button><span id="hdtVal" style="min-width:56px;text-align:center;font-weight:700;font-size:13.5px;color:var(--ac)">C ±0</span><button class="btn sm" id="hdtUp" style="flex:none;width:34px;padding:0">+</button></div>
   <div id="kb"></div>
-  <div class="kbrow"><button class="btn sm" id="kbHold">HOLD OFF</button><button class="btn sm" id="kbStop">STOP ALL</button></div>
   </div>
   <div class="card"><div class="lab">DRONE</div>
   <select id="droot"></select>
@@ -1689,7 +1697,7 @@ function mStart(){ctx();if(ac.state=='suspended')ac.resume();if(MSOUND=='luxun')
 function mStop(){M.on=false;M.stopAfter=0;lastBar=-1;clearInterval(M.timer);var _md2=document.getElementById('mdial');if(_md2)_md2.classList.remove('playing');$$('#mdots i').forEach(e=>e.classList.remove('on'));$$('#pgrid .pcell').forEach(e=>e.classList.remove('cur'))}
 window.mToggle=()=>M.on?mStop():mStart();
 {const _msEl=$('#mslider');if(_msEl)_msEl.oninput=e=>mSet(+e.target.value)}
-var MBSEQ=[1,2,3,4,6,8];function mbShow(){var v=$('#mbVal');if(v)v.textContent=M.beats;var i=MBSEQ.indexOf(M.beats),d=$('#mbDn'),u=$('#mbUp');if(d)d.classList.toggle('off',i<=0);if(u)u.classList.toggle('off',i>=MBSEQ.length-1)}
+var MBSEQ=[1,2,3,4,5,6,7,8];function mbShow(){var v=$('#mbVal');if(v)v.textContent=M.beats;var i=MBSEQ.indexOf(M.beats),d=$('#mbDn'),u=$('#mbUp');if(d)d.classList.toggle('off',i<=0);if(u)u.classList.toggle('off',i>=MBSEQ.length-1)}
 function mbStep(dir){var i=MBSEQ.indexOf(M.beats);i=Math.max(0,Math.min(MBSEQ.length-1,i+dir));if(MBSEQ[i]===M.beats)return;M.beats=MBSEQ[i];M.cur=0;mbShow();/* BUILD 2026-11-23 00:15: the number itself answers the +/− tap — one bright pulse on the value, so what changed is never in doubt (the meeting's note on the stepper). */var _bv=$('#mbVal');if(_bv){_bv.classList.remove('mbFlash');void _bv.offsetWidth;_bv.classList.add('mbFlash')}mDots();if(window.__rbBeatsChanged)window.__rbBeatsChanged()}
 var mbDnB=$('#mbDn'),mbUpB=$('#mbUp');if(mbDnB)mbDnB.onclick=()=>mbStep(-1);if(mbUpB)mbUpB.onclick=()=>mbStep(1);mbShow();
 
@@ -1781,13 +1789,37 @@ function sbPlay(iv){if(!SB)return;ctx();if(ac.state=='suspended')ac.resume();con
 
 const TD=$('#tdial'),TDOT=$('#tdot');let tAng=null,tAcc=0,tMoved=false,tBpm=120,tLast=-1,tTarget=120,tDisp=120,tRaf=0,tDownT=0,tTaps=[],tZoneTop=false;
 const tClampB=v=>Math.max(10,Math.min(300,v));
+/* BUILD 2026-11-23 05:00: tap-tempo bookkeeping shared by the
+   dial's upper half and the TAP chip (one code path, as before).
+   The old average took EVERY interval inside the 2.5s window, so
+   a stray earlier tap — or the idle gap before the first tap —
+   poisoned the result (measured at the 10-seat review: steady
+   333ms taps read 127 BPM, 400ms taps read 139). Now a pause
+   over 2.1s starts a fresh sequence, and the intervals pass a
+   median filter that drops the one poisoned interval before
+   averaging. Slow steady tapping is untouched: at a steady
+   interval every interval sits at the median and is kept. */
+const tTapPush=now=>{
+ tTaps=tTaps.filter(t=>now-t<2500);
+ if(tTaps.length&&now-tTaps[tTaps.length-1]>2100)tTaps=[];
+ tTaps.push(now);
+ if(tTaps.length>8)tTaps=tTaps.slice(-8);
+ if(tTaps.length<2)return;
+ const ivs=[];for(let i=1;i<tTaps.length;i++)ivs.push(tTaps[i]-tTaps[i-1]);
+ const med=ivs.slice().sort((a,b)=>a-b)[Math.floor((ivs.length-1)/2)];
+ const keep=ivs.filter(iv=>iv>med*0.55&&iv<med*1.7);
+ const use=keep.length?keep:ivs;
+ const avg=use.reduce((a,b)=>a+b,0)/use.length;
+ const nb=tClampB(Math.round(60000/avg));
+ tTarget=nb;tDisp=nb;tBpm=nb;mSet(nb);
+};
 const tDraw=()=>{if(window.__cd&&window.__cd.on){const cb=window.__cd.bpm;$('#tbpm').textContent=cb==null?'—':(cb>=99.95?String(Math.round(cb)):cb.toFixed(1));$('#tstate').textContent='';TD.classList.remove('play');return}const v=(tAng!==null||tRaf)?tDisp:M.bpm;$('#tbpm').textContent=Math.round(v);TDOT.style.transform='translate(-50%,-50%) rotate('+(-135+(tClampB(v)-10)/290*270).toFixed(2)+'deg)';$('#tstate').textContent=M.on?'\u276a\u276a':'\u25b6';TD.classList.toggle('play',M.on)};
 const tAnim=()=>{const df=tTarget-tDisp;if(Math.abs(df)>0.02){tDisp+=df*0.55;if(Math.abs(tTarget-tDisp)<=0.05)tDisp=tTarget;const r=Math.round(tDisp);if(r!==M.bpm)mSet(r);tDraw();tRaf=requestAnimationFrame(tAnim)}else{tDisp=tTarget;const r=Math.round(tDisp);if(r!==M.bpm)mSet(r);tDraw();tRaf=0}};
 const tKick=()=>{if(!tRaf)tRaf=requestAnimationFrame(tAnim)};
 const MAIN=document.querySelector('main');const tPt=e=>{const r=TD.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);return{a:Math.atan2(dy,dx),r:Math.hypot(dx,dy)}};
 TD.addEventListener('pointerdown',e=>{tAng=tPt(e).a;tAcc=0;tMoved=false;tBpm=M.bpm;tTarget=M.bpm;tDisp=M.bpm;tDownT=performance.now();const _zr=TD.getBoundingClientRect();tZoneTop=e.clientY<(_zr.top+_zr.height/2);try{TD.setPointerCapture(e.pointerId)}catch(_){}MAIN.style.overflowY='hidden';e.preventDefault()});
 TD.addEventListener('pointermove',e=>{if(window.__tdLp)return;if(tAng===null)return;const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];for(const ev of evs){const p=tPt(ev);if(p.r<6)continue;let d=p.a-tAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;tAng=p.a;const was=tMoved;tAcc+=d;if(Math.abs(tAcc)>0.02)tMoved=true;if(tMoved){const dd=was?d:tAcc;tTarget=tClampB(tTarget+dd*(240/(2*Math.PI)));tBpm=tTarget}}if(tMoved)tKick()});
-TD.addEventListener('pointerup',()=>{if(window.__tdLp){window.__tdLp=false;tAng=null;MAIN.style.overflowY='';tDraw();return}const tap=tAng!==null&&!tMoved&&(performance.now()-tDownT)<600;if(tap){if(tZoneTop){TD.classList.remove('taphit');void TD.offsetWidth;TD.classList.add('taphit');setTimeout(()=>TD.classList.remove('taphit'),200);const now=performance.now();tTaps=tTaps.filter(t=>now-t<2500);tTaps.push(now);if(tTaps.length>=2){const ivs=[];for(let i=1;i<tTaps.length;i++)ivs.push(tTaps[i]-tTaps[i-1]);const avg=ivs.reduce((a,b)=>a+b,0)/ivs.length;const nb=tClampB(Math.round(60000/avg));tTarget=nb;tDisp=nb;tBpm=nb;mSet(nb)}}else{tTaps=[];if(window.__topToggle)window.__topToggle();else if(window.mToggle)window.mToggle()}}tAng=null;MAIN.style.overflowY='';if(tMoved){tTarget=tClampB(Math.round(tTarget));tKick()}tDraw()});
+TD.addEventListener('pointerup',()=>{if(window.__tdLp){window.__tdLp=false;tAng=null;MAIN.style.overflowY='';tDraw();return}const tap=tAng!==null&&!tMoved&&(performance.now()-tDownT)<600;if(tap){if(tZoneTop){TD.classList.remove('taphit');void TD.offsetWidth;TD.classList.add('taphit');setTimeout(()=>TD.classList.remove('taphit'),200);tTapPush(performance.now())}else{tTaps=[];if(window.__topToggle)window.__topToggle();else if(window.mToggle)window.mToggle()}}tAng=null;MAIN.style.overflowY='';if(tMoved){tTarget=tClampB(Math.round(tTarget));tKick()}tDraw()});
 TD.addEventListener('pointercancel',()=>{window.__tdLp=false;tAng=null;MAIN.style.overflowY=''});
 TD.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 TD.addEventListener('touchmove',e=>e.preventDefault(),{passive:false});
@@ -1926,15 +1958,27 @@ function kbUnmute(midi){const v=kbVoices.get(midi);if(!v||!v.mut)return;v.mut=fa
     any press whose own element never saw the release; a window
     blur ends every tracked press the same way. */
  const kbPtrs={};
- const wire=(m,el)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(err){}kbPtrs[e.pointerId]=m;if(kbVoices.has(m))kbOff(m);else kbOn(m)});const up=e=>{if(kbPtrs[e.pointerId]===m)delete kbPtrs[e.pointerId];if(!kbHold)kbMute(m)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)};
+ /* BUILD 2026-11-23 05:00: a press toggles its key, so a second
+    pointerdown for the same key landing within 250ms of the
+    first (a compatibility re-fire after a touch tap is the
+    classic case) would switch the voice straight back off —
+    the press reads as swallowed, and with HOLD on the first
+    note of a chord never lands. One press per key per 250ms;
+    a deliberate re-tap to deselect is never that fast, and
+    other keys keep their own clocks, so chord presses with
+    several fingers are unaffected. */
+ const kbLastPd={};
+ const wire=(m,el)=>{el.addEventListener('pointerdown',e=>{e.preventDefault();const _pdT=performance.now();if(kbLastPd[m]&&_pdT-kbLastPd[m]<250)return;kbLastPd[m]=_pdT;try{el.setPointerCapture(e.pointerId)}catch(err){}kbPtrs[e.pointerId]=m;if(kbVoices.has(m))kbOff(m);else kbOn(m)});const up=e=>{if(kbPtrs[e.pointerId]===m)delete kbPtrs[e.pointerId];if(!kbHold)kbMute(m)};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up)};
  Object.keys(keyEls).forEach(k=>wire(+k,keyEls[k]));Object.keys(kbDup).forEach(k=>wire(+k,kbDup[k]));
  const kbPtrEnd=e=>{const m=kbPtrs[e.pointerId];if(m==null)return;delete kbPtrs[e.pointerId];if(!kbHold)kbMute(m)};
  window.addEventListener('pointerup',kbPtrEnd);
  window.addEventListener('pointercancel',kbPtrEnd);
  window.addEventListener('blur',()=>{Object.keys(kbPtrs).forEach(k=>{const m=kbPtrs[k];delete kbPtrs[k];if(!kbHold)kbMute(m)})})}
-$$('#kbTemp button').forEach(b=>b.onclick=()=>{kbMode=b.dataset.k;$$('#kbTemp button').forEach(x=>x.classList.toggle('act',x==b));kbInfo()});
-$('#kbHold').onclick=e=>{kbHold=!kbHold;e.currentTarget.textContent=kbHold?'HOLD ON':'HOLD OFF';e.currentTarget.classList.toggle('act',kbHold);if(!kbHold)[...kbVoices.keys()].forEach(m=>kbMute(m));else [...kbVoices.keys()].forEach(m=>kbUnmute(m))};
-$('#kbStop').onclick=()=>[...kbVoices.keys()].forEach(m=>kbOff(m));
+/* BUILD 05:00: the #kbTemp seg and the #kbHold / #kbStop
+   buttons were removed from the markup (they had been hidden
+   since BUILD 10:00). kbMode is now set directly by the JUST
+   toggle (kbToggle) and by the chord finder's DIRECTOR hand-off;
+   HOLD / CLEAR live only on #kbHold2 / #kbClear2. */
 function hdtShow(){const v=$('#hdtVal');if(v)v.textContent=notes[((HDT%12)+12)%12]+' '+(HDT==0?'±0':(HDT>0?'+':'−')+Math.abs(HDT));$$('#hdTrans button').forEach(b=>b.classList.toggle('act',+b.dataset.t===HDT))}
 function setHDT(t){HDT=Math.max(-11,Math.min(11,t));try{localStorage.setItem('noxsonora_hdtrans',String(HDT))}catch(e){}hdtShow();kbRetune();try{if(drone)startDrone()}catch(e){}}
 $$('#hdTrans button').forEach(b=>b.onclick=()=>setHDT(+b.dataset.t));
@@ -2189,7 +2233,7 @@ if(t4){const cs=t4.querySelectorAll(':scope>.card');if(cs[0]&&cs[1]){const rc=cs
 const ct=document.querySelector('#t1 .ct');if(ct){const wl=[...document.querySelectorAll('#t1 .lab')].find(l=>l.textContent.indexOf('ZERO-CROSS')>=0);if(wl){ct.style.cssText='font-size:11px;color:var(--mut)';wl.appendChild(ct)}}
 const t4b=document.querySelector('#t4');
 if(t4b){const cs=t4b.querySelectorAll(':scope>.card');if(cs[1]&&cs[2]){const mic=cs[2];const div=document.createElement('div');div.style.cssText='border-top:1px solid rgba(160,180,200,.14);margin-top:8px;padding-top:8px';[...mic.children].forEach(n=>div.appendChild(n));cs[1].appendChild(div);mic.remove()}}
-const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 04:45';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
+const t4c=document.querySelector('#t4');if(t4c){const bs=document.createElement('div');bs.style.cssText='text-align:center;font-size:9.5px;color:var(--mut);margin-top:10px;letter-spacing:.12em';bs.textContent='SONORA INTELLIGENCE · BUILD 2026-11-23 05:00';t4c.appendChild(bs);const stg=document.createElement('div');stg.style.cssText='text-align:center;font-size:9px;font-weight:300;color:var(--mut);letter-spacing:.22em;margin-top:5px';stg.textContent="Don't be the same. Come together.";t4c.appendChild(stg)}
 const kbT=document.querySelector('#kbTemp'),kbH=document.querySelector('#kbHold');
 if(kbT&&kbH){kbT.insertAdjacentElement('afterend',kbH);kbH.style.cssText='width:100%;height:34px;margin-top:6px'}
 const srcs=document.querySelector('#srcs'),t4d=document.querySelector('#t4');
@@ -2359,6 +2403,7 @@ function ikBuildInst(view){
 function ikRenderView(view,t,n,worst){
  view.lab.textContent=t.ik;if(view.intro)view.intro.textContent=t.ikIntro+'・'+t.ikHint;view.hint.textContent=t.ikHint;view.reset.textContent=t.reset;
  for(var m=IK_LO;m<=IK_HI;m++){var e=store[m],c=view.cells[m];if(!c)continue;
+  c.classList.toggle('ikHas',!!e); /* BUILD 05:00: lets the readability guard's scrim tell filled cells from empty ones */
   if(e){var a=e[0];var col=Math.abs(a)<=5?ACC():(a>0?'#93a3b5':'#b39a67');
    var ta=(0.07+Math.min(27,Math.abs(a))/100).toFixed(2);
    c.style.borderColor=col;c.style.color=col;c.style.background=(Math.abs(a)<=5?'rgb(var(--acrgb)/'+ta+')':(a>0?'rgba(147,163,181,'+ta+')':'rgba(179,154,103,'+ta+')'));c.innerHTML=nm(m)+'<br><b style="font-size:9.5px">'+(a>0?'+':'')+a.toFixed(0)+'</b>'}
@@ -7612,7 +7657,7 @@ function runToolInner(name,a){
     if(window.__rbPlaying&&typeof window.__rbStop==='function')window.__rbStop();
    }
    return{ok:true,playing:want,summary:toolSum(want?'Metronome started.':'Metronome stopped.',want?'メトロノームを鳴らしたよ。':'メトロノームを止めたよ。')}}
-  case 'set_beats':{var v=[1,2,3,4,6,8].indexOf(+a.beats)>=0?+a.beats:null;if(!v)return{ok:false,error:'beats must be 1, 2, 3, 4, 6 or 8'};
+  case 'set_beats':{var v=[1,2,3,4,5,6,7,8].indexOf(+a.beats)>=0?+a.beats:null;if(!v)return{ok:false,error:'beats must be 1, 2, 3, 4, 5, 6, 7 or 8'};
    if(typeof M!=='undefined'&&M){M.beats=v;M.cur=0;if(typeof mDots==='function')mDots();if(typeof mbShow==='function')mbShow();if(window.__rbBeatsChanged)window.__rbBeatsChanged()}
    return{ok:true,beats:v,summary:toolSum('Beats per bar set to '+v+'.','1小節 '+v+' 拍にしたよ。')}}
   case 'rubato':{var sec=document.getElementById('t3');if(!sec)return{ok:false,error:'rhythm screen not found'};
@@ -12774,17 +12819,21 @@ function syncKbTgl(){var b=el('kbJustTgl');if(!b)return;var m='eq';try{m=kbMode}
  b.classList.toggle('act',m==='just');b.textContent=jp()?'純正律':'JUST';}
 function kbToggle(){
  if(el('kbJustTgl')){syncKbTgl();return}
- var seg=el('kbTemp');if(!seg||!seg.parentNode)return;
  var b=document.createElement('button');b.type='button';b.id='kbJustTgl';b.className='btn sm';
  /* BUILD 2026-11-22 11:30: the toggle no longer sits on its own
     row — it rides inside the transpose row (#hdRow), just before
-    the octave stepper, so the whole DIRECTOR card packs upward. */
+    the octave stepper, so the whole DIRECTOR card packs upward.
+    BUILD 2026-11-23 05:00: the click used to be forwarded to the
+    hidden #kbTemp seg buttons (data-k="eq" / "just"). That seg
+    is removed now, so the toggle sets kbMode itself — the same
+    state change the seg's own handler ran (mode + kbInfo),
+    plus the retune the seg's second listener scheduled. */
  var hr=el('hdRow'),dn=el('hdtDn');
- if(hr&&dn)hr.insertBefore(b,dn);else seg.parentNode.insertBefore(b,seg);
+ if(hr&&dn)hr.insertBefore(b,dn);else if(hr)hr.appendChild(b);else return;
  b.addEventListener('click',function(){
   var m='eq';try{m=kbMode}catch(e){}
-  var target=(m==='just')?'eq':'just',btns=seg.querySelectorAll('button');
-  for(var i=0;i<btns.length;i++){if(btns[i].dataset&&btns[i].dataset.k===target){btns[i].click();break}}
+  var target=(m==='just')?'eq':'just';
+  try{kbMode=target;kbInfo();kbRetune()}catch(e){}
   syncKbTgl();
  });
  if(!window.__kbTglTimer)window.__kbTglTimer=setInterval(syncKbTgl,500);
@@ -14160,17 +14209,7 @@ if(sq&&el('tdial')&&!el('tapChip')){
   chip.classList.add('flash');
   clearTimeout(flashT);
   flashT=setTimeout(function(){chip.classList.remove('flash')},260);
-  try{
-   var now=performance.now();
-   tTaps=tTaps.filter(function(t){return now-t<2500});
-   tTaps.push(now);
-   if(tTaps.length>=2){
-    var ivs=[];for(var i=1;i<tTaps.length;i++)ivs.push(tTaps[i]-tTaps[i-1]);
-    var avg=ivs.reduce(function(a,b){return a+b},0)/ivs.length;
-    var nb=tClampB(Math.round(60000/avg));
-    tTarget=nb;tDisp=nb;tBpm=nb;mSet(nb);tDraw();
-   }
-  }catch(e){}
+  try{tTapPush(performance.now());tDraw()}catch(e){}
  }
  chip.addEventListener('pointerdown',function(e){
   e.stopPropagation();e.preventDefault();doTap();
@@ -14896,6 +14935,17 @@ function settle(){
     var wA=Math.max(0.30,Math.min(0.62,0.30+Math.max(0,rawAll-0.10)*0.55));
     h.style.setProperty('--wskelA',wA.toFixed(2));
    }else h.style.removeProperty('--wskelA');
+   /* BUILD 2026-11-23 05:00: the pitch map joins the guard.
+      Its empty cells are bare muted text on transparent cells;
+      on the bright box-less worlds (usagi / heartpink / sora /
+      unicorn) they sit straight on pale wallpaper and melt —
+      the band veil alone never saves them, because the map
+      scrolls across bands and its ink is a variable, not the
+      white the veil is tuned for. When the un-veiled ground in
+      the middle / lower bands measures bright, html gains .ikg
+      and the map takes its scrim (b0500 CSS). Dark grounds and
+      the light bases (dark ink already) never trip it. */
+   h.classList.toggle('ikg',!isLt&&Math.max(raw[1],raw[2])>0.30);
   }
   accentGuard();
   if(again){again=false;setTimeout(settle,450)}
@@ -14911,6 +14961,20 @@ kick();setTimeout(settle,500);setTimeout(settle,1500);
 window.__guard1345={state:function(){return{boost:boost.slice(),sample:lastSample,skelA:document.documentElement.style.getPropertyValue('--skelA')||null}},recalc:settle};
 })();
 </script>
+<style id="b0500css">
+/* ===== BUILD 2026-11-23 05:00: pitch map under the guard =====
+   When the readability guard measures a bright ground (html.ikg,
+   set by the b1345 guard from its own band samples), the pitch
+   map's cells take a deep scrim — the same "functional objects
+   keep a face" rule the dial and the keyboard already follow on
+   the box-less worlds — and its text lines switch to ivory with
+   the standard shadow. Filled cells keep their status-coloured
+   border and number (set inline); only the ground changes. */
+html.ikg #ikTopCard .ik-grid>div{background:rgba(7,13,22,.58)!important}
+html.ikg #ikTopCard .ik-grid>div:not(.ikHas){color:#e9eff7!important;border-color:rgba(233,239,247,.38)!important}
+html.ikg #ikTopCard .lab,html.ikg #ikTopCard .ik-intro,html.ikg #ikTopCard .ik-summary,html.ikg #ikTopCard .ik-worst,html.ikg #ikTopCard .ik-detail{color:#e9eff7!important;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+html.ikg #ikTopCard .ik-sum{color:#e9eff7!important}
+</style>
 <style id="b1400css">
 #hdRow{gap:3px !important}
 .kbHC{padding:0 3px !important}
@@ -14941,6 +15005,14 @@ try{
   grid.parentNode.insertBefore(row,lab.nextSibling);
   grid.parentNode.insertBefore(form,row.nextSibling);
   grid.parentNode.insertBefore(add,form.nextSibling);
+  /* BUILD 2026-11-23 05:00: the 6-favorite cap used to be a
+     1.8-second button-label flash — easy to miss entirely, and
+     the 10-seat review logged the save as failing silently.
+     The cap now has its own line under the save button, shown
+     for as long as the list is full, in both languages. */
+  var fmsg=document.createElement('div');fmsg.id='thmFavMsg';
+  fmsg.style.cssText='display:none;font-size:11.5px;font-weight:700;color:var(--ac);margin:0 0 10px;line-height:1.5';
+  grid.parentNode.insertBefore(fmsg,add.nextSibling);
   var KEY='noxsonora_thmfav';
   function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
   function save(l){try{localStorage.setItem(KEY,JSON.stringify(l))}catch(e){}}
@@ -14952,7 +15024,8 @@ try{
     lab.textContent=en?'FAVORITES':'お気に入り';
     add.textContent=en?'+ Save this look':'+ 今の色合いを保存';
     document.getElementById('thmFavOk').textContent=en?'Save':'保存';
-    document.getElementById('thmFavName').placeholder=en?'Name this look':'名前（例：本番用）';}
+    document.getElementById('thmFavName').placeholder=en?'Name this look':'名前（例：本番用）';
+    var fm=document.getElementById('thmFavMsg');if(fm)fm.textContent=en?'Favorites hold up to 6 — delete one to add more.':'お気に入りは6件までです。1件消すと追加できます';}
   function render(){var l=load();row.innerHTML='';
     l.forEach(function(f,i){var c=document.createElement('span');c.className='thmFav';
       var n=document.createElement('span');n.textContent=f.name;c.appendChild(n);
@@ -14965,13 +15038,15 @@ try{
         if(window.__thm1330&&__thm1330.applySkel)__thm1330.applySkel(!!f.skel);
       });
       row.appendChild(c);});
+    var fm2=document.getElementById('thmFavMsg');if(fm2)fm2.style.display=l.length>=6?'block':'none';
     texts();}
   add.addEventListener('click',function(){
     if(load().length>=6){add.textContent=isEn()?'Up to 6 — delete one first':'6件までです（先に1件消してください）';setTimeout(texts,1800);return}
     form.classList.add('open');var inp=document.getElementById('thmFavName');if(inp)inp.focus();});
   document.getElementById('thmFavOk').addEventListener('click',function(){
     var nm=(document.getElementById('thmFavName').value||'').trim()||((isEn()?'Look ':'色合い ')+(load().length+1));
-    var l=load();var c=cur();c.name=nm;l.push(c);save(l);
+    var l=load();if(l.length>=6){form.classList.remove('open');render();return}
+    var c=cur();c.name=nm;l.push(c);save(l);
     form.classList.remove('open');document.getElementById('thmFavName').value='';render();});
   render();
   window.__thmFav={load:load,render:render,cur:cur};
